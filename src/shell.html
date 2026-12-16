@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>玻璃潮 GLASSTIDE</title>
+<meta name="claude:search" content="《玻璃潮》是一款原創的 3D 低多邊形魂系動作遊戲原型，在瀏覽器裡直接玩。玩家扮演最後一個提燈的燈芯人，穿過凍成玻璃的海岸、沉鐘迴廊與潮心階三個區域，面對一隻必打 Boss、兩隻可選 Boss 和最終 Boss，結局會依你打倒了哪些可選 Boss、怎麼打和最後的選擇而不同，共五個結局，分別是哀傷、詭譎、感人、歡樂與溫馨的收尾，其中一個要在最終 Boss 戰中投降、碰運氣才看得到，標題畫面可以查看結局收藏與線索。在潮燈旁花潮晶升級五項屬性（有軟上限），收集四把招式完全不同的武器（各有專屬戰技）和兩種燈術；Boss 會延遲出手、虛晃和分歧連段，二階段有新招。有可跳過的劇情過場、戰鬥中的即時台詞、Esc 暫停選單（按鍵說明、屬性、裝備與設定）、自動存檔、潮燈傳送、翻滾、輕重攻擊、格擋彈反、鎖定與處決。支援鍵盤滑鼠、手把與觸控。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eef3f1;--mute:#9fb3b4;--ember:#ff8a3d;--ember2:#c9471f;--sea:#6fe0d0;--deep:#0d1620;--panel:rgba(10,18,26,.72);--gold:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0d1620;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(4,5,7,.55) 100%)}
+#fps{position:fixed;right:10px;top:8px;font:12px ui-monospace,monospace;color:var(--mute);background:rgba(0,0,0,.4);padding:2px 6px;z-index:9}
+#hud{position:fixed;inset:0;pointer-events:none}
+.bar{height:10px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0;transform-origin:left;display:block}
+#me{position:absolute;left:clamp(12px,3vw,32px);bottom:clamp(12px,3vh,28px);width:min(340px,46vw);display:grid;gap:6px}
+#me .name{font:600 15px "Noto Serif TC",serif;letter-spacing:.06em;color:var(--gold);display:flex;justify-content:space-between;align-items:baseline}
+#me .name small{font:13px "Noto Sans TC";color:var(--mute)}
+#hp{height:13px}#hp i.trail{background:#ffe3b8}#hp i.fill{background:linear-gradient(90deg,var(--ember2),var(--ember))}
+#st i.fill{background:linear-gradient(90deg,#2b8f86,var(--sea))}
+#fp{height:7px}#fp i.fill{background:linear-gradient(90deg,#3c4fa8,#8fa7ff)}
+#kit{font-size:12.5px;color:var(--mute);display:flex;gap:12px;flex-wrap:wrap}#kit b{color:#e6efec;font-weight:600}#kit .buff{color:var(--ember)}
+.gearhead{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:14px;color:var(--mute);margin:0 0 12px}.gearhead b{color:var(--gold);font-size:16px}
+.gearnote{text-align:center;font-size:13.5px;color:var(--mute);margin:0 0 14px}.gearnote.ok{color:var(--sea)}
+.attrs{display:grid;grid-template-columns:5em 3em 2.6em minmax(0,1fr);gap:8px 12px;align-items:center;max-width:620px;margin:0 auto;font-size:15px}
+.attrs .v{font:700 17px ui-monospace,monospace;color:#f1f5f2;text-align:right}.attrs button{min-height:32px;min-width:32px;padding:0;font-size:18px}
+.attrs .pv{font-size:13px;color:var(--mute)}.attrs .pv em{color:var(--sea);font-style:normal}
+.stats{display:flex;gap:8px 22px;flex-wrap:wrap;justify-content:center;margin:14px 0 0;font-size:14px;color:var(--mute)}.stats b{color:#f1f5f2}
+.wlist{display:grid;gap:10px}
+.wcard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:11px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.wcard b{font:900 16px "Noto Serif TC",serif;letter-spacing:.06em}.wcard p{margin:0;font-size:13.5px;color:#c9d8d6;grid-column:1}.wcard .meta{font-size:12.5px;color:var(--mute)}
+.wcard button{grid-column:2;grid-row:1/span 3;align-self:center;min-height:36px;font-size:14px;padding:6px 14px}
+.wcard.on{border-color:rgba(255,210,122,.5)}.wcard.lock{opacity:.55}.wcard .bad{color:var(--ember)}
+.wsub{font:700 15px "Noto Serif TC",serif;color:var(--sea);letter-spacing:.1em;margin:18px 0 8px}
+#oil{display:flex;gap:6px;align-items:center;margin-top:2px}
+#oil b{width:14px;height:20px;border-radius:7px 7px 4px 4px;background:var(--gold);box-shadow:0 0 10px #ff9a2e;opacity:1}
+#oil b.off{background:#3a3f44;box-shadow:none}
+#oil span{font-size:13px;color:var(--mute);margin-left:6px}
+#boss{position:absolute;left:50%;top:clamp(14px,3vh,30px);transform:translateX(-50%);width:min(640px,80vw);display:none;text-align:center}
+#boss .bn{font:900 clamp(16px,2.2vw,22px) "Noto Serif TC",serif;letter-spacing:.12em;text-shadow:0 2px 8px #000;margin-bottom:6px}
+#boss .bar{height:12px}#boss i.trail{background:#ffe3b8}#boss i.fill{background:linear-gradient(90deg,#1f6f68,#8ff5e6)}
+#boss .bar.p2 i.fill{background:linear-gradient(90deg,#8a2a12,#ff8a3d)}
+#prompt{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:var(--panel);padding:8px 16px;border:1px solid rgba(255,210,122,.4);font-size:15px;display:none;white-space:nowrap}
+#prompt kbd{color:var(--gold);font:700 14px "Noto Sans TC";margin-right:6px}
+#toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);font:600 clamp(16px,2.4vw,22px) "Noto Serif TC",serif;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .4s;text-align:center;width:90vw}
+#reticle{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid var(--gold);border-radius:50%;box-shadow:0 0 8px var(--ember);display:none}
+#reticle::after{content:"";position:absolute;inset:7px;background:var(--gold);border-radius:50%}
+.num{position:absolute;font:900 18px "Noto Serif TC",serif;color:#ffe9c4;text-shadow:0 2px 4px #000,0 0 10px rgba(255,138,61,.7);transform:translate(-50%,-50%);white-space:nowrap}
+.num.big{font-size:24px;color:#ffd27a}.num.parry{font:700 26px 'Noto Serif TC',serif;color:#fff1c2;letter-spacing:.2em;text-shadow:0 0 12px #ff9a3d}.num.crit{font-size:34px;color:#ff9a4a}
+.ebar{position:absolute;width:60px;height:5px;margin-left:-30px;background:rgba(0,0,0,.6)}.ebar i{display:block;height:100%;background:var(--ember)}
+#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,30,10,.55));opacity:0}
+#crithint{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);color:var(--gold);font:700 15px "Noto Sans TC";display:none;text-shadow:0 2px 6px #000}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+#title{background:linear-gradient(180deg,rgba(13,22,32,.2),rgba(13,22,32,.88) 70%)}
+#title h1{font:900 clamp(44px,9vw,96px)/1.05 "Noto Serif TC",serif;margin:0;letter-spacing:.14em;color:#f3fbf8;text-shadow:0 0 30px rgba(111,224,208,.5)}
+#title .en{font:600 clamp(14px,2vw,18px) "Noto Serif TC",serif;letter-spacing:.6em;color:var(--sea);margin:8px 0 18px}
+#title p{max-width:560px;color:#cfdedd;margin:0 0 18px}
+button{font:700 17px "Noto Sans TC";color:#1a1208;background:var(--gold);border:0;padding:12px 34px;min-height:44px;cursor:pointer;box-shadow:0 0 24px rgba(255,154,46,.5)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.35);box-shadow:none}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;font-size:14px;color:#cfdedd;margin:18px auto 0;max-width:560px;text-align:left}
+.keys b{color:var(--gold);font-weight:700;display:inline-block;min-width:7.5em}
+#dead,#win{display:none;background:rgba(5,8,12,.55)}
+#dead h2,#win h2{font:900 clamp(40px,8vw,84px) "Noto Serif TC",serif;letter-spacing:.3em;margin:0}
+#dead h2{color:#ff8a3d;text-shadow:0 0 40px rgba(255,90,20,.6)}#win h2{color:#bffff4;text-shadow:0 0 40px rgba(111,224,208,.8)}
+#dead p,#win p{color:#cfdedd}
+#pause h2{font:900 40px "Noto Serif TC",serif;margin:0 0 10px}
+#touch{position:fixed;inset:0;display:none;pointer-events:none}
+#touch .btn{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;font:700 14px "Noto Sans TC";display:flex;align-items:center;justify-content:center}
+#stick{position:absolute;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:none}
+#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.3)}
+.sample{font-size:13px;color:var(--mute);margin-top:14px}
+#cine{position:fixed;inset:0;display:none;pointer-events:auto;z-index:5}
+#cine .lb{position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform .5s}
+#cine .lb.t{top:0}#cine .lb.b{bottom:0}
+#cine .ct{position:absolute;left:0;right:0;top:30%;text-align:center;font:900 clamp(30px,6vw,64px) "Noto Serif TC",serif;letter-spacing:.22em;color:#f3fbf8;text-shadow:0 0 30px rgba(111,224,208,.55),0 2px 8px #000;opacity:0;transition:opacity .8s}
+#cine .cbox{position:absolute;left:50%;bottom:calc(11vh + 18px);transform:translateX(-50%);width:min(820px,90vw);text-align:center;transition:opacity .35s}
+#cine .who{font:700 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.14em;margin-bottom:4px;min-height:1.2em}
+#cine .txt{font:600 clamp(17px,2.3vw,23px)/1.6 "Noto Serif TC",serif;color:#f1f5f2;text-shadow:0 2px 6px #000,0 0 18px #000;text-wrap:pretty}
+#cine .hint{position:absolute;left:clamp(12px,3vw,32px);bottom:calc(11vh - 30px);font-size:13px;color:#8fa3a3}
+#skip{position:absolute;right:clamp(12px,3vw,32px);bottom:calc(11vh - 40px);padding:6px 18px;min-height:36px;font-size:15px}
+body.incine #hud,body.incine #touch{display:none!important}
+#area{position:fixed;left:50%;top:30%;transform:translateX(-50%);font:900 clamp(26px,4.4vw,46px) "Noto Serif TC",serif;letter-spacing:.3em;color:#f3fbf8;text-shadow:0 0 24px rgba(0,0,0,.9);opacity:0;transition:opacity 1s;pointer-events:none;white-space:nowrap}
+#area::before,#area::after{content:"";display:block;height:1px;margin:10px auto;width:60%;background:linear-gradient(90deg,transparent,rgba(255,210,122,.7),transparent)}
+#travel{position:fixed;right:clamp(12px,3vw,32px);top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:8px;background:var(--panel);padding:14px;border:1px solid rgba(255,210,122,.35);z-index:4}
+#travel h3{margin:0 0 4px;font:700 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.1em}
+#travel button{font-size:15px;padding:8px 18px}
+#choice{display:none;background:rgba(5,8,12,.72);z-index:6}
+#choice h2{font:900 clamp(22px,3.6vw,34px) "Noto Serif TC",serif;letter-spacing:.12em;margin:0 0 22px;text-wrap:balance}
+#choice .opts{display:grid;gap:12px;width:min(560px,90vw)}
+#choice .opts button{text-align:left;font:700 17px "Noto Serif TC",serif;padding:14px 20px}
+#choice .opts button.rare{background:linear-gradient(90deg,#9ff5e8,#ffd27a)}
+#choice .opts button.locked{background:transparent;color:#8c9a9b;border:1px dashed rgba(255,255,255,.28);box-shadow:none;cursor:default;font-weight:600}
+#win h2.m-t-sad{color:#cfe0ff;text-shadow:0 0 40px rgba(110,150,220,.7)}#win h2.m-t-eerie{color:#b7ffd9;text-shadow:0 0 40px rgba(40,160,110,.8)}#win h2.m-t-joy{color:#ffe9b0;text-shadow:0 0 40px rgba(255,170,60,.85)}#win h2.m-t-warm{color:#ffd9b8;text-shadow:0 0 40px rgba(230,130,70,.8)}
+#pause #surr{border-color:rgba(255,190,140,.5);color:#ffd9b8}
+#win h2{font-size:clamp(30px,6vw,64px)!important;letter-spacing:.16em!important}
+#endseen{font-size:14px;color:var(--mute)!important}
+#title .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#title .saveinfo{font-size:13px;color:var(--mute);margin-top:10px;min-height:1.2em}
+#title .menu{display:grid;gap:10px;width:min(320px,86vw);margin:0 auto}
+#title .menu button{width:100%}
+#endcount{margin:14px 0 0;font:600 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.08em;cursor:pointer}
+#endcount span{color:var(--mute);font:13px "Noto Sans TC";letter-spacing:0;margin-left:8px}
+.panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,.82);z-index:8;padding:clamp(12px,3vw,32px)}
+.panel .card{width:min(860px,96vw);max-height:92vh;overflow:auto;background:rgba(10,18,26,.94);border:1px solid rgba(255,210,122,.3);padding:clamp(16px,3vw,28px);text-align:left}
+.panel h2{font:900 clamp(24px,3.4vw,34px) "Noto Serif TC",serif;letter-spacing:.14em;margin:0 0 4px;text-align:center}
+.panel .sub{color:var(--mute);font-size:14px;text-align:center;margin:0 0 16px}
+.panel .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
+.ctl h3{font:700 15px "Noto Serif TC",serif;color:var(--sea);letter-spacing:.1em;margin:0 0 6px;border-bottom:1px solid rgba(111,224,208,.25);padding-bottom:4px}
+.ctl dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:5px 10px;margin:0;font-size:14px}
+.ctl dt{color:var(--mute)}.ctl dd{margin:0;color:#e6efec}
+.ctl kbd{display:inline-block;font:700 12.5px ui-monospace,"Noto Sans TC",monospace;color:#1a1208;background:#e9dcc0;border-radius:3px;padding:0 5px;margin:0 1px;line-height:1.55}
+.ctl .tip{grid-column:1/-1;font-size:13px;color:var(--mute);margin:0}
+.tabs{display:flex;gap:6px;justify-content:center;margin:0 0 16px;flex-wrap:wrap}
+.tabs button{font-size:15px;padding:7px 18px;min-height:38px}
+.tabs button[aria-selected=false]{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.set{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:14px 12px;align-items:center;max-width:520px;margin:0 auto;font-size:15px}
+.set input[type=range]{width:100%;accent-color:var(--gold)}.set output{color:var(--gold);font-variant-numeric:tabular-nums}
+.set input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+.ends{display:grid;gap:10px}
+.end{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 14px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.end .no{grid-row:span 2;font:900 15px "Noto Serif TC",serif;color:var(--mute);align-self:center;text-align:center}
+.end b{font:900 17px "Noto Serif TC",serif;letter-spacing:.08em}
+.end .mood{font:600 12px "Noto Sans TC";padding:1px 8px;border-radius:9px;margin-left:8px;vertical-align:2px}
+.end p{margin:0;font-size:14px;color:#c9d8d6}
+.end.lock b{color:#7d8c8d}.end.lock p{color:var(--mute);font-style:italic}
+.end.on{border-color:rgba(255,210,122,.45)}
+.m-sad{background:#33445c;color:#cfe0ff}.m-eerie{background:#1f4a3c;color:#b7ffd9}.m-touch{background:#2a6a6c;color:#dbfffb}.m-joy{background:#8a5a1a;color:#ffe9b0}.m-warm{background:#6a3a22;color:#ffd9b8}
+#escHint{position:fixed;right:clamp(12px,2vw,24px);top:clamp(10px,2vh,20px);font-size:12.5px;color:rgba(220,232,230,.62);pointer-events:none;text-shadow:0 1px 3px #000}
+#escHint kbd{font:700 12px ui-monospace,monospace;border:1px solid rgba(255,255,255,.35);border-radius:3px;padding:0 4px;margin-right:4px}
+body.touch #escHint{display:none}
+#bark{position:fixed;left:50%;bottom:clamp(110px,17vh,170px);transform:translateX(-50%);width:min(760px,88vw);text-align:center;pointer-events:none;opacity:0;transition:opacity .45s;z-index:3}
+#bark .who{font:700 14px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.14em;min-height:1.1em}
+#bark .txt{font:600 clamp(16px,2vw,20px)/1.55 "Noto Serif TC",serif;color:#f1f5f2;text-shadow:0 2px 6px #000,0 0 16px #000;text-wrap:pretty}
+#bark.n .txt{font-style:italic;color:#d6e2e0}
+body.incine #bark{display:none}
+#cine .tint{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s,background 1.2s;mix-blend-mode:soft-light}
+#cine[data-mood=sad] .tint{opacity:.55;background:radial-gradient(ellipse at center,rgba(90,120,170,.2),rgba(10,20,40,.9))}
+#cine[data-mood=joy] .tint{opacity:.6;background:radial-gradient(ellipse at center,rgba(255,220,140,.55),rgba(255,150,60,.35))}
+#cine[data-mood=eerie] .tint{opacity:.6;background:radial-gradient(ellipse at center,rgba(60,140,110,.25),rgba(0,30,20,.95))}
+#cine[data-mood=touch] .tint{opacity:.5;background:radial-gradient(ellipse at center,rgba(255,240,220,.45),rgba(60,140,150,.5))}
+#cine[data-mood=tense] .tint{opacity:.5;background:radial-gradient(ellipse at center,transparent 30%,rgba(120,20,10,.8))}
+#cine[data-mood=warm] .tint{opacity:.35;background:radial-gradient(ellipse at center,rgba(255,200,140,.35),rgba(60,30,10,.6))}
+#pause .card{max-width:860px}
+@media (max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+@media (max-width:640px){.keys{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+/* v10 phones: HUD moves to the top so thumbs and the stick never cover it; boss bar sits beside it */
+body:not(.playing) #touch{display:none!important}
+#touch .btn{-webkit-touch-callout:none;touch-action:none;text-shadow:0 1px 3px #000}
+#touch .btn.small{font-size:12px}
+body.touch #me{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto;left:calc(env(safe-area-inset-left,0px) + 10px);width:min(260px,36vw);gap:4px}
+body.touch #me .name{font-size:13px}body.touch #kit{font-size:11px;gap:8px}body.touch #hp{height:10px}body.touch #oil b{width:10px;height:15px}
+body.touch #boss{left:auto;right:calc(env(safe-area-inset-right,0px) + 78px);transform:none;width:min(420px,calc(100vw - 36vw - 110px));top:calc(env(safe-area-inset-top,0px) + 8px)}
+body.touch #boss .bn{font-size:14px;margin-bottom:3px}
+body.touch #prompt{bottom:auto;top:58%;font-size:14px}
+body.touch #toast{top:18%;font-size:16px}
+body.touch #bark{bottom:auto;top:24%}
+body.touch #travel{right:auto;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;overflow:auto}
+@media (max-height:460px){#cine .txt{font-size:15px}#cine .lb{height:8vh}#cine .cbox{bottom:calc(8vh + 8px)}#cine .ct{font-size:28px}#area{font-size:22px}
+  .panel .card{max-height:96vh;padding:12px 16px}#choice .opts button{padding:9px 14px;font-size:15px}#choice h2{margin-bottom:10px;font-size:20px}#title p{font-size:14px;margin-bottom:10px}#title h1{font-size:44px}button{padding:9px 22px}}
+html,body{overscroll-behavior:none}
+@media (max-height:460px){#title.screen{justify-content:flex-start;overflow-y:auto;padding:12px 18px}#title .en{margin:2px 0 8px}#title .menu{grid-template-columns:repeat(3,minmax(0,1fr));width:min(640px,94vw);gap:8px}#title .menu button{font-size:15px;padding:8px 10px}}
+#rotate{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,8,12,.92);text-align:center;padding:24px}
+#rotate b{font:900 24px "Noto Serif TC",serif;letter-spacing:.1em;color:var(--gold)}#rotate p{color:#cfdedd;margin:0;max-width:22em}
+#rotate .ph{width:46px;height:78px;border:3px solid var(--sea);border-radius:9px;animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#rotate .ph{animation:none;transform:rotate(-90deg)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<div id="hud">
+  <div id="boss"><div class="bn"></div><div class="bar"><i class="trail"></i><i class="fill"></i></div></div>
+  <div id="me">
+    <div class="name">燈芯人<small id="shards">潮晶 0</small></div>
+    <div class="bar" id="hp"><i class="trail"></i><i class="fill"></i></div>
+    <div class="bar" id="st"><i class="fill"></i></div>
+    <div class="bar" id="fp" title="燈光：戰技和燈術會用掉"><i class="fill"></i></div>
+    <div id="oil"></div>
+    <div id="kit"></div>
+  </div>
+  <div id="prompt"></div><div id="toast"></div><div id="reticle"></div><div id="crithint">破綻！按攻擊處決</div>
+  <div id="nums"></div>
+</div>
+<div id="rotate"><i class="ph"></i><b>把手機轉成橫向</b><p>橫拿雙手操作比較好打：左手移動，右手攻擊和翻滾。</p><button class="ghost" id="rotateOk">直向也繼續</button></div>
+<div id="touch">
+  <div id="stick"><i></i></div>
+</div>
+<div id="title" class="screen">
+  <h1>玻璃潮</h1>
+  <div class="en">GLASSTIDE</div>
+  <p>那一夜，潮心鐘敲了最後一聲，整片海凍成了玻璃。你是最後一個提燈的燈芯人。穿過三個區域，決定要不要驚動那些守墓的、照鏡的人，最後在鐘下做出你的選擇。</p>
+  <div class="menu"><button id="cont" style="display:none">繼續旅程</button><button id="start">點燈出發</button><button id="charBtn" class="ghost" style="display:none">角色</button><button id="galBtn" class="ghost">結局收藏</button><button id="trialBtn" class="ghost" style="display:none">高等挑戰</button><button id="helpBtn" class="ghost">操作說明</button></div>
+  <div class="saveinfo" id="saveinfo"></div>
+  <div id="endcount" role="button" tabindex="0"></div>
+  <div class="keys" hidden>
+    <div><b>WASD</b>移動（Shift 衝刺）</div><div><b>滑鼠</b>轉視角（點畫面鎖定游標）</div>
+    <div><b>左鍵 / J</b>輕攻擊（連按三段）</div><div><b>右鍵 / K 長按</b>蓄力重擊</div>
+    <div><b>空白鍵</b>翻滾（原地按＝後跳）</div><div><b>Q / 中鍵 / L</b>鎖定目標，Tab 切換</div>
+    <div><b>F 長按 / 滑鼠側鍵</b>格擋；擋下前一瞬間按下＝彈反</div><div><b>R</b>喝燈油補血</div><div><b>C</b>武器戰技（用燈光）</div><div><b>G</b>燈術，<b>Z</b> 切換燈術</div><div><b>E</b>互動、休息、交談、拾取</div><div><b>劇情中</b>E／空白鍵下一句，Esc 跳過</div>
+    <div><b>手把</b>RB 輕攻、RT 重擊、LB 格擋（抓時機＝彈反）、LT 戰技、Y 燈術、十字鍵右 切換燈術、B 翻滾（長按衝刺）、R3 鎖定、X 補血、A 互動</div><div><b>升級</b>在點亮的潮燈旁按 Esc →「屬性」用潮晶加點</div><div><b>高等挑戰</b>看過任一結局後，在潮燈休息或鐘下祭壇，挑戰 Boss 的強化殘影</div><div><b>Esc</b>暫停</div>
+  </div>
+</div>
+<div id="dead" class="screen"><h2>燈芯熄滅</h2><p>潮晶留在了倒下的地方。回到潮燈旁，再試一次。</p></div>
+<div id="win" class="screen"><h2 id="endT">鐘聲止息</h2><p id="winstats"></p><p id="endseen"></p><button id="again">回到潮燈</button></div>
+<div id="choice" class="screen"><h2></h2><div class="opts"></div></div>
+<div id="cine"><i class="tint"></i><i class="lb t"></i><i class="lb b"></i><div class="ct"></div><div class="cbox"><div class="who"></div><div class="txt"></div></div><div class="hint">E／空白鍵／點畫面：下一句　·　Esc：跳過</div><button id="skip" class="ghost">跳過 ›</button></div>
+<div id="area"></div>
+<div id="travel"><h3>潮燈傳送</h3></div>
+<div id="bark"><div class="who"></div><div class="txt"></div></div>
+<div id="escHint"><kbd>Esc</kbd>暫停／按鍵說明</div>
+<template id="ctlTpl"><div class="ctl">
+  <div><h3>鍵盤＋滑鼠</h3><dl>
+    <dt>移動</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，按住 <kbd>Shift</kbd> 衝刺</dd>
+    <dt>視角</dt><dd>滑鼠（點畫面鎖定游標），或 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dd>
+    <dt>輕攻擊</dt><dd>滑鼠左鍵／<kbd>J</kbd>，連按三段</dd>
+    <dt>重擊</dt><dd>滑鼠右鍵／<kbd>K</kbd>，長按蓄力</dd>
+    <dt>翻滾</dt><dd><kbd>Space</kbd>，原地按＝後跳</dd>
+    <dt>格擋</dt><dd>長按 <kbd>F</kbd>／滑鼠側鍵</dd>
+    <dt>彈反</dt><dd>被打中前一瞬間按 <kbd>F</kbd></dd>
+    <dt>鎖定</dt><dd><kbd>Q</kbd>／滑鼠中鍵／<kbd>L</kbd>，<kbd>Tab</kbd> 換目標</dd>
+    <dt>補血</dt><dd><kbd>R</kbd> 喝燈油</dd>
+    <dt>戰技</dt><dd><kbd>C</kbd>，每把武器不同，用掉燈光</dd>
+    <dt>燈術</dt><dd><kbd>G</kbd> 施放，<kbd>Z</kbd> 切換</dd>
+    <dt>互動</dt><dd><kbd>E</kbd> 休息、點燈、交談、拾取、開門</dd>
+    <dt>劇情</dt><dd><kbd>E</kbd>／<kbd>Space</kbd>／點畫面＝下一句，<kbd>Esc</kbd>＝跳過</dd>
+    <dt>暫停</dt><dd><kbd>Esc</kbd>／<kbd>P</kbd>　顯示 FPS：<kbd>`</kbd></dd>
+  </dl></div>
+  <div><h3>手把（Xbox 配置）</h3><dl>
+    <dt>移動</dt><dd>左搖桿，按住 B 衝刺</dd>
+    <dt>視角</dt><dd>右搖桿</dd>
+    <dt>輕攻擊</dt><dd>RB</dd>
+    <dt>重擊</dt><dd>RT，長按蓄力</dd>
+    <dt>翻滾</dt><dd>B</dd>
+    <dt>格擋</dt><dd>長按 LB</dd>
+    <dt>戰技</dt><dd>LT</dd>
+    <dt>燈術</dt><dd>Y 施放，十字鍵右 切換</dd>
+    <dt>彈反</dt><dd>被打中前一瞬間按 LB</dd>
+    <dt>鎖定</dt><dd>按下右搖桿（R3）</dd>
+    <dt>補血</dt><dd>X</dd>
+    <dt>互動</dt><dd>A</dd>
+    <dt>劇情</dt><dd>A＝下一句，Start＝跳過</dd>
+    <dt>暫停</dt><dd>Start</dd>
+  </dl></div>
+  <div><h3>手機觸控（橫拿）</h3><dl>
+    <dt>移動</dt><dd>按住畫面左半邊拖動，推到底＝衝刺</dd>
+    <dt>視角</dt><dd>在畫面右半邊空白處拖動</dd>
+    <dt>按鈕</dt><dd>右下：攻擊、重擊（長按蓄力）、翻滾、格擋（長按，抓時機＝彈反）、鎖定、燈油、互動、戰技、燈術、換術</dd>
+    <dt>選單</dt><dd>右上「選單」＝暫停、屬性、裝備、設定</dd>
+  </dl></div>
+  <p class="tip">手機：左半邊拖曳移動，右半邊拖曳轉視角，右下角是攻擊、翻滾、格擋等按鈕。</p>
+  <p class="tip">小提醒：翻滾比硬擋更能救命；Boss 起手越慢，越要晚一點滾。武器上閃一下光＝牠在憋，等第二次閃光再滾。潮燈旁休息會補滿燈油和燈光，但敵人也會回來。</p>
+  <p class="tip">養成：在點亮的潮燈旁按 Esc →「屬性」，花潮晶加點；「裝備」換武器和燈術。武器和燈術散落在地圖上，發著海綠色的光。</p>
+  <p class="tip">高等挑戰：看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影。紀錄在標題畫面的「高等挑戰」。</p>
+</div></template>
+<div id="pause" class="panel"><div class="card">
+  <h2>暫停</h2><p class="sub">按 Esc 或「繼續」回到遊戲</p>
+  <div class="tabs" role="tablist"><button data-tab="pk" aria-selected="true">按鍵說明</button><button data-tab="pa" aria-selected="false">屬性</button><button data-tab="pe" aria-selected="false">裝備</button><button data-tab="ps" aria-selected="false">設定</button></div>
+  <div id="pk" class="tabp"></div>
+  <div id="pa" class="tabp" hidden></div>
+  <div id="pe" class="tabp" hidden></div>
+  <div id="ps" class="tabp" hidden><div class="set">
+    <label for="sSens">滑鼠靈敏度</label><input id="sSens" type="range" min="0.3" max="2.5" step="0.05"><output id="oSens"></output>
+    <label for="sPad">手把視角速度</label><input id="sPad" type="range" min="0.4" max="2" step="0.05"><output id="oPad"></output>
+    <label for="sVol">音量</label><input id="sVol" type="range" min="0" max="1" step="0.05"><output id="oVol"></output>
+    <label for="sInv">上下視角反轉</label><input id="sInv" type="checkbox"><span></span>
+    <label for="sHint">顯示右上角提示</label><input id="sHint" type="checkbox"><span></span>
+  </div></div>
+  <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
+</div></div>
+<div id="help" class="panel"><div class="card"><h2>操作說明</h2><p class="sub">遊戲中隨時按 Esc 也能看到這一頁</p><div class="hk"></div><div class="acts"><button class="close">知道了</button></div></div></div>
+<div id="charP" class="panel"><div class="card"><h2>角色</h2><p class="sub">存檔裡的燈芯人。加點和換裝要在遊戲裡的潮燈旁進行</p><div id="charBody"></div><div class="acts"><button class="close">返回</button></div></div></div>
+<div id="trialP" class="panel"><div class="card"><h2>高等挑戰：強化殘影</h2><p class="sub" id="trialSub"></p><div class="ends" id="trials"></div><div class="acts"><button class="close">返回</button></div></div></div>
+<div id="gallery" class="panel"><div class="card"><h2>結局收藏</h2><p class="sub" id="galSub"></p><div class="ends" id="ends"></div><div class="acts"><button class="close">返回</button></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+/*GAME*/
+{
+const $ = id => document.getElementById(id);
+const canvas = $('c');
+// phones / tablets: no MSAA and a lower starting resolution (the adaptive scaler raises it if there is headroom)
+const COARSE = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !COARSE, powerPreference: 'high-performance' });
+} catch (e) { document.body.innerHTML = '<div class="screen"><h2>這個瀏覽器無法啟用 WebGL</h2><p>請換用最新版 Chrome、Edge、Safari 或 Firefox。</p></div>'; throw e; }
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = COARSE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+// phones: the shadow pass redraws ~1000 casters, so refresh it every other frame (the sun barely moves)
+if (COARSE) renderer.shadowMap.autoUpdate = false;
+let shadowFrame = 0;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+// adaptive resolution: keeps frame time steady on weaker GPUs (input latency matters more than pixels)
+const PERF = { dpr: Math.min(devicePixelRatio || 1, COARSE ? 1.25 : 1.75), max: Math.min(devicePixelRatio || 1, COARSE ? 1.6 : 1.75), acc: 0, n: 0, shadowsOff: false, fps: 0 };
+renderer.setPixelRatio(PERF.dpr);
+
+// ---------------- audio: everything synthesized at runtime (original sounds, no samples)
+const AU = (() => {
+  let ac = null, master, music = null, padM = null, vol = 1;
+  const init = () => { if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.55 * vol; master.connect(ac.destination); } catch { ac = null; } };
+  const noise = (dur) => { const b = ac.createBuffer(1, Math.max(1, ac.sampleRate * dur | 0), ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+  const env = (node, t, a, peak, dec) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); node.connect(g); g.connect(master); return g; };
+  const whoosh = (w = 1) => { if (!ac) return; const t = ac.currentTime, n = noise(0.35), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(500 / w, t); f.frequency.exponentialRampToValueAtTime(2400 / w, t + 0.18); n.connect(f); env(f, t, 0.03, 0.35 * Math.min(1.5, w), 0.25); n.start(t); n.stop(t + 0.4); };
+  const thump = (freq, peak, dec) => { const t = ac.currentTime, o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.35, t + dec); env(o, t, 0.005, peak, dec); o.start(t); o.stop(t + dec + 0.05); };
+  const click = (freq, peak, dec) => { const t = ac.currentTime, n = noise(dec + 0.05), f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = freq; n.connect(f); env(f, t, 0.002, peak, dec); n.start(t); n.stop(t + dec + 0.05); };
+  const bellTone = (base, peak, dec) => { const t = ac.currentTime; for (const [m, a] of [[0.5, 0.5], [1, 1], [1.19, 0.6], [1.5, 0.4], [2.0, 0.5], [2.74, 0.3], [3.76, 0.15]]) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = base * m; env(o, t, 0.004, peak * a, dec * (1.4 - m * 0.2)); o.start(t); o.stop(t + dec * 1.5); } };
+  const chime = (notes, gap) => { const t0 = ac.currentTime; notes.forEach((f, i) => { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = f; const g = ac.createGain(), t = t0 + i * gap; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.7); }); };
+  const pluck = (f, peak, dec, type = 'triangle') => { const t = ac.currentTime, o = ac.createOscillator(); o.type = type; o.frequency.value = f; env(o, t, 0.008, peak, dec); o.start(t); o.stop(t + dec + 0.1); };
+  // one pad per story mood: chord drone + a slow (or bouncy) melody on top
+  const PADS = {
+    sad: { notes: [110, 130.8, 164.8, 220], wave: 'triangle', lp: 700, vol: 0.12, arp: [440, 392, 329.6, 293.7, 329.6, 261.6], step: 950, av: 0.05 },
+    joy: { notes: [130.8, 196, 261.6], wave: 'triangle', lp: 1500, vol: 0.07, arp: [523.3, 659.3, 784, 1046.5, 784, 659.3, 587.3, 698.5], step: 170, av: 0.06 },
+    eerie: { notes: [116.5, 123.5, 185, 277.2], wave: 'sine', det: 40, lp: 900, vol: 0.13, arp: [1244.5, 1174.7], step: 1700, av: 0.025 },
+    touch: { notes: [87.3, 174.6, 220, 261.6, 329.6], wave: 'sine', lp: 1300, vol: 0.13, arp: [698.5, 880, 1046.5, 1318.5, 1046.5, 880], step: 620, av: 0.045 },
+    tense: { notes: [73.4, 77.8, 110], wave: 'sawtooth', lp: 320, vol: 0.12, pulse: 640 },
+    warm: { notes: [98, 146.8, 196, 246.9], wave: 'triangle', lp: 900, vol: 0.08, arp: [587.3, 493.9, 392, 440], step: 1100, av: 0.03 },
+  };
+  const pad = mood => {
+    if (!ac) return;
+    if (padM) { if (padM.mood === mood) return; const m = padM; m.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.5); setTimeout(() => m.nodes.forEach(n => { try { n.stop(); } catch {} }), 2500); padM = null; }
+    const C = PADS[mood]; if (!C) return;
+    const g = ac.createGain(); g.gain.value = 0.0001; g.connect(master); g.gain.setTargetAtTime(C.vol, ac.currentTime, 0.8);
+    const nodes = [];
+    for (const f of C.notes) { const o = ac.createOscillator(); o.type = C.wave; o.frequency.value = f; if (C.det) o.detune.value = (Math.random() - 0.5) * C.det; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = C.lp; const lg = ac.createGain(); lg.gain.value = 0.22; o.connect(lp); lp.connect(lg); lg.connect(g); o.start(); nodes.push(o); }
+    const me = { g, nodes, mood }; padM = me;
+    if (C.arp) { let i = 0; const tick = () => { if (padM !== me) return; pluck(C.arp[i++ % C.arp.length], C.av, mood === 'joy' ? 0.25 : 1.4, mood === 'eerie' ? 'sine' : 'triangle'); setTimeout(tick, C.step * (mood === 'joy' && i % 4 === 3 ? 1.6 : 1)); }; setTimeout(tick, 400); }
+    if (C.pulse) { const tick = () => { if (padM !== me) return; thump(52, 0.22, 0.35); setTimeout(tick, C.pulse); }; tick(); }
+  };
+  const fx = {
+    pad, tune: () => { if (!ac) return; [523.3, 600, 659.3, 540, 784, 735, 640].forEach((f, i) => setTimeout(() => bellTone(f, 0.05, 0.9), i * 170)); },
+    step: k => { if (ac) { click(1200, 0.025 + 0.02 * (k || 0), 0.05); thump(95, 0.05 + 0.04 * (k || 0), 0.07); } },
+    land: k => { if (ac) { thump(70, 0.22 + 0.15 * (k || 0), 0.22); click(600, 0.08, 0.12); } },
+    charged: () => { if (ac) { bellTone(440, 0.05, 0.5); click(4000, 0.08, 0.08); } },
+    parry: () => { if (ac) { bellTone(880, 0.09, 0.9); click(5200, 0.35, 0.05); thump(160, 0.35, 0.12); } },
+    block: w => { if (ac) { click(1800, 0.22, 0.09); bellTone(w >= 2 ? 240 : 380, 0.035, 0.3); thump(110, 0.3, 0.12); } },
+    guardBreak: () => { if (ac) { click(900, 0.4, 0.3); thump(60, 0.6, 0.4); bellTone(190, 0.06, 0.6); } },
+    swing: w => whoosh(w), bigSwing: () => whoosh(2.2), roll: () => { if (ac) { click(300, 0.12, 0.25); } },
+    hit: w => { if (!ac) return; thump(w >= 2 ? 90 : 140, 0.5 + 0.2 * w, 0.18 + 0.05 * w); click(2500, 0.25, 0.06); bellTone(w >= 2 ? 310 : 520, 0.025, 0.25); },
+    hurt: k => { if (!ac) return; thump(70, 0.6 * (k || 1), 0.3); click(900, 0.2, 0.12); },
+    crit: () => { if (ac) { thump(50, 0.9, 0.6); bellTone(220, 0.08, 1.2); } }, posture: () => { if (ac) { bellTone(330, 0.12, 0.8); click(1500, 0.3, 0.1); } },
+    // a boss holding a swing: a thin glass shimmer, then a sharper glint right before it lets go
+    glint: k => { if (!ac) return; if (k) { click(6000, 0.22, 0.05); bellTone(1320, 0.05, 0.25); } else bellTone(1760, 0.035, 0.5); },
+    flareCue: () => { if (ac) { bellTone(440, 0.05, 0.6); bellTone(660, 0.035, 0.6); } }, // 赫爾's lantern swelling before the blast
+    cast: k => { if (!ac) return; if (k === 'art') { thump(120, 0.3, 0.25); whoosh(0.8); } else chime([659, 988, 1319], 0.05); },
+    levelUp: () => { if (ac) { chime([392, 523, 659, 784, 1046], 0.07); bellTone(262, 0.06, 1.4); } },
+    heal: () => { if (ac) chime([523, 659, 784], 0.09); }, rest: () => { if (ac) chime([392, 523, 659, 784], 0.14); }, pickup: () => { if (ac) chime([880, 1175], 0.07); },
+    toll: () => { if (ac) bellTone(98, 0.35, 3.2); }, slam: () => { if (ac) { thump(45, 1, 0.7); click(200, 0.35, 0.35); } }, spike: () => { if (ac) click(3500, 0.15, 0.12); },
+    shatter: () => { if (ac) { click(3000, 0.3, 0.5); bellTone(660, 0.05, 0.6); } }, gate: () => { if (ac) { thump(60, 0.5, 0.8); click(400, 0.2, 0.6); } },
+    throw: () => whoosh(0.6), alert: () => { if (ac) click(1800, 0.06, 0.08); }, lock: () => { if (ac) chime([1320], 0.01); },
+    death: () => { if (ac) { thump(40, 0.8, 1.6); bellTone(73, 0.2, 3); } }, bossDie: () => { if (ac) { bellTone(65, 0.4, 5); thump(35, 1, 2); } },
+    music: on => {
+      if (!ac) return;
+      if (music) { const m = music; m.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.6); setTimeout(() => m.nodes.forEach(n => { try { n.stop(); } catch {} }), 3000); music = null; }
+      if (!on) return;
+      const g = ac.createGain(); g.gain.value = 0.0001; g.connect(master); g.gain.setTargetAtTime(0.16, ac.currentTime, 1.5);
+      const nodes = [];
+      for (const [f, d] of [[55, 0], [55.4, 0], [82.4, 0.3], [110, 0.6]]) { const o = ac.createOscillator(); o.type = d ? 'triangle' : 'sawtooth'; o.frequency.value = f; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; const lg = ac.createGain(); lg.gain.value = 0.25; o.connect(lp); lp.connect(lg); lg.connect(g); o.start(); nodes.push(o); }
+      const lfo = ac.createOscillator(); lfo.frequency.value = 0.35; const lfg = ac.createGain(); lfg.gain.value = 0.08; lfo.connect(lfg); lfg.connect(g.gain); lfo.start(); nodes.push(lfo);
+      music = { g, nodes };
+      const pulse = () => { if (!music || music.g !== g) return; thump(46, 0.25, 0.5); setTimeout(pulse, 1250); }; pulse();
+    },
+  };
+  return { init, fx, setVolume(v) { vol = v; if (master) master.gain.setTargetAtTime(0.55 * v, ac.currentTime, 0.05); } };
+})();
+
+// ---------------- settings + unlocked endings (kept across new games)
+const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true };
+try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
+const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
+AU.setVolume(S.vol);
+const ENDS = [
+  { id: 'keep', no: '結局一', name: '長夜守燈', mood: 'sad', tag: '哀傷', desc: '接過赫爾的燈，讓鐘聲繼續響。岸邊的燈，換珂菈一個人守著。', clue: '也許，你可以選擇讓一切照舊。' },
+  { id: 'break', no: '結局二', name: '潮歸', mood: 'eerie', tag: '詭譎', desc: '潮心鐘碎了，海醒了。可是回到岸上的，不只是潮水。', clue: '鐘，是可以被敲碎的。' },
+  { id: 'mirror', no: '結局三', name: '映海', mood: 'touch', tag: '感人', desc: '鏡心記得臉，鐘舌記得聲音。溺者沒有回來，可是也沒有被忘記。', clue: '鏡子記得臉，鐘記得聲音。也許兩樣都得帶到鐘下。' },
+  { id: 'song', no: '結局四', name: '走音的鐘', mood: 'joy', tag: '歡樂', desc: '潮心鐘原來會唱歌。唱得非常、非常難聽。', clue: '珂菈有話沒說完；而鐘，只為不靠燈油打倒赫爾的人唱歌。' },
+  { id: 'tea', no: '結局五', name: '鐘下的湯', mood: 'warm', tag: '溫馨', desc: '你向赫爾投降。他等這句話，等了好幾百年。', clue: '打不過的時候，也許可以把燈放下（赫爾戰中按 Esc）……不過他不一定每次都收下。' },
+];
+let unlocked = []; try { unlocked = JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch {}
+// 強化殘影 records live beside the ending gallery, kept across new games: best time and lowest level per boss
+let trialRec = {}; try { trialRec = JSON.parse(localStorage.getItem(TRIAL_KEY) || '{}') || {}; } catch {}
+const keepTrial = r => { const o = trialRec[r.id] || { n: 0, best: 1e9, lv: 1e9 }; o.n++; o.best = Math.min(o.best, r.time); o.lv = Math.min(o.lv, r.level); trialRec[r.id] = o; try { localStorage.setItem(TRIAL_KEY, JSON.stringify(trialRec)); } catch {} };
+const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const unlock = ids => { for (const id of ids || []) if (!unlocked.includes(id) && ENDS.some(e => e.id === id)) unlocked.push(id); try { localStorage.setItem(END_KEY, JSON.stringify(unlocked)); } catch {} };
+
+// ---------------- HUD
+const toastEl = $('toast'); let toastT = 0, travelOpen = false; const SAVE_KEY = 'glasstide.save.v1';
+const ui = {
+  toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; toastT = 2.6; },
+  death(on) { $('dead').style.display = on ? 'flex' : 'none'; },
+  victory() { return; const s = game.W.stats; $('winstats').textContent = `嘗試 ${s.bossTries} 次，倒下 ${s.deaths} 次，命中 ${s.hitsLanded} 擊。潮晶 ${game.player.shards}。`; $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); },
+  boss(b) { $('boss').style.display = b ? 'block' : 'none'; if (b) $('boss').querySelector('.bn').textContent = b.name; },
+  cine(c) {
+    const el = $('cine');
+    if (!c) { el.style.display = 'none'; document.body.classList.remove('incine'); el.dataset.mood = ''; AU.fx.pad(null); return; }
+    if (c.mood !== el.dataset.mood) { el.dataset.mood = c.mood || ''; AU.fx.pad(c.mood || null); }
+    if (el.style.display !== 'block') { el.style.display = 'block'; document.body.classList.add('incine'); $('travel').style.display = 'none'; }
+    const ct = el.querySelector('.ct'); ct.textContent = c.title; ct.style.opacity = c.title ? 1 : 0;
+    const box = el.querySelector('.cbox'); box.style.opacity = 0;
+    setTimeout(() => { el.querySelector('.who').textContent = c.who; el.querySelector('.txt').textContent = c.text; box.style.opacity = c.text ? 1 : 0; }, 160);
+    $('skip').style.display = c.n > 0 ? 'block' : 'none';
+  },
+  bark(b) {
+    const el = $('bark'); el.querySelector('.who').textContent = b.who || ''; el.querySelector('.txt').textContent = b.text; el.classList.toggle('n', !b.who);
+    el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), b.d * 1000);
+  },
+  areaTitle(n) { const a = $('area'); a.textContent = n; a.style.opacity = 1; clearTimeout(a._t); a._t = setTimeout(() => (a.style.opacity = 0), 2600); },
+  save(d) { if (!running) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch {} },
+  travel(list) {
+    const t = $('travel'); t.querySelectorAll('button').forEach(b => b.remove());
+    for (const L of list) { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = (L.trial ? '挑戰 ' : '前往 ') + L.name; if (L.trial) b.className = 'ghost tr'; b.onclick = () => { t.style.display = 'none'; game.travel(L.id); }; t.append(b); }
+    t.style.display = 'flex'; travelOpen = true; document.exitPointerLock && document.exitPointerLock();
+  },
+  choice(c) {
+    const el = $('choice'); el.querySelector('h2').textContent = c.title; const o = el.querySelector('.opts'); o.innerHTML = '';
+    for (const x of c.options) {
+      const b = document.createElement('button'); b.textContent = x.text;
+      if (x.locked) { b.className = 'locked'; b.disabled = true; b.title = '還沒解鎖'; }
+      else { if (x.id === 'mirror' || x.id === 'song') b.className = 'rare'; if (x.id === 'echo' || x.id === 'trials') b.className = 'ghost'; b.onclick = () => { el.style.display = 'none'; game.choose(x.id); }; }
+      o.append(b);
+    }
+    const back = document.createElement('button'); back.className = 'ghost'; back.textContent = '再想想'; back.onclick = () => (el.style.display = 'none'); o.append(back);
+    el.style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); o.firstChild.focus();
+  },
+  ending(e) {
+    const s = e.stats; $('endT').textContent = e.title;
+    $('winstats').textContent = `倒下 ${s.deaths} 次，挑戰 Boss ${s.bossTries} 次，命中 ${s.hitsLanded} 擊。` + (e.optional.ilei || e.optional.odrin ? '' : '你沒有驚動鏡庭和潮葬墓。');
+    unlock(e.seen); unlock([e.id]); $('endT').className = 'm-t-' + (e.mood || '');
+    const next = ENDS.find(x => !unlocked.includes(x.id));
+    $('endseen').textContent = `已解鎖結局：${unlocked.length} / ${ENDS.length}。` + (next ? `下一個線索：「${next.clue}」` : `${ENDS.length} 個結局全部解鎖了。謝謝你陪燈芯人走完。`) + '回到潮燈，你可以再次走到鐘下。';
+    $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock();
+  },
+  trial(r) { keepTrial(r); renderTrials(); },
+  prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? '互動' : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
+};
+const game = createGame(THREE, { ui, sfx: AU.fx });
+// image-based ambient light from the sky dome, so metal and cloth pick up the fog colour
+try {
+  const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(game.sky.clone());
+  game.scene.environment = pm.fromScene(es, 0.04).texture; game.scene.environmentIntensity = 0.45; pm.dispose();
+} catch (e) { console.warn('env map skipped', e); }
+const trail = { hp: 1, boss: 1 };
+const oilEl = $('oil'), kitEl = $('kit');
+const numsEl = $('nums'), numPool = [], barPool = [];
+const v = new THREE.Vector3();
+function toScreen(p) { v.copy(p).project(game.camera); return v.z < 1 ? [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight] : null; }
+function drawHUD(dt) {
+  const h = game.hud();
+  const hf = h.hp / h.maxHp; trail.hp = hf < trail.hp ? Math.max(hf, trail.hp - dt * 0.35) : hf;
+  $('hp').querySelector('.fill').style.transform = `scaleX(${hf})`; $('hp').querySelector('.trail').style.transform = `scaleX(${trail.hp})`;
+  $('st').querySelector('.fill').style.transform = `scaleX(${h.st / h.maxSt})`;
+  if (oilEl.childElementCount !== h.maxHeals + 1 || oilEl.dataset.n != h.heals) { oilEl.dataset.n = h.heals; oilEl.innerHTML = Array.from({ length: h.maxHeals }, (_, i) => `<b class="${i < h.heals ? '' : 'off'}"></b>`).join('') + `<span>燈油 ${h.heals}/${h.maxHeals}</span>`; }
+  $('shards').textContent = '潮晶 ' + h.shards;
+  $('fp').querySelector('.fill').style.transform = `scaleX(${h.maxFp ? h.fp / h.maxFp : 0})`;
+  const kit = `<span>武器 <b>${h.wpn}</b></span>` + (h.spell ? `<span>燈術 <b>${h.spell}</b></span>` : '') + (h.buff > 0 ? `<span class="buff">燈刃 ${Math.ceil(h.buff)} 秒</span>` : '');
+  if (kitEl._k !== kit) { kitEl._k = kit; kitEl.innerHTML = kit; }
+  if (h.boss) { const f = h.boss.hp / h.boss.max; trail.boss = f < trail.boss ? Math.max(f, trail.boss - dt * 0.25) : f; const bar = $('boss').querySelector('.bar'); bar.classList.toggle('p2', h.boss.phase === 2); bar.querySelector('.fill').style.transform = `scaleX(${f})`; bar.querySelector('.trail').style.transform = `scaleX(${trail.boss})`; }
+  else trail.boss = 1;
+  const r = $('reticle'), s = h.lock && toScreen(h.lock);
+  if (s) { r.style.display = 'block'; r.style.left = s[0] + 'px'; r.style.top = s[1] + 'px'; } else r.style.display = 'none';
+  $('flash').style.opacity = h.flash; $('crithint').style.display = h.crit ? 'block' : 'none';
+  const nums = game.FX.nums;
+  while (numPool.length < nums.length) { const d = document.createElement('div'); numsEl.append(d); numPool.push(d); }
+  numPool.forEach((d, i) => { const n = nums[i]; const sc = n && toScreen(n.pos); if (!sc) { d.style.display = 'none'; return; } d.style.display = 'block'; d.className = 'num ' + n.kind; d.textContent = n.val; d.style.left = sc[0] + 'px'; d.style.top = (sc[1] - n.t * 60) + 'px'; d.style.opacity = Math.min(1, 2.2 - n.t * 2); });
+  while (barPool.length < h.bars.length) { const d = document.createElement('div'); d.className = 'ebar'; d.innerHTML = '<i></i>'; numsEl.append(d); barPool.push(d); }
+  barPool.forEach((d, i) => { const b = h.bars[i]; const sc = b && toScreen(b.pos); if (!sc) { d.style.display = 'none'; return; } d.style.display = 'block'; d.style.left = sc[0] + 'px'; d.style.top = sc[1] + 'px'; d.firstChild.style.width = b.f * 100 + '%'; });
+  if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.style.opacity = 0; }
+}
+
+// ---------------- input: keyboard/mouse, gamepad, touch → one snapshot per frame
+const keys = new Set(); let events = []; let lookX = 0, lookY = 0; let running = false, paused = false, padOn = false, touchMode = false;
+const push = e => { if (running && !paused) events.push(e); };
+const KEYMAP = { Space: 'roll', KeyJ: 'light', KeyR: 'heal', KeyE: 'use', KeyQ: 'lock', KeyL: 'lock', Tab: 'lockNext', KeyC: 'art', KeyG: 'cast', KeyZ: 'spellNext' };
+addEventListener('keydown', e => {
+  if (running && game.cine) { if (e.code === 'Escape') { game.cineSkip(); return; } if (e.code === 'Enter' && !e.repeat) { push('use'); return; } }
+  if (!running && e.code === 'Escape') { for (const id of ['help', 'gallery', 'charP']) $(id).style.display = 'none'; return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (running && $('choice').style.display !== 'flex') setPause(!paused); return; }
+  if (keys.has(e.code)) return; keys.add(e.code);
+  if (e.code === 'KeyK') push('heavyDown'); else if (KEYMAP[e.code]) push(KEYMAP[e.code]);
+  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+});
+addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyK') push('heavyUp'); });
+addEventListener('blur', () => { keys.clear(); push('heavyUp'); mouseGuard = false; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+let mouseGuard = false, touchGuard = false;
+canvas.addEventListener('mousedown', e => {
+  if (e.button === 3 || e.button === 4) { mouseGuard = true; e.preventDefault(); }
+  if (!running || paused || touchMode) return;
+  if (document.pointerLockElement !== canvas) { try { const r = canvas.requestPointerLock(); r && r.catch && r.catch(() => {}); } catch {} }
+  if (e.button === 0) push('light'); else if (e.button === 2) push('heavyDown'); else if (e.button === 1) { push('lock'); e.preventDefault(); }
+});
+addEventListener('mouseup', e => { if (e.button === 2) push('heavyUp'); if (e.button === 3 || e.button === 4) { mouseGuard = false; e.preventDefault(); } });
+addEventListener('mousemove', e => { if (running && !paused && !touchMode) { lookX += (e.movementX || 0) * S.sens; lookY += (e.movementY || 0) * S.sens; } });
+// gamepad
+const padPrev = []; let rollHold = 0, rollHeld = false;
+function readPad(dt, inp) {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; const gp = [...pads].find(p => p && p.connected); if (!gp) return;
+  const dz = x => (Math.abs(x) < 0.18 ? 0 : x);
+  const b = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5));
+  const down = i => b(i) && !padPrev[i];
+  const any = gp.buttons.some(x => x.pressed) || gp.axes.some(a => Math.abs(a) > 0.3); if (any) padOn = true;
+  inp.mx += dz(gp.axes[0]); inp.my += -dz(gp.axes[1]); lookX += dz(gp.axes[2]) * 900 * dt * S.pad; lookY += dz(gp.axes[3]) * 600 * dt * S.pad;
+  if (down(5)) push('light'); if (down(7)) push('heavyDown'); if (!b(7) && padPrev[7]) push('heavyUp');
+  if (down(11) || down(10)) push('lock'); if (down(2)) push('heal'); if (down(0)) push('use'); if (down(6)) push('art'); if (down(3)) push('cast'); if (down(15)) push('spellNext'); if (down(9)) { if (game.cine) game.cineSkip(); else setPause(!paused); }
+  if (b(1)) { rollHold += dt; if (rollHold > 0.25) rollHeld = true; } else { if (padPrev[1] && !rollHeld) push('roll'); rollHold = 0; rollHeld = false; }
+  if (rollHeld) inp.sprint = true;
+  if (b(4)) inp.guard = true;
+  gp.buttons.forEach((x, i) => (padPrev[i] = b(i)));
+}
+// touch: left half = floating stick, right half = drag to look, buttons on the right
+const stick = $('stick'), tstate = { id: null, ox: 0, oy: 0, x: 0, y: 0, look: null, lx: 0, ly: 0 };
+const TB = [['攻擊', 'light', 78, 0, 30], ['重擊', 'heavy', 64, 50, 92], ['翻滾', 'roll', 72, 110, 22], ['鎖定', 'lock', 52, 162, 150], ['燈油', 'heal', 52, 172, 84], ['互動', 'use', 52, 114, 186], ['格擋', 'guard', 64, 0, 170], ['戰技', 'art', 52, 0, 246], ['燈術', 'cast', 52, 62, 252], ['換術', 'spellNext', 40, 124, 258]];
+// buttons scale with the short side of the screen: a 360 px-tall phone gets ~0.85×, a tablet up to 1.15×
+const touchK = () => Math.max(0.6, Math.min(1.15, Math.min(innerWidth, innerHeight) / 420, (innerWidth * 0.54 - 14) / 224)); // the cluster is 224 units wide: keep it off the stick half
+function layoutTouch() {
+  const k = touchK();
+  for (const d of document.querySelectorAll('#touch .btn[data-act]')) { const [size, right, bottom] = JSON.parse(d.dataset.geo); Object.assign(d.style, { width: size * k + 'px', height: size * k + 'px', right: `calc(${right * k}px + env(safe-area-inset-right,0px) + 14px)`, bottom: `calc(${bottom * k}px + env(safe-area-inset-bottom,0px) + 12px)`, fontSize: Math.round((size < 48 ? 12 : 14) * Math.max(0.85, k)) + 'px' }); }
+  checkRotate();
+}
+let rotateOk = false;
+function checkRotate() { $('rotate').style.display = touchMode && running && !rotateOk && innerHeight > innerWidth * 1.1 ? 'flex' : 'none'; }
+$('rotateOk').addEventListener('click', () => { rotateOk = true; checkRotate(); });
+addEventListener('resize', () => touchMode && layoutTouch()); addEventListener('orientationchange', () => setTimeout(() => touchMode && layoutTouch(), 200));
+function buildTouch() {
+  const t = $('touch'); t.style.display = 'block'; document.body.classList.add('touch');
+  for (const [label, act, size, right, bottom] of TB) {
+    const d = document.createElement('div'); d.className = 'btn' + (size < 48 ? ' small' : ''); d.textContent = label; d.dataset.act = act; d.dataset.geo = JSON.stringify([size, right, bottom]); d.setAttribute('role', 'button'); d.setAttribute('aria-label', label);
+    d.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (act === 'guard') touchGuard = true; else push(act === 'heavy' ? 'heavyDown' : act); d.style.background = 'rgba(255,210,122,.4)'; }, { passive: false });
+    d.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); if (act === 'heavy') push('heavyUp'); if (act === 'guard') touchGuard = false; d.style.background = ''; }, { passive: false });
+    t.append(d);
+  }
+  // phones have no Esc: a small menu button opens the same pause menu (attributes, gear, controls)
+  const m = document.createElement('div'); m.className = 'btn'; m.textContent = '選單'; Object.assign(m.style, { width: '52px', height: '40px', right: 'calc(env(safe-area-inset-right,0px) + 14px)', top: '14px', bottom: 'auto', borderRadius: '8px' });
+  m.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (running && !game.cine && $('choice').style.display !== 'flex') setPause(!paused); }, { passive: false }); t.append(m);
+  layoutTouch();
+}
+if (COARSE) { touchMode = true; buildTouch(); }
+addEventListener('touchstart', e => {
+  if (!touchMode) { touchMode = true; buildTouch(); }
+  if (!running) return;
+  for (const t of e.changedTouches) {
+    if (t.clientX < innerWidth * 0.45 && tstate.id === null) { tstate.id = t.identifier; tstate.ox = t.clientX; tstate.oy = t.clientY; tstate.x = tstate.y = 0; stick.style.display = 'block'; stick.style.left = t.clientX - 60 + 'px'; stick.style.top = t.clientY - 60 + 'px'; }
+    else if (tstate.look === null) { tstate.look = t.identifier; tstate.lx = t.clientX; tstate.ly = t.clientY; }
+  }
+}, { passive: true });
+addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === tstate.id) { let dx = t.clientX - tstate.ox, dy = t.clientY - tstate.oy; const m = Math.hypot(dx, dy); if (m > 50) { dx *= 50 / m; dy *= 50 / m; } tstate.x = dx / 50; tstate.y = dy / 50; stick.firstChild.style.transform = `translate(${dx}px,${dy}px)`; }
+    if (t.identifier === tstate.look) { lookX += (t.clientX - tstate.lx) * 1.6 * S.sens; lookY += (t.clientY - tstate.ly) * 1.2 * S.sens; tstate.lx = t.clientX; tstate.ly = t.clientY; }
+  }
+}, { passive: true });
+addEventListener('touchend', e => { for (const t of e.changedTouches) { if (t.identifier === tstate.id) { tstate.id = null; tstate.x = tstate.y = 0; stick.style.display = 'none'; stick.firstChild.style.transform = ''; } if (t.identifier === tstate.look) tstate.look = null; } });
+
+function snapshot(dt) {
+  const inp = { mx: 0, my: 0, sprint: keys.has('ShiftLeft') || keys.has('ShiftRight'), events: null, lookX: 0, lookY: 0 };
+  if (keys.has('KeyW')) inp.my += 1; if (keys.has('KeyS')) inp.my -= 1; if (keys.has('KeyD')) inp.mx += 1; if (keys.has('KeyA')) inp.mx -= 1;
+  if (keys.has('ArrowLeft')) lookX -= 700 * dt; if (keys.has('ArrowRight')) lookX += 700 * dt; if (keys.has('ArrowUp')) lookY -= 400 * dt; if (keys.has('ArrowDown')) lookY += 400 * dt;
+  inp.guard = keys.has('KeyF') || mouseGuard || touchGuard;
+  inp.mx += tstate.x; inp.my -= tstate.y; if (Math.hypot(tstate.x, tstate.y) > 0.95) inp.sprint = true;
+  readPad(dt, inp);
+  inp.events = events; events = []; inp.lookX = lookX; inp.lookY = S.inv ? -lookY : lookY; lookX = lookY = 0;
+  return inp;
+}
+function setPause(on) {
+  paused = on; $('pause').style.display = on ? 'flex' : 'none'; AU.fx.pad(on ? 'warm' : null);
+  $('surr').hidden = !(on && game && game.canSurrender);
+  if (on) { keys.clear(); mouseGuard = false; showTab(game.canLevel && game.player.state === 'rest' ? 'pa' : 'pk'); document.exitPointerLock && document.exitPointerLock(); $('resume').focus(); }
+}
+const TABS = ['pk', 'pa', 'pe', 'ps'];
+function showTab(id) {
+  for (const b of document.querySelectorAll('#pause .tabs button')) b.setAttribute('aria-selected', b.dataset.tab === id);
+  for (const t of TABS) $(t).hidden = id !== t;
+  if (id === 'pa') renderAttrs(); if (id === 'pe') renderEquip();
+}
+const el = (tag, cls, text) => { const d = document.createElement(tag); if (cls) d.className = cls; if (text != null) d.textContent = text; return d; };
+// 屬性: spend 潮晶 at a lit lantern; each row previews what one more point gives
+function renderAttrs() {
+  const g = game.gear(), box = $('pa'); box.innerHTML = '';
+  const head = el('div', 'gearhead'); head.innerHTML = `<span>等級 <b>${g.level}</b></span><span>潮晶 <b>${g.shards}</b></span><span>升一級要 <b>${g.cost}</b></span>`; box.append(head);
+  const can = g.canLevel, afford = g.shards >= g.cost;
+  box.append(el('p', 'gearnote' + (can && afford ? ' ok' : ''), !can ? '在點亮的潮燈旁才能加點。現在可以先看看每一點的效果。' : afford ? '選一項加一點。40、60、80 之後，每點的效果會一段比一段小。' : `潮晶不夠，還差 ${g.cost - g.shards}。`));
+  const grid = el('div', 'attrs');
+  for (const a of g.attrs) {
+    const pv = g.preview[a.id], s = g.stats, bits = [];
+    if (pv.hp !== s.hp) bits.push(`生命 ${s.hp}→<em>${pv.hp}</em>`); if (pv.st !== s.st) bits.push(`耐力 ${s.st}→<em>${pv.st}</em>`); if (pv.fp !== s.fp) bits.push(`燈光 ${s.fp}→<em>${pv.fp}</em>`);
+    if (pv.ar !== s.ar) bits.push(`攻擊 ${s.ar}→<em>${pv.ar}</em>`);
+    const nm = el('div', '', a.name); nm.title = a.desc; const v = el('div', 'v', a.v);
+    const b = el('button', '', '+'); b.setAttribute('aria-label', a.name + ' 加一點'); b.disabled = !can || !afford || a.v >= g.max;
+    b.addEventListener('click', () => { if (game.levelUp(a.id)) renderAttrs(); });
+    const p = el('div', 'pv'); p.innerHTML = (bits.length ? bits.join('　') : '目前這把武器用不到') + `<br><span>${a.desc}</span>`;
+    grid.append(nm, v, b, p);
+  }
+  box.append(grid);
+  const st = el('div', 'stats'); st.innerHTML = `<span>生命 <b>${g.stats.hp}</b></span><span>耐力 <b>${g.stats.st}</b></span><span>燈光 <b>${g.stats.fp}</b></span><span>攻擊力 <b>${g.stats.ar}</b></span>`; box.append(st);
+}
+// 裝備: weapons and spells you have picked up
+function renderEquip() {
+  const g = game.gear(), box = $('pe'); box.innerHTML = '';
+  box.append(el('div', 'wsub', '武器'));
+  const wl = el('div', 'wlist');
+  for (const w of g.weapons) {
+    const c = el('div', 'wcard' + (w.on ? ' on' : '') + (w.owned ? '' : ' lock'));
+    const h = el('div'); h.append(el('b', '', w.owned ? w.name : '？？？')); if (w.owned) h.append(el('span', 'meta', `　攻擊力 ${w.ar}`)); c.append(h);
+    c.append(el('p', '', w.owned ? w.desc : '還沒撿到。地圖上發海綠色光的地方找找看。'));
+    if (w.owned) {
+      const m = el('p', 'meta'); m.textContent = `補正：${w.scale}` + (w.req ? `　需求：${w.req}` : '') + `　戰技「${w.art}」（燈光 ${w.artFp}）：${w.artDesc}`;
+      if (!w.ok) { const bad = el('span', 'bad', '　屬性不足，攻擊力打六折'); m.append(bad); } c.append(m);
+      const b = el('button', w.on ? 'ghost' : '', w.on ? '裝備中' : '裝備'); b.disabled = w.on; b.addEventListener('click', () => { game.equip(w.id); renderEquip(); }); c.append(b);
+    }
+    wl.append(c);
+  }
+  box.append(wl, el('div', 'wsub', '燈術'));
+  const sl = el('div', 'wlist');
+  for (const s of g.spells) {
+    const c = el('div', 'wcard' + (s.on ? ' on' : '') + (s.owned ? '' : ' lock'));
+    c.append(el('b', '', s.owned ? s.name : '？？？'), el('p', '', s.owned ? `${s.desc}（燈光 ${s.fp}）` : '還沒學會。'));
+    if (s.owned) { const b = el('button', s.on ? 'ghost' : '', s.on ? '使用中' : '選用'); b.disabled = s.on; b.addEventListener('click', () => { game.setSpell(s.slot); renderEquip(); }); c.append(b); }
+    sl.append(c);
+  }
+  box.append(sl);
+}
+for (const b of document.querySelectorAll('#pause .tabs button')) b.addEventListener('click', () => showTab(b.dataset.tab));
+$('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.hk').append($('ctlTpl').content.cloneNode(true));
+{ // settings controls
+  const bind = (id, key, fmt, apply) => { const i = $(id), o = $('o' + id.slice(1)); i.value = S[key]; const show = () => (o.textContent = fmt(+i.value)); show(); i.addEventListener('input', () => { S[key] = +i.value; show(); apply && apply(); saveSettings(); }); };
+  bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
+  const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
+  chk('sInv', 'inv'); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
+}
+let padStartPrev = false;
+function pollPausePad() { // Start resumes while paused (the normal pad read is off then)
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p && p.connected) : null; if (!gp) return;
+  const s = !!(gp.buttons[9] && gp.buttons[9].pressed); if (s && !padStartPrev) setPause(false); padStartPrev = s; padPrev[9] = s;
+}
+$('surr').addEventListener('click', () => { if (!game.canSurrender) return; setPause(false); game.surrender(); });
+$('toTitle').addEventListener('click', () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game.save())); } catch {} location.reload(); });
+
+// ---------------- loop
+function resize() { renderer.setSize(innerWidth, innerHeight, false); game.setAspect(innerWidth / innerHeight); }
+addEventListener('resize', resize); resize();
+let last = performance.now(), titleT = 0;
+function perfTick(ms) {
+  PERF.acc += ms; PERF.n++;
+  if (PERF.n < 45) return;
+  const avg = PERF.acc / PERF.n; PERF.fps = Math.round(1000 / avg); PERF.acc = PERF.n = 0;
+  if (fpsEl.style.display !== 'none') fpsEl.textContent = PERF.fps + ' fps · ' + PERF.dpr.toFixed(2) + 'x';
+  if (avg > 22) {
+    if (PERF.dpr > 0.75) { PERF.dpr = Math.max(0.75, PERF.dpr - 0.25); renderer.setPixelRatio(PERF.dpr); resize(); }
+    else if (!PERF.shadowsOff) { PERF.shadowsOff = true; game.sun.castShadow = false; }
+  } else if (avg < 14 && PERF.dpr < PERF.max) { PERF.dpr = Math.min(PERF.max, PERF.dpr + 0.25); renderer.setPixelRatio(PERF.dpr); resize(); }
+}
+const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; fpsEl.style.display = 'none'; document.body.append(fpsEl);
+addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.repeat) fpsEl.style.display = fpsEl.style.display === 'none' ? 'block' : 'none'; });
+let prevNow = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!running) { // title: slow drift over the shore
+    titleT += dt * 0.05; game.cam.yaw = Math.PI + Math.sin(titleT) * 0.6; game.update(dt, { lookX: 0, lookY: 0, events: [] });
+  } else if (paused) pollPausePad();
+  else { const inp = snapshot(dt); if (travelOpen && game.player.state !== 'rest') { travelOpen = false; $('travel').style.display = 'none'; } game.update(dt, inp); drawHUD(dt); }
+  if (COARSE) renderer.shadowMap.needsUpdate = (shadowFrame++ & 1) === 0;
+  renderer.render(game.scene, game.camera);
+  if (running && !paused) { const iv = now - prevNow; if (iv < 100) perfTick(iv); }
+  prevNow = now;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+function begin(fresh) {
+  AU.init(); $('title').style.display = 'none'; running = true; last = performance.now(); document.body.classList.add('playing');
+  if (touchMode) { // phones: full screen and landscape where the browser allows it (iOS Safari does not; the rotate card covers that)
+    try { const fs = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }); fs && fs.then && fs.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch {}
+    checkRotate();
+  }
+  if (fresh) { try { localStorage.removeItem(SAVE_KEY); } catch {} game.playCine('opening', () => ui.toast('沿著海岸往前。潮燈旁按互動可以休息')); }
+  else if (!game.load(saved)) game.playCine('opening');
+  if (!touchMode) { try { const r = canvas.requestPointerLock(); r && r.catch && r.catch(() => {}); } catch {} }
+}
+let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch {}
+if (saved && saved.v === 1) {
+  $('cont').style.display = ''; $('start').className = 'ghost'; $('start').textContent = '新的旅程';
+  const AN = ['凍潮海岸', '沉鐘迴廊', '潮心階'], lit = saved.lit || [];
+  const pl = saved.pl || {}, at = pl.attrs || {}, lv = Math.max(1, game.ATTRS.reduce((s, a) => s + (Number.isFinite(at[a.id]) ? at[a.id] : 10), 0) - 49), wn = (game.WEAPONS[pl.wpn] || game.WEAPONS.blade).name;
+  $('saveinfo').textContent = `存檔：${AN[Math.min(2, lit.length - 1)] || AN[0]}，等級 ${lv}，${wn}，打倒 ${saved.defeated.length} 隻 Boss` + (saved.endings && saved.endings.length ? `，看過 ${saved.endings.length} 個結局` : '');
+  // 角色: read-only look at the saved character (levelling happens at a lantern in game)
+  $('charBtn').style.display = '';
+  const body = $('charBody'), owned = new Set(['blade', ...(game.WEAPONS[pl.wpn] ? [pl.wpn] : [])]), spells = [];
+  for (const id of saved.taken || []) { if (id.startsWith('w_') && game.WEAPONS[id.slice(2)]) owned.add(id.slice(2)); if (id.startsWith('sp_') && game.SPELLS[id.slice(3)]) spells.push(game.SPELLS[id.slice(3)].name); }
+  const hd = document.createElement('div'); hd.className = 'gearhead'; hd.innerHTML = `<span>等級 <b>${lv}</b></span><span>潮晶 <b>${saved.shards | 0}</b></span><span>武器 <b></b></span>`; hd.querySelector('span:last-child b').textContent = wn; body.append(hd);
+  const g2 = document.createElement('div'); g2.className = 'stats';
+  for (const a of game.ATTRS) { const s = document.createElement('span'); s.textContent = a.name + ' '; const b = document.createElement('b'); b.textContent = Number.isFinite(at[a.id]) ? at[a.id] : 10; s.append(b); g2.append(s); }
+  body.append(g2);
+  const ow = document.createElement('p'); ow.className = 'gearnote'; ow.textContent = '持有武器：' + [...owned].map(w => game.WEAPONS[w].name).join('、') + '。燈術：' + (spells.length ? spells.join('、') : '還沒學會') + '。'; body.append(ow);
+}
+unlock(saved && saved.endings);
+function renderEnds() {
+  $('endcount').innerHTML = ''; $('endcount').append(`已解鎖結局 ${unlocked.length} / ${ENDS.length}`); const sp = document.createElement('span'); sp.textContent = unlocked.length ? ENDS.filter(e => unlocked.includes(e.id)).map(e => e.name).join('、') : '還沒有看過任何結局'; $('endcount').append(sp);
+  $('galSub').textContent = `已解鎖 ${unlocked.length} / ${ENDS.length}。每個結局各有不同的情緒；還沒解鎖的，會留給你一句線索。`;
+  const box = $('ends'); box.innerHTML = '';
+  for (const e of ENDS) {
+    const on = unlocked.includes(e.id), d = document.createElement('div'); d.className = 'end ' + (on ? 'on' : 'lock');
+    const no = document.createElement('div'); no.className = 'no'; no.textContent = e.no; const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = on ? e.name : '？？？'; h.append(b);
+    if (on) { const m = document.createElement('span'); m.className = 'mood m-' + e.mood; m.textContent = e.tag; h.append(m); }
+    const p = document.createElement('p'); p.textContent = on ? e.desc : '線索：' + e.clue; d.append(no, h, p); box.append(d);
+  }
+}
+function renderTrials() {
+  const any = unlocked.length > 0 || Object.keys(trialRec).length > 0; $('trialBtn').style.display = any ? '' : 'none';
+  const done = game.bosses.filter(b => trialRec[b.id]).length;
+  $('trialSub').textContent = `通過 ${done} / ${game.bosses.length}。看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影：更耐打、出手更狠，各多一招。倒下不會掉潮晶。`;
+  const box = $('trials'); box.innerHTML = '';
+  for (const b of game.bosses) {
+    const r = trialRec[b.id], d = document.createElement('div'); d.className = 'end ' + (r ? 'on' : 'lock');
+    const h = document.createElement('div'); const n = document.createElement('b'); n.textContent = b.name; h.append(n);
+    const p = document.createElement('p'); p.textContent = r ? `通過 ${r.n} 次　最快 ${mmss(r.best)}　最低等級 ${r.lv}` : '還沒通過';
+    d.append(h, p); box.append(d);
+  }
+}
+renderEnds(); renderTrials();
+const openPanel = id => { renderEnds(); renderTrials(); $(id).style.display = 'flex'; $(id).querySelector('.close').focus(); };
+$('galBtn').addEventListener('click', () => openPanel('gallery')); $('endcount').addEventListener('click', () => openPanel('gallery'));
+$('endcount').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openPanel('gallery'); });
+$('helpBtn').addEventListener('click', () => openPanel('help'));
+$('charBtn').addEventListener('click', () => openPanel('charP'));
+$('trialBtn').addEventListener('click', () => openPanel('trialP'));
+for (const p of ['help', 'gallery', 'charP', 'trialP']) $(p).querySelector('.close').addEventListener('click', () => ($(p).style.display = 'none'));
+$('cont').addEventListener('click', () => begin(false));
+$('start').addEventListener('click', () => {
+  if (saved && $('start').dataset.sure !== '1') { $('start').dataset.sure = '1'; $('start').textContent = '確定重新開始？舊存檔會被覆蓋'; return; }
+  begin(true);
+});
+$('skip').addEventListener('click', e => { e.stopPropagation(); game.cineSkip(); });
+$('cine').addEventListener('click', () => push('use'));
+$('cine').addEventListener('touchstart', e => { if (e.target.id !== 'skip') push('use'); }, { passive: true });
+$('resume').addEventListener('click', () => setPause(false));
+$('again').addEventListener('click', () => { $('win').style.display = 'none'; game.afterEnding(); ui.toast('潮心鐘還在等你的答案'); });
+}
+</script>
+</body>
+</html>

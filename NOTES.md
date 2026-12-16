@@ -1,0 +1,95 @@
+# 玻璃潮 GLASSTIDE — notes
+
+Original soulslike prototype. Every name, character, creature, map, item, UI element, text and sound is original.
+Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points, runback).
+
+## Assets and licenses
+- No third-party models, textures, sounds or fonts are bundled. All geometry is built in code (src/game.js),
+  all sounds are synthesized at runtime with WebAudio (src/shell.html).
+- Runtime library: three.js r170 (MIT), loaded from jsdelivr.
+- v2 tried to source CC0 rigged character packs; the asset site was blocked from the build machine,
+  so v2 uses improved code-built models instead. If CC0 packs are added later, list each pack, its source URL
+  and its license here.
+
+## Layout
+- src/game.js  core (no DOM): world, rigs, combat, AI, camera. `createGame(THREE, env)` runs headless in Node.
+- src/shell.html  renderer, HUD, input, audio, adaptive resolution. `node build.mjs` → dist/index.html.
+- test/  smoke.mjs, bot.mjs <seed>, dom.mjs (jsdom), shots.mjs / bossshots.mjs / models.mjs (software raster).
+  Tests need three, pngjs, jsdom under /tmp/soulsdeps/node_modules.
+
+## v2 (feel + dark-fantasy art pass)
+- Movement: acceleration/deceleration curves, stride-locked gait (no foot sliding), lean, footstep sounds.
+- Roll 0.6 s with eased root motion and i-frames 0.05–0.44 s; attacks use eased lunges that stop at the target,
+  steering only in the first 0.09 s; running and rolling attacks; faster pose blending.
+- Hits: longer hit-stop, directional sparks, impact flashes, weapon trails, enemy flinch layered on poses,
+  knockback scaled by mass, metallic hit layer in audio.
+- Camera: tighter follow, lock-on framing, shake with roll, sprint FOV, pulls in front of arena pillars.
+- Look: fog and rim light, dark palette, new knight / husk / sentry / boss models, dead trees, grave swords,
+  banners; static decor merged to cut draw calls; ` key shows FPS.
+
+## v3 (guard + parry)
+- Hold guard (F, mouse side button, pad LB/LT, touch 格擋): blade raised across the chest, walk at 1.8 m/s, slow stamina regen.
+  Front ~180° only. Blocked hit = 12% chip damage + stamina cost; empty stamina = guard break (half damage, 1 s stun).
+- Parry: a hit landing within 0.2 s of the guard press (0.1 s if pressed again within 0.6 s, so mashing doesn't work).
+  No damage, gold sparks, slow-mo beat. Husk / sentry: 1.5 s 'parried' stumble, riposte with light attack.
+  Boss: -36 poise per parry (max 115), so about three parries break it. Ground ruptures and thrown shards can be blocked, not parried.
+- FPS display moved to the ` key. test/guard.mjs checks parry, block, guard break, back hits and boss poise.
+
+## v4 (Dec 16): three areas, optional bosses, endings, story, save
+- Map: 凍潮海岸 (area 0) → rubble (opens after 鳴殼 瓦斯庫) → 沉鐘迴廊 (area 1, lantern 2; west branch 鏡庭 = optional boss 鏡裔 伊蕾) → 潮心階 (area 2, lantern 3; east branch 潮葬墓 = optional boss 葬潮騎士 歐德林; north = final boss 初燈 赫爾, then the bell altar).
+- Bosses: `bosses[]`, `boss` = the focused one. Vasku keeps `updateVasku`; the three humanoids use `makeDuelist` + `updateDuel` (attacks re-timed from player/enemy pose curves via `retime`, specials in `duelEvent`). Phase 2 at half HP.
+- Endings depend on BOTH the optional bosses and the final choice: keep (結局一 長夜守燈; epilogue line changes with 伊蕾), break (結局二 潮歸; changes with 歐德林), mirror (結局三 映海; only offered if both optional bosses are down). After an ending, 回到潮燈 restores the world so you can choose again.
+- Story: `SCENES` + `playCine(id|shots, done)`; E/Space/J/Enter/click advances (min 0.6 s per line), Esc / pad Start / 跳過 button skips. Shots marked `must` still apply their world change when skipped. Boss intro plays once per boss. Keeper 珂菈 at the shore lantern has progress-dependent lines.
+- Save: `saveData()`/`load()`, shell stores `localStorage['glasstide.save.v1']` (only while running). Autosave every ~20 s when idle and out of combat, plus on lantern, pickup, boss, travel. Title shows 繼續旅程 when a save exists.
+- Fast travel offered after sitting at a lantern when 2+ are lit. Per-area fog/sky/light blend in `updateAtmosphere`. Idle enemies >70 m away sleep.
+- Tests: `test/story.mjs` (cutscenes, gating, all bosses, all endings, save/load), `test/bot.mjs <seed> <bossId>`, `test/dom.mjs [savefile]`, `test/v4shots.mjs`.
+
+## v5 (2026-12-16) — published version 1797388146-aa22
+- Ending clues: 珂菈 lines (i/o stages), item text on 鏡心/鐘舌, locked options in the bell choice ("？？？（鐘心上有兩個空著的凹槽）"), altar barks when you have 0/1 of the two items.
+- Four endings with moods: keep=sad, break=eerie, mirror=touch, new song=joy (結局四 ‧ 走音的鐘; unlocked by talking to 珂菈 at 3+ stages → flags.song). Each shot can carry `mood`; game grades fog/sun (MOOD table), shell plays a mood pad (AU.fx.pad) and tints #cine via data-mood.
+- "邊看邊打": non-blocking `call('bark',{who,text,mood,d})` — boss phase-2 + low-HP lines, 珂菈 tip after first death to each boss, death-count jokes (3/10/25), pickup lore, near mirror court/tomb/elite/altar, first rest. Once-ever keys stored as seen 'b_*'. Lantern mini-scenes lit_cloister / lit_stair.
+- Title: menu 繼續旅程/新的旅程/結局收藏/操作說明, 已解鎖結局 x/4, gallery with clue per locked ending. Unlocked endings in localStorage 'glasstide.endings' (kept across new games).
+- Esc pause panel: keyboard+mouse and gamepad controls, settings (mouse sens, pad look speed, volume, invert Y, hint toggle) in 'glasstide.settings', 存檔並回到標題 (save + reload). Pad Start resumes while paused. Esc in cine still skips; hint shows it.
+- Tests: story.mjs (endings 1–4, clues, barks), dom.mjs (title gallery/help, pause, settings, ending screen), v5shots.mjs renders ending cameras.
+
+## v6 (Dec 16, version 1797390710-865b)
+- 結局四 走音的鐘 now needs flags.song (talk to 珂菈 3 times) AND flags.clean (beat 赫爾 or his echo with no lamp oil drunk in that fight; tracked in storyBeats via story._helOn/helHeals).
+- Altar option `echo`: re-fight 赫爾的殘影 (startEcho). Win → altar back; death/surrender → respawn restores hel.defeated. Save counts hel as defeated during echo.
+- Surrender: pause menu button 向赫爾投降 (only mid Hel fight, game.canSurrender). game.surrender(): fixed SURRENDER_P = 0.25 per try, Math.random (env.random / W.surrRoll for tests), no pity. Hit → 結局五 鐘下的湯 (warm, 8 shots, Hel visits the shore). Miss → 3-shot refusal, respawn at lantern, no shards lost. story.surrenders saved. 珂菈 hints at surrender after the 2nd death to Hel.
+- 5 endings, title x/5. Tests: story.mjs ALL PASS, dom.mjs 0 FAIL, smoke/guard ok, bot vasku win. Previews: test/v6shots.mjs.
+- Share-link saves: localStorage is per viewer browser (platform rule), survives reopen/republish, not cross-device; may be missing in private/in-app views (all storage in try/catch). Not tested in another person's browser. Artifact read mode is still owner-only.
+
+## v7 (Dec 16): leveling, weapons, spells, boss movesets
+- Attributes 燈芯/潮息/鐵骨/靈巧/燈力 (start 10, max 60), spent with 潮晶 at a lit lantern (Esc → 屬性). Level cost 300 + 60·(L−1)^1.3.
+  Soft caps at 25 and 40 (HP 120 → 240 at 燈芯 25 → 300 at 40; damage scaling steep to 20, gentle to 40, near flat after).
+- Weapons (pickups, sea-green glow): 燈芯長劍 (start), 潮鉤 w_hook (-1,-34), 鏡槍 w_spear (-13,-157), 沉鐘槌 w_maul (-13,-172). Each has its own light chain, heavy and art (C / pad LT). Maul has super armor in its wind-ups.
+- Spells: 燈火彈 sp_bolt (-16,-103), 燈刃 sp_blaze (-16,-136). G / pad Y to cast, Z / d-pad right to switch. FP bar (燈光) refills at rest and +15 per heal.
+- Bosses: `hold` (delayed swing: glint at start, second glint 0.24 s before release), `links` (branching follow-ups, some feints), new phase-2 moves (伊蕾 mirrorRain, 歐德林 reap3, 赫爾 lampRain). Data sits just above `for (const b of [ilei, odrin, hel]) b.onReset`; tune `c` (chance) and `d` (hold length).
+- Save: `pl {attrs, wpn, spell}`; old saves load at level 1, weapons/spells rebuilt from `taken`.
+- Bot (test/bot.mjs seed boss [lo|mid]): level 1 ≈ v6 difficulty; lo/mid presets beat 伊蕾/歐德林 almost always; 赫爾 still mostly a loss for the bot even at mid.
+- Tests: test/v7.mjs (progression + boss flow), dom.mjs (tabs, + buttons, equip, title 角色), v7shots.mjs (weapon render sheet).
+- v7.1 (Dec 16, owner's call: follow the big-studio convention): attributes max 99 (no hard cap at 40), three soft caps 40/60/80 for HP/stamina/FP and damage scaling, level cost keeps rising (L100 ≈ 23.8k), bosses don't scale. HP 300/360/390/398 at 燈芯 40/60/80/99; blade dmg ×1.56/1.74/1.82/1.84 at 靈巧 40/60/80/99.
+
+## v8 — 強化殘影（高等挑戰） (artifact version 1797436697-8500)
+- Unlock: any ending seen (story.endings) + that boss beaten. Entry: rest at a lit lantern (travel list gets 「挑戰 強化殘影 ‧ X」) or the bell altar option 「挑戰強化殘影（高等挑戰）」.
+- `TRIAL = { hp: 1.5, dmg: 1.9, poise: 1.1, spd: 1, rec: 1.3, think: 1.3, mix: 1.3 }` — HP/poise ×, hits on the player × (b.dmgMul, W.hazMul for fx), recoveries after the last hit ×rec, idle think ×think, hold/link chance ×mix (cap 0.9).
+- Echo-only moves (`tr: true`): 瓦斯庫 tidal (slam + two tide rings), 伊蕾 mirrorStorm (blink-fan-blink-fan), 歐德林 reap4→charge2→slam string, 赫爾 pyre (flame line + embers).
+- Dying in an echo drops no shards; boss goes back to beaten; no surrender; save during an echo keeps the boss beaten. Records: story.trials per save, localStorage 'glasstide.trials' across saves (title 「高等挑戰」 panel: clears, best time, lowest level).
+- Bot (test/bot8.mjs, level 90 build, crude dodger): wins 2/16 tries (瓦斯庫 1, 伊蕾 1), usually gets 歐德林 to 50–70%, 赫爾 stays above 70%. Level 99: 2/16. Earlier tuning ×2.5 HP / ×2.2 dmg gave 0/24. Same bot at level 1 vs normal bosses wins ~5/12, so echoes are harder than first meetings.
+- Tests: test/v8.mjs ALL PASS; smoke/guard/story/v7 pass; dom 33 PASS.
+
+## v9 — 赫爾 difficulty pass (artifact version 1797436862-5e3a)
+- Cause (bot damage log): the lantern flare ring (fast, 13 m/s, and linked 0.3 s after twin/overhead) and twin's second swing did most of the damage.
+- Changes: HP 1350→1200, poise 135→120, think [0.65,1.25]→[0.8,1.4], phase-2 think [0.35,0.8]→[0.5,0.95], p2speed 1.16→1.1.
+  Lantern: new 'flareCue' at 0.45 s (lantern swells, embers, low bell sfx.flareCue) before the blast at 1.05; ring speed 13→10, max 9→8.5, dmg 22→18; links into lantern start at 0.3 (0.75 s to the blast, was 0.3–0.45).
+  珂菈's death tip mentions the lantern.
+- Bot now rolls each swing of a string (next hit after B.t), closer to a person. Bot vs 赫爾 at lo/mid presets: v8 0/6 wins in 10 min, v9 5/6 (about 5–7 tries each).
+
+## v10 — phones / touch (artifact version 1797437070-1a78)
+- Phone detected at load via `(pointer:coarse)`: touch layout built before play (hidden on title until body.playing).
+- Buttons scale with the screen: k = clamp(min(W,H)/420, (0.54W−14)/224) in [0.6, 1.15]; re-laid on resize/orientation. New 換術 (spellNext) button. Touch look uses the sensitivity setting.
+- HUD on touch: player bars top-left, boss bar top-right beside them, prompt/toast/bark moved off the thumbs, lantern travel menu centered.
+- Portrait: a 「把手機轉成橫向」 card (can dismiss: 直向也繼續). Start tries fullscreen + landscape lock (Android Chrome; iOS ignores).
+- Short screens (≤460 px tall): smaller cutscene text and letterbox, 3-column title menu, scrollable title.
+- Performance on phones: no MSAA, start at DPR 1.25 (max 1.6, adaptive scaler still runs), PCF (not soft) shadows refreshed every other frame. Scene is ~1000 meshes / 168k triangles / ~1000 shadow casters — the main remaining phone cost.
+- test/touch.mjs (args W H): checks layout at 740×360, 667×375, 844×390, 390×844 portrait, 1024×768 tablet. Not run on a real phone.

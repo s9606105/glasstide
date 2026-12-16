@@ -1,0 +1,23 @@
+import * as THREE from '/tmp/soulsdeps/node_modules/three/build/three.module.js';
+import { createGame } from '../src/game.js';
+import { render } from './raster.mjs';
+const g = createGame(THREE,{headless:true}); const dt=1/60;
+const out='/tmp/shots'; (await import('fs')).mkdirSync(out,{recursive:true});
+for(let i=0;i<30;i++) g.update(dt,{});
+render(THREE,g,out+'/01_start.png');
+// close-up camera on player poses
+const cam=new THREE.PerspectiveCamera(45,16/9,0.1,300);
+const shot=(name)=>{ const p=g.player.pos; const f=new THREE.Vector3(Math.sin(g.player.yaw),0,Math.cos(g.player.yaw)); const r=new THREE.Vector3(f.z,0,-f.x);
+  cam.position.copy(p).addScaledVector(f,2.6).addScaledVector(r,-2.2).setY(1.6); cam.lookAt(p.x,1.0,p.z); render(THREE,g,out+'/'+name+'.png',480,300,cam); };
+shot('02_idle');
+g.update(dt,{events:['light']}); for(let i=0;i<10;i++) g.update(dt,{}); shot('03_l1_wind');
+for(let i=0;i<8;i++) g.update(dt,{}); shot('04_l1_strike');
+for(let i=0;i<40;i++) g.update(dt,{});
+g.update(dt,{events:['heavyDown']}); for(let i=0;i<40;i++) g.update(dt,{}); shot('05_charge');
+g.update(dt,{events:['heavyUp']}); for(let i=0;i<12;i++) g.update(dt,{}); shot('06_heavy');
+for(let i=0;i<60;i++) g.update(dt,{});
+g.update(dt,{my:1,events:['roll']}); for(let i=0;i<14;i++) g.update(dt,{my:1}); shot('07_roll');
+for(let i=0;i<60;i++) g.update(dt,{});
+g.update(dt,{events:['heal']}); for(let i=0;i<30;i++) g.update(dt,{}); shot('08_heal');
+for(let i=0;i<60;i++) g.update(dt,{});
+for(let i=0;i<20;i++) g.update(dt,{my:1,sprint:true}); shot('09_run');
