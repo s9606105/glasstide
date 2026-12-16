@@ -58,6 +58,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 #title{background:linear-gradient(180deg,rgba(13,22,32,.2),rgba(13,22,32,.88) 70%)}
 /* title: content box centres itself with margin:auto, so a short window scrolls instead of clipping the top */
 #title.screen{justify-content:flex-start;overflow-y:auto;padding:clamp(12px,3vh,32px) 20px}
+html[lang=en] #title .en{display:none}html[lang=en] #title h1{letter-spacing:.06em;padding-left:0}
+html[lang=en] #area,html[lang=en] #cine .ct,html[lang=en] #dead h2,html[lang=en] #win h2{letter-spacing:.06em!important}html[lang=en] #area{white-space:normal;width:92vw;text-align:center}
+#langBtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:6px 14px;font-size:13px;min-height:0}
 #title .tbox{margin:auto;display:flex;flex-direction:column;align-items:center;width:min(640px,100%)}
 #title h1{font:900 clamp(40px,min(9vw,11vh),92px)/1.12 "Noto Serif TC",serif;margin:0;padding-left:.14em;letter-spacing:.14em;color:#f3fbf8;text-shadow:0 0 30px rgba(111,224,208,.5)}
 #title .en{font:600 clamp(13px,min(2vw,2.2vh),18px) "Noto Serif TC",serif;letter-spacing:.6em;padding-left:.6em;color:var(--sea);margin:4px 0 clamp(12px,2.6vh,22px)}
@@ -209,6 +212,7 @@ html,body{overscroll-behavior:none}
 </div>
 <div id="title" class="screen">
   <div class="tbox">
+  <button id="langBtn" class="ghost" type="button" lang="en">English</button>
   <h1>玻璃潮</h1>
   <div class="en">GLASSTIDE</div>
   <p class="lede"><span>那一夜，潮心鐘敲響最後一聲，整片海凍成了玻璃。</span><span>你是最後一個提燈的燈芯人。穿過三個區域，決定要驚動誰、放過誰，最後在鐘下做出選擇。</span></p>
@@ -287,6 +291,7 @@ html,body{overscroll-behavior:none}
     <label for="sAssist">輔助模式</label><input id="sAssist" type="checkbox"><span></span>
     <p class="snote">輔助模式：受到的傷害減半，彈反時機放寬。開著打贏強化殘影，只算通過，不留最快時間和最低等級紀錄。</p>
     <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
+    <label for="sLang">語言 Language</label><select id="sLang"><option value="auto">自動（跟瀏覽器）</option><option value="zh">中文</option><option value="en">English</option></select><span></span>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
 </div></div>
@@ -296,12 +301,31 @@ html,body{overscroll-behavior:none}
 <div id="gallery" class="panel"><div class="card"><h2>結局收藏</h2><p class="sub" id="galSub"></p><div class="ends" id="ends"></div><div class="acts"><button class="close">返回</button></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+// ---------------- v17 language: Chinese source text is the key; the build wraps literals as I18('…') / I18T`…`
+const EN = {"js":{"舊燈塔":"Old Lighthouse","沉鐘":"Sunken Bell","岸邊潮燈":"Shore Lantern","迴廊潮燈":"Cloister Lantern","潮心階潮燈":"Tideheart Stair Lantern","牆是假的。後面藏著一條路":"The wall was false. A path hides behind it","海不是死了，是睡著了。所以這裡的浪，都停在半空中。":"The sea isn't dead. It's asleep. That's why the waves here hang frozen in midair.","這面崖壁的回聲不對……砍一刀試試？":"The echo off this cliff sounds wrong... try a swing at it?","抱著空燈的遺骸。旁邊刻著：「最後一瓶油，留給走得比我遠的人。別學我，太早停下來。」":"Remains clutching an empty lamp. Carved beside them: \"The last flask of oil is for whoever walks farther than I did. Don't stop as early as I did.\"","鳴殼原本是一口鐘。被敲壞以後，它就一直痛著響。":"The Tolling Shell was once a bell. Ever since it was cracked, it has rung in pain.","迴廊的鐘以前一天響三次：漲潮、退潮，還有有人回家的時候。":"The cloister bell used to ring three times a day: high tide, low tide, and whenever someone came home.","潮做的牆，一碰就碎。迴廊裡不只一面。":"Walls made of tide shatter at a touch. There's more than one in the cloister.","鐘匠的遺骸。工具袋裡夾著字條：「鐘不是用來叫醒誰的，是讓人知道時間還在走。」":"A bellwright's remains. A note is tucked in the tool bag: \"A bell isn't for waking anyone. It's for letting people know time is still moving.\"","鏡庭裡的那位，只是怕被忘記。她照出來的，都是你自己。":"The one in the Mirror Court is only afraid of being forgotten. Everything she reflects is you.","歐德林替每個淹死的人插一把劍。劍不夠了，他就把自己的也插了下去。":"Odrin planted a sword for every drowned soul. When the swords ran out, he planted his own.","最後一段路旁，有個點燈人不想被找到。":"Beside the final stretch of road, a lamplighter doesn't want to be found.","面朝潮心鐘的遺骸。刻字只寫了一半：「赫爾，我們不怪你，我們只是」":"Remains facing the Tideheart Bell. The carving is only half finished: \"Hel, we don't blame you, we just\"","這扇門只從潮心階這一側開。走過的人，替後來的人開。":"This gate opens only from the Tideheart Stair side. Those who pass open it for those who follow.","第一個燈芯人敲響了鐘，海就睡了。從那天起，他再也沒睡過。":"The first Wickbearer rang the bell, and the sea fell asleep. From that day on, he never slept again.","點燈人的遺骸":"Lamplighter's Remains","冰上的刻字":"Carving in the Ice","燈油瓶":"Oil Flask","補血次數上限 +1":"Max heals +1","潮痕砥石":"Tidemark Whetstone","武器攻擊力 +15%":"Weapon attack +15%","一袋潮晶":"Pouch of Tide Shards","潮晶 +400":"Tide shards +400","深潮砥石":"Deeptide Whetstone","武器攻擊力再 +15%":"Weapon attack +15% more","潮晶 +800":"Tide shards +800","褪色的燈芯":"Faded Wick","生命上限 +20":"Max HP +20","潮鉤":"Tide Hook","新武器（Esc → 裝備）":"New weapon (Esc → Gear)","燈術「燈火彈」":"Spell: Lampfire Shot","按 G 施放（Esc → 裝備）":"Press G to cast (Esc → Gear)","燈術「燈刃」":"Spell: Lamp Blade","武器帶火 30 秒（Esc → 裝備）":"Sets your weapon alight for 30 s (Esc → Gear)","鏡槍":"Mirror Spear","新武器，需要靈巧 12（Esc → 裝備）":"New weapon, needs Finesse 12 (Esc → Gear)","沉鐘槌":"Sunken Bell Maul","新武器，需要鐵骨 14（Esc → 裝備）":"New weapon, needs Ironbone 14 (Esc → Gear)","鐘匠的燈芯":"Bellwright's Wick","一大袋潮晶":"Large Pouch of Tide Shards","潮晶 +1500":"Tide shards +1500","玻璃傀":"Glass Husk","碎鏡哨兵":"Shardglass Sentry","潮爬子":"Tidecrawler","鐘僧":"Bell Monk","潮盾兵":"Tideshield","鐘衛傀":"Bellguard Husk","鳴殼 ‧ 瓦斯庫":"Vasku, the Tolling Shell","燈芯":"Wick","生命上限":"Max HP","潮息":"Tidebreath","耐力上限":"Max stamina","鐵骨":"Ironbone","力量補正（沉鐘槌、燈芯長劍）":"Strength scaling (Sunken Bell Maul, Wick Longsword)","靈巧":"Finesse","技巧補正（潮鉤、鏡槍、燈芯長劍）":"Skill scaling (Tide Hook, Mirror Spear, Wick Longsword)","燈力":"Lamplight","燈光上限、燈術威力、鏡槍補正":"Max Glow, spell power, Mirror Spear scaling","燈芯長劍":"Wick Longsword","均衡的直劍。三段連斬，蓄力重擊。":"A balanced straight sword. Three-hit combo, charged heavy attack.","燈焰斬":"Lampflame Slash","向上斜斬，劈出一道往前竄的燈焰。":"An upward slash that sends a lamp flame racing forward.","又短又快的鉤刃。四段快攻，重擊是原地迴旋。":"A short, fast hooked blade. Four quick hits; the heavy is a spinning cut.","鉤潮":"Undertow","貼地衝刺（衝刺中無敵），穿過去時順勢勾一刀。":"A low dash (invincible while dashing) with a hooking cut as you pass through.","很重的鐘槌。出手慢，一下就能打歪敵人。":"A very heavy bell maul. Slow to swing, but one hit knocks enemies off balance.","鳴鐘":"Toll","把槌往地上一敲，鐘聲震開四周所有敵人。":"Strike the maul into the ground; the toll knocks back every enemy around you.","很長的槍。直刺打得遠，重擊是大橫掃。":"A very long spear. Thrusts reach far; the heavy is a wide sweep.","映刺":"Mirror Thrust","先往後跳開（無敵），再化成一道光往前長刺。":"Leap back first (invincible), then lunge forward as a streak of light.","燈火彈":"Lampfire Shot","從提燈射出一團燈火。威力看燈力。":"Fires a ball of lamplight from your lantern. Power scales with Lamplight.","燈刃":"Lamp Blade","把燈火抹上武器，30 秒內攻擊力提高 20%。":"Coat your weapon in lamp fire: +20% attack for 30 seconds.","鏡裔 ‧ 伊蕾":"Ilei, Mirrorborn","葬潮騎士 ‧ 歐德林":"Odrin, Knight of the Drowned","初燈 ‧ 赫爾":"Hel, the First Lamp"," ‧ ":" ‧ ","的氣息變了":" stirs anew","守燈人 珂菈":"Kora, Lamp Keeper","凍潮海岸":"Frozen Tide Shore","沉鐘迴廊":"Sunken Bell Cloister","潮心階":"Tideheart Stair","玻璃潮":"GLASSTIDE","那一夜，潮心鐘敲了最後一聲。":"That night, the Tideheart Bell rang one last time.","海在鐘聲裡停住，凍成了一整片玻璃。":"The sea stopped mid-toll and froze into one great sheet of glass.","沉沒的鐘樓還在響。只要鐘聲不停，潮就回不來。":"The sunken bell towers are still ringing. As long as the bells keep tolling, the tide can't come back.","燈芯人一個接一個熄了。你是最後一個。":"The Wickbearers went out, one after another. You are the last.","醒了？你的燈還亮著，那就夠了。":"Awake? Your lamp is still lit. That's enough.","沿著海岸往前走。去把那些鐘，一口一口敲停。":"Follow the shore. Go and silence those bells, one by one.","鐘殼後面，是一條沉在潮底的迴廊。":"Behind the bell shell lies a cloister sunk beneath the tide.","這裡的鐘早就啞了，只剩鏡子還記得溺者的臉。":"The bells here went mute long ago. Only the mirrors still remember the faces of the drowned.","階梯一路往上，通往懸在天上的潮心鐘。":"The stair climbs on and on, toward the Tideheart Bell hanging in the sky.","鐘下有一盞燈。它比你的燈更老，也更亮。":"Beneath the bell burns a lamp. It is older than yours, and brighter.","披著鐘殼的潮巨人。每敲一下，海就再凍一層。":"A tide giant wearing a bell for a shell. Every toll freezes the sea one layer deeper.","伊蕾":"Ilei","別碰這些鏡子。每一面裡，都有一個還沒被忘記的人。":"Don't touch these mirrors. In each one is someone who hasn't been forgotten yet.","歐德林":"Odrin","……又一盞燈。和他們一樣，留下來吧。":"...Another lamp. Like them, stay here.","赫爾":"Hel","我是第一個燈芯人。潮心鐘，是我敲的。":"I am the first Wickbearer. I am the one who rang the Tideheart Bell.","敲停它，大潮就會回來，吞掉岸上的一切。你還要往前嗎？":"Silence it, and the great tide returns to swallow everything on the shore. Will you still go on?","鏡庭很安靜。碎鏡子裡，只剩下你自己。":"The Mirror Court is quiet. In the broken mirrors, only you remain.","西邊的鏡庭閃了一下。好像有人在鏡子裡，跟著你點燈。":"The Mirror Court to the west flickers. As if someone in the mirrors lights a lamp along with you.","東邊的墓已經不響了。":"The graves to the east have gone silent.","東邊的墓裡，有一口鐘自己響了一聲。":"In the graves to the east, a bell rang once on its own.","頭頂上，潮心鐘離你只剩一段階梯。":"Overhead, only one flight of stairs stands between you and the Tideheart Bell.","鐘殼碎了。殼後的潮底，露出一條往北的迴廊。":"The bell shell is shattered. Behind it, on the seabed, a cloister leads north.","一小塊鐘殼滾到你腳邊，叮了一聲。聽起來有點不服氣。":"A small piece of bell shell rolls to your feet and goes ting. It sounds a little sulky.","伊蕾碎成一地鏡片，只留下一顆還溫熱的鏡心。":"Ilei breaks into a floor of mirror shards, leaving only a still-warm Mirror Heart.","……姊姊，替我跟燈說，我不冷了。":"...Sister, tell the lamp for me that I'm not cold anymore.","獲得：鏡心":"Obtained: Mirror Heart","鏡心記得每一張照過它的臉。它的背面，刻著半口鐘的形狀。":"The Mirror Heart remembers every face it has reflected. On its back is carved the shape of half a bell.","騎士的盔鐘裂開，掉出一截生鏽的鐘舌。":"The knight's bell helm cracks, and a rusted bell tongue falls out.","……他們的名字，交給你了。":"...Their names are yours to keep now.","獲得：葬鐘之舌":"Obtained: Drowned Bell Tongue","鐘的聲音原來是從這裡來的。鏡子記得臉，鐘記得聲音。":"So this is where the bell's voice came from. Mirrors remember faces; bells remember voices.","赫爾的燈滅了。":"Hel's lamp goes out.","燈交給你了。要讓它繼續照著冰，還是照著海……你自己選。":"The lamp is yours now. Whether it shines on the ice or on the sea... that's your choice.","潮心鐘的鐘心落在祭壇上，微微發著光。":"The heart of the Tideheart Bell rests on the altar, glowing faintly.","我叫珂菈，替燈芯人守著這盞燈。":"I'm Kora. I keep this lamp for the Wickbearers.","海岸盡頭有一層鹽霧。霧後面是鳴殼，它替潮心鐘守著門。":"At the end of the shore there's a wall of salt fog. Beyond it is the Tolling Shell, guarding the way to the Tideheart Bell.","累了就回來。燈還亮著，你就還能再站起來。":"Come back when you're tired. As long as the lamp is lit, you can always get up again.","……還有，火上那鍋不是燈油，是我的湯。別喝。":"...Also, the pot on the fire isn't lamp oil. It's my soup. Don't drink it.","鳴殼倒了？……我聽見遠處有一口鐘停了。":"The Tolling Shell fell? ...I heard a bell stop, far away.","迴廊西邊有座鏡子做的庭院。我妹妹伊蕾，以前常去那裡。":"West of the cloister there's a courtyard made of mirrors. My sister Ilei used to go there a lot.","如果你見到她……算了。你會知道該怎麼做。":"If you see her... never mind. You'll know what to do.","你身上有鏡子的味道。你見過伊蕾了。":"You smell of mirrors. You've met Ilei.","她替溺者記著每一張臉。現在，換你記著她。":"She kept every face of the drowned. Now it's your turn to keep hers.","臉和聲音，你都帶著了。去鐘下看看吧。":"You carry both the faces and the voices. Go take a look beneath the bell.","可是光記得臉，叫不出名字……要是還找得到鐘的聲音就好了。":"But faces alone can't call out names... if only the bell's voice could still be found.","潮心階東邊有座墓，騎士在那裡守著溺者。":"East of the Tideheart Stair there are graves. A knight guards the drowned there.","他不壞，只是不肯讓他們被忘記。要不要驚動他，你自己決定。":"He isn't cruel. He just won't let them be forgotten. Whether to disturb him is up to you.","聽說他的盔裡，藏著一截會響的東西。":"They say something in his helm can still ring.","墓那邊安靜了。騎士……把鐘舌交給你了嗎？":"It's quiet over by the graves. Did the knight... give you the bell tongue?","鏡心記得臉，鐘舌記得聲音。兩樣都在，也許還有第三條路。":"The Mirror Heart remembers faces; the bell tongue remembers voices. With both, there may be a third way.","赫爾……原來第一個燈芯人一直在鐘下面。":"Hel... so the first Wickbearer was beneath the bell all along.","去吧。不管你選什麼，我都會在這盞燈旁邊等。":"Go on. Whatever you choose, I'll be waiting by this lamp.","對了……我小時候一直以為潮心鐘會唱歌。很傻吧？":"Oh, right... when I was little, I always thought the Tideheart Bell could sing. Silly, huh?","要是你走到鐘下，幫我輕輕敲一下。就一下。":"If you make it to the bell, tap it gently for me. Just once.","……不過聽說鐘很挑。在鐘下靠燈油撐著打贏的人，它不肯為他唱。":"...Though they say the bell is picky. It won't sing for anyone who won beneath it by leaning on lamp oil.","鐘還在等。……它好像嫌你喝了太多燈油。到鐘下找赫爾的殘影，再試一次？":"The bell is still waiting. ...It seems to think you drank too much lamp oil. Find Hel's echo beneath the bell and try again?","潮心鐘還在等你的答案。不管是哪一種。":"The Tideheart Bell is still waiting for your answer. Whatever it is.","潮心鐘還在等你的答案。……說起來，我們好像從來沒有好好聊過。":"The Tideheart Bell is still waiting for your answer. ...Come to think of it, we've never really talked, have we?","別急。鐘不會跑，可是燈油會用完。":"No rush. The bell won't run off, but the lamp oil will run out.","鹽霧後面的東西很大。翻滾比硬擋更能救你一命。":"The thing beyond the salt fog is huge. Rolling will save your life more often than blocking.","往北的路開了":"The way north is open","你一口燈油都沒喝。……潮心鐘好像，輕輕哼了一聲。":"You didn't drink a single drop of lamp oil. ...The Tideheart Bell seems to hum, softly.","殘影散了。鐘在哼歌":"The echo fades. The bell is humming","殘影散了。這次你喝了 ":"The echo fades. This time you drank "," 口燈油":" flasks of lamp oil","走到潮心鐘下的祭壇":"Walk to the altar beneath the Tideheart Bell","接過赫爾的燈，讓潮心鐘繼續響":"Take Hel's lamp and keep the Tideheart Bell ringing","敲碎潮心鐘，讓海醒過來":"Shatter the Tideheart Bell and let the sea wake","把鏡心和鐘舌放進潮心鐘":"Place the Mirror Heart and the bell tongue in the Tideheart Bell","？？？（鐘心上的一個凹槽填上了，另一個還空著）":"??? (One hollow in the bell's heart is filled; the other is still empty)","？？？（鐘心上有兩個空著的凹槽）":"??? (There are two empty hollows in the bell's heart)","照珂菈說的，輕輕敲一下鐘":"Tap the bell gently, as Kora asked","？？？（鐘好像只肯為不靠燈油打倒赫爾的人唱歌）":"??? (The bell seems to sing only for one who defeats Hel without lamp oil)","？？？（珂菈好像還有話沒跟你說完）":"??? (Kora seems to have something left to tell you)","再挑戰一次赫爾的殘影（不會結束旅程）":"Challenge Hel's echo again (won't end your journey)","挑戰強化殘影（高等挑戰）":"Challenge an Empowered Echo (high-level challenge)","潮心鐘在你面前。你要怎麼做？":"The Tideheart Bell stands before you. What will you do?","結局一 ‧ 長夜守燈":"Ending I: The Long Watch","結局二 ‧ 潮歸":"Ending II: The Tide Returns","結局三 ‧ 映海":"Ending III: The Mirrored Sea","結局四 ‧ 走音的鐘":"Ending IV: The Off-Key Bell","結局五 ‧ 鐘下的湯":"Ending V: Soup Beneath the Bell","強化殘影 ‧ ":"Empowered Echo: ","（最快 ":" (best ","）":")","殘影比本人更快、更狠。倒下不會掉潮晶":"Echoes are faster and fiercer than the real thing. You won't drop tide shards if you fall","強化殘影散了：":"Empowered Echo dispelled: ","（輔助模式，不計紀錄）":" (assist mode, not recorded)","，等級 ":", level ","（首次通過）":" (first clear)","（新紀錄）":" (new record)","赫爾的殘影從鐘下站了起來":"Hel's echo rises from beneath the bell","選一個強化殘影":"Choose an Empowered Echo","你接過赫爾的燈，敲響了潮心鐘。":"You take Hel's lamp and ring the Tideheart Bell.","海沒有醒。岸上的人，能再多活一個冬天，然後又一個。":"The sea does not wake. The people on the shore get to live one more winter, and then another.","鏡庭空了。再也沒有人記得溺者的臉。":"The Mirror Court stands empty. No one remembers the faces of the drowned anymore.","鏡庭裡，伊蕾還替溺者記著每一張臉。":"In the Mirror Court, Ilei still keeps every face of the drowned.","從此你守在鐘下，成了新的初燈。岸邊的燈，換珂菈一個人守著。":"From then on you keep watch beneath the bell, the new First Lamp. The lamp on the shore is Kora's to keep alone.","……燈我會一直點著。哪天你累了，就回來，好嗎？":"...I'll keep the lamp lit. Whenever you're tired, come home, all right?","鐘聲一年一年地響。沒有人知道，鐘下的人還記不記得回家的路。":"The bell rings, year after year. No one knows whether the one beneath it still remembers the way home.","你舉起燈，砸在潮心鐘上。":"You raise your lamp and bring it down on the Tideheart Bell.","鐘碎了。整片玻璃海一起裂開，潮聲從四面八方回來。":"The bell shatters. The whole glass sea cracks at once, and the sound of the tide rushes back from every side.","沒有人引路。回來的溺者在岸上迷了方向，一直走，一直走。":"No one guides them. The drowned who return lose their way on the shore, and walk, and walk.","葬潮騎士站在潮線上，領著回來的溺者上岸。他們都沒有臉。":"The Knight of the Drowned stands at the tideline, leading the returning drowned ashore. None of them have faces.","岸邊，珂菈點著燈，等你回來。":"On the shore, Kora keeps the lamp lit, waiting for you to come back.","你回來了……奇怪。海裡，好像有人在叫我的名字。":"You're back... strange. Out in the sea, it sounds like someone is calling my name.","那天之後，岸上的每一個夜晚，潮聲裡都多了一個聲音。":"From that day on, every night on the shore, there was one more voice in the sound of the tide.","你把鏡心和鐘舌放進潮心鐘。":"You place the Mirror Heart and the bell tongue in the Tideheart Bell.","鐘倒著響了一聲。玻璃慢慢化開，海回來了，很慢，很輕。":"The bell rings once, backwards. The glass slowly melts, and the sea returns, very slowly, very gently.","每一道浪裡都映著一張臉。溺者沒有回來，可是也沒有被忘記。":"Every wave reflects a face. The drowned did not come back, but they were not forgotten either.","……伊蕾？我看見妳了。":"...Ilei? I can see you.","姊姊，燈不用再點了。我們都在這裡。":"Sister, you don't need to light the lamp anymore. We're all here.","那一年，玻璃海化開了。岸上的人第一次站在海邊，喊出了溺者的名字。":"That year, the glass sea melted. For the first time, the people on the shore stood at the water's edge and called out the names of the drowned.","你伸出手，在潮心鐘上輕輕敲了一下。":"You reach out and tap the Tideheart Bell, gently, once.","鐘發出了一個……非常走音的聲音。":"The bell makes a... very off-key sound.","玻璃海一塊一塊裂開，裂縫跟著拍子跳了起來。":"The glass sea cracks piece by piece, and the cracks start dancing to the beat.","鏡庭裡的碎鏡子，跟著節拍一閃一閃。":"In the Mirror Court, the broken mirrors flicker in time.","這是什麼歌？好難聽。……再敲一次。":"What song is this? It's awful. ...Ring it again.","墓裡那截鐘舌叮叮噹噹地跟著響，響得很得意。":"The bell tongue in the graves clangs along, very pleased with itself.","葬潮騎士用盔鐘打著拍子，打得比誰都認真。":"The Knight of the Drowned keeps time on his bell helm, more earnestly than anyone.","哈哈哈！它真的會唱歌！而且唱得好難聽！":"Hahaha! It really does sing! And it sings terribly!","從那天起，潮心鐘每天中午都會唱一首走音的歌。海不再凍著，也沒有人被忘記。":"From that day on, the Tideheart Bell sang an off-key song every day at noon. The sea stayed thawed, and no one was forgotten.","你放下了燈，在潮心鐘下跪了下來。":"You set down your lamp and kneel beneath the Tideheart Bell.","……你也累了啊。":"...You're tired too, huh.","赫爾也把自己的燈放了下來。兩盞燈並排著，火光一樣小。":"Hel sets down his own lamp as well. Two lamps side by side, their flames just as small.","我在這裡守了好幾百年，一直在等一個人跟我說：夠了。":"I've kept watch here for hundreds of years, waiting for someone to tell me: that's enough.","那天傍晚，凍潮海岸的燈旁邊，多了一位很高的客人。":"That evening, a very tall guest sat beside the lamp on the Frozen Tide Shore.","你就是赫爾？先喝湯。燈的事，喝完再說。":"So you're Hel? Soup first. We'll talk about lamps after.","……這湯，跟燈油一個味道。":"...This soup tastes just like lamp oil.","潮心鐘那天沒有響，也沒有人去敲它。三個碗，兩盞燈，海靜靜地凍著，好像也在等湯變涼。":"The Tideheart Bell didn't ring that day, and no one went to strike it. Three bowls, two lamps, and the sea lay quietly frozen, as if it too were waiting for the soup to cool.","投降":"Surrender","……不收。燈還亮著的人，沒有資格投降。":"...Refused. One whose lamp still burns has no right to surrender.","赫爾抬起手。你的燈芯一暗，又在潮燈旁邊亮了起來。":"Hel raises a hand. Your wick dims, then flares back to life beside the tide lantern.","鐘殼裂開了。殼裡的潮水，比殼更冷。":"The bell shell cracks open. The tidewater inside is colder than the shell.","鳴殼搖晃了一下，鐘聲開始走調。":"The Tolling Shell sways, and its toll begins to go out of tune.","你也想被記住嗎？那就留下來，變成一面鏡子。":"Do you want to be remembered too? Then stay, and become a mirror.","……姊姊，我好像記不住自己的臉了。":"...Sister, I don't think I can remember my own face anymore.","鐘啊，再響一次。讓他們聽見。":"Bell, ring once more. Let them hear.","……終於，有人來替我守了嗎。":"...At last, has someone come to keep watch in my place?","我也曾經以為，敲停鐘就能救所有人。":"I once believed silencing the bell could save everyone, too.","好亮的燈……比我的還亮。":"Such a bright lamp... brighter than mine.","鳴殼舉起鐘殼的時候，往旁邊滾，別往後退。":"When the Tolling Shell raises its bell, roll to the side. Don't back away.","伊蕾閃開以後，會從背後回來。等她出手再滾。":"After Ilei vanishes, she comes back from behind you. Wait for her to strike, then roll.","騎士衝過來的時候別硬擋，他的鐘比你的盾重。":"When the knight charges, don't try to block. His bell is heavier than your shield.","赫爾跳起來的那一下，晚一點再滾。他的提燈一亮，火圈就要來了，看著圈滾過去。":"When Hel leaps, roll a little late. When his lantern flares, the ring of fire is coming. Watch the ring and roll through it.","鏡子裡，有人比你先轉過頭來。":"In the mirror, someone turned their head before you did.","墓裡傳來很輕的鐘聲，像有人在一個一個數人數。":"A very faint toll drifts from the graves, like someone counting heads, one by one.","你身上的東西，和鐘心上的一個凹槽一模一樣。還差另一個。":"Something you carry matches one hollow in the bell's heart exactly. One more is missing.","鐘心上有兩個空著的凹槽：一個圓而平，像小鏡子；一個細長，像少了什麼會響的東西。":"The bell's heart has two empty hollows: one round and flat, like a small mirror; one long and thin, like something that rings is missing.","那個傀儡比別的高一個頭。它胸口的鐘，還在響。":"That husk stands a head taller than the rest. The bell in its chest is still ringing.","石縫裡有東西在爬，不只一隻。牠們在等你轉身。":"Something is crawling in the cracks of the rock, more than one. They're waiting for you to turn your back.","一個戴銅鐘斗笠的僧侶，手裡的鈴還沒響。最好別讓它響。":"A monk in a bronze bell hat, the bell in its hand not yet rung. Better not let it ring.","一面海玻璃大盾擋在路上。盾後的人轉身很慢。":"A great sea-glass shield blocks the path. The one behind it turns slowly.","打斷了鐘聲":"Toll interrupted","彈反":"Parry","彈反成功！趁它踉蹌時按攻擊處決":"Parried! Attack while it staggers to land a critical blow","鐘僧搖響了鈴，附近的東西都醒了，也更兇了。下次趁它舉鈴時打斷它":"The bell monk rang its bell. Everything nearby woke up and grew fiercer. Next time, interrupt it while it raises the bell","盾被打開了！趁它踉蹌時按攻擊處決":"Shield broken! Attack while it staggers to land a critical blow","潮盾兵的盾擋住了。繞到它背後，或用重擊、蓄力把盾打開":"The tideshield blocked it. Get behind it, or break the shield with heavy or charged attacks","燈油用完了":"Out of lamp oil","休息（":"Rest (","點亮潮燈":"Light the tide lantern","交談（":"Talk (","拾取":"Pick up","查看遺骸":"Examine remains","閱讀刻字":"Read the carving","推開鐵柵":"Push the iron gate","從這一側打不開":"It won't open from this side","穿過鹽霧":"Pass through the salt fog","觸碰潮心鐘":"Touch the Tideheart Bell","燈芯人休息的時候會打呼。你也會。":"Wickbearers snore when they rest. So do you.","潮燈點亮了：":"Tide lantern lit: ","獲得 ":"Obtained ","：":": ","燈油聞起來，有點像珂菈煮的湯。最好別跟她說。":"The lamp oil smells a bit like Kora's soup. Better not tell her.","砥石上有一道一道的刻痕，像有人一邊磨刀一邊數日子。":"The whetstone is scored with notch after notch, like someone counting days while sharpening a blade.","潮晶叮噹作響。你的口袋第一次這麼熱鬧。":"The tide shards jingle. Your pockets have never been so lively.","這塊砥石泡過很深的潮。拿在手上，能聽見很遠的鐘聲。":"This whetstone has soaked in the deep tide. Holding it, you can hear a bell far away.","褪色的燈芯。上一個燈芯人，大概就是在這裡熄的。":"A faded wick. The last Wickbearer probably went out right here.","瓶底刻著一行小字：「給下一個人。」":"A line of tiny letters is carved on the bottom of the flask: \"For the next one.\"","又一袋潮晶。你開始懷疑，這些袋子是誰留下的。":"Another pouch of tide shards. You're starting to wonder who keeps leaving these.","捷徑已開啟，通往岸邊潮燈":"Shortcut opened to the Shore Lantern","捷徑已開啟，通往沉鐘迴廊":"Shortcut opened to the Sunken Bell Cloister","拾得的記憶 ":"Memories found ","／":"/","：屬性不足，攻擊力打六折":": stats too low, attack power at 60%","燈術：":"Spell: ","還沒有學會燈術（地圖上找找發光的綠色物品）":"You haven't learned a spell yet (look for glowing green items on the map)","燈光不足（":"Not enough Glow ("," 需要 ":" needs ","燈刃：武器帶著燈火（30 秒，攻擊力 +20%）":"Lamp Blade: your weapon carries lamp fire (30 s, attack +20%)","：體力恢復，敵人重新出現":": vitality restored, enemies have returned","潮晶夠升一級了：按 Esc →「屬性」加點":"You have enough tide shards to level up: Esc → Attributes","赫爾很強，對吧。……真的打不過的話，也可以把燈放下（Esc 暫停裡）。他不一定收，可是試試看也不丟臉。":"Hel is strong, isn't he. ...If you truly can't win, you can set your lamp down (in the Esc pause menu). He may not accept, but there's no shame in trying.","……第三次了。燈芯很耐燒，可是我數得有點累。":"...Third time now. Wicks burn long, but I'm getting a little tired of counting.","十次了。我決定不數了。……好吧，我還是會數。":"Ten times. I've decided to stop counting. ...Fine, I'll still count.","二十五。我已經把你的名字刻在燈座上了，刻在「最常回來的人」那一格。":"Twenty-five. I've carved your name on the lamp stand, in the \"comes back most often\" slot.","燈刃的火熄了":"The Lamp Blade's fire goes out","取回潮晶 ":"Recovered tide shards: ","鳴殼的鐘裂開了":"The Tolling Shell's bell cracks","、":", ","\u003cdiv class=\"screen\">\u003ch2>這個瀏覽器無法啟用 WebGL\u003c/h2>\u003cp>請換用最新版 Chrome、Edge、Safari 或 Firefox。\u003c/p>\u003c/div>":"\u003cdiv class=\"screen\">\u003ch2>This browser can't run WebGL\u003c/h2>\u003cp>Please switch to the latest Chrome, Edge, Safari or Firefox.\u003c/p>\u003c/div>","低":"Low","中":"Medium","高":"High","結局一":"Ending I","長夜守燈":"The Long Watch","哀傷":"Sorrowful","接過赫爾的燈，讓鐘聲繼續響。岸邊的燈，換珂菈一個人守著。":"You took Hel's lamp and kept the bell ringing. The lamp on the shore is Kora's to keep alone.","也許，你可以選擇讓一切照舊。":"Perhaps you could choose to leave everything as it is.","結局二":"Ending II","潮歸":"The Tide Returns","詭譎":"Eerie","潮心鐘碎了，海醒了。可是回到岸上的，不只是潮水。":"The Tideheart Bell shattered and the sea woke. But the tide wasn't the only thing that came back ashore.","鐘，是可以被敲碎的。":"A bell can be shattered.","結局三":"Ending III","映海":"The Mirrored Sea","感人":"Moving","鏡心記得臉，鐘舌記得聲音。溺者沒有回來，可是也沒有被忘記。":"The Mirror Heart remembers faces; the bell tongue remembers voices. The drowned did not come back, but they were not forgotten either.","鏡子記得臉，鐘記得聲音。也許兩樣都得帶到鐘下。":"Mirrors remember faces; bells remember voices. Perhaps you need to bring both beneath the bell.","結局四":"Ending IV","走音的鐘":"The Off-Key Bell","歡樂":"Joyful","潮心鐘原來會唱歌。唱得非常、非常難聽。":"The Tideheart Bell can sing after all. Very, very badly.","珂菈有話沒說完；而鐘，只為不靠燈油打倒赫爾的人唱歌。":"Kora has something left unsaid; and the bell sings only for one who defeats Hel without lamp oil.","結局五":"Ending V","鐘下的湯":"Soup Beneath the Bell","溫馨":"Heartwarming","你向赫爾投降。他等這句話，等了好幾百年。":"You surrendered to Hel. He had waited hundreds of years to hear it.","打不過的時候，也許可以把燈放下（赫爾戰中按 Esc）……不過他不一定每次都收下。":"When you can't win, perhaps you can set your lamp down (press Esc during the fight with Hel)... though he won't always accept.","鎖定":"Lock","\u003cb>鎖定\u003c/b>：按 {0}，視角會一直對著它，左右移動就是繞著它走。":"\u003cb>Lock on\u003c/b>: press {0}. The camera stays on the enemy, and moving left or right circles around it.","翻滾":"Roll","\u003cb>翻滾\u003c/b>：看它舉手，在揮下來前按 {0}，翻滾的瞬間不會被打中。":"\u003cb>Roll\u003c/b>: watch for the raised arm and press {0} before the swing lands. You can't be hit at the start of a roll.","格擋":"Guard","\u003cb>格擋\u003c/b>：按住 {0} 舉劍，正面的攻擊只會扣一點血和耐力。":"\u003cb>Guard\u003c/b>: hold {0} to raise your sword. Attacks from the front only cost a little HP and stamina.","左鍵":"Left click","攻擊":"Attack","\u003cb>彈反\u003c/b>：不要一直按住，在它打中你的前一瞬才按 {0}。成功後它會踉蹌，再按 {1} 處決。":"\u003cb>Parry\u003c/b>: don't hold it. Press {0} just before the hit lands. On success the enemy staggers; press {1} for a critical blow.","燈油":"Oil","\u003cb>補血\u003c/b>：拉開距離後按 {0} 喝燈油。喝的時候會停下來，別在它面前喝。":"\u003cb>Heal\u003c/b>: back off, then press {0} to drink lamp oil. You stop while drinking, so don't do it in front of the enemy.","\u003cb>耐力\u003c/b>（青色的條）用光就不能翻滾、攻擊或格擋。退後一步，等它回來。":"\u003cb>Stamina\u003c/b> (the teal bar): when it runs out you can't roll, attack or guard. Step back and let it refill.","嘗試 {0} 次，倒下 {1} 次，命中 {2} 擊。潮晶 {3}。":"Attempts {0} · deaths {1} · hits landed {2} · tide shards {3}.","挑戰 ":"Challenge ","前往 ":"Travel to ","還沒解鎖":"Not unlocked yet","再想想":"Not yet","倒下 {0} 次，挑戰 Boss {1} 次，命中 {2} 擊。":"Deaths {0} · boss attempts {1} · hits landed {2}.","你沒有驚動鏡庭和潮葬墓。":"You never disturbed the Mirror Court or the Drowned Graves.","已解鎖結局：{0} / {1}。":"Endings unlocked: {0} / {1}.","下一個線索：「{0}」":"Next clue: \"{0}\"","{0} 個結局全部解鎖了。謝謝你陪燈芯人走完。":"All {0} endings unlocked. Thank you for walking with the Wickbearer to the end.","回到潮燈，你可以再次走到鐘下。":"Return to a tide lantern and you can walk beneath the bell again.","互動":"Use","\u003cspan>燈油 {0}/{1}\u003c/span>":"\u003cspan>Oil {0}/{1}\u003c/span>","潮晶 ":"Shards ","\u003cspan>武器 \u003cb>{0}\u003c/b>\u003c/span>":"\u003cspan>Weapon \u003cb>{0}\u003c/b>\u003c/span>","\u003cspan>燈術 \u003cb>{0}\u003c/b>\u003c/span>":"\u003cspan>Spell \u003cb>{0}\u003c/b>\u003c/span>","\u003cspan class=\"buff\">燈刃 {0} 秒\u003c/span>":"\u003cspan class=\"buff\">Lamp Blade {0}s\u003c/span>","重擊":"Heavy","戰技":"Art","燈術":"Spell","換術":"Swap","選單":"Menu","\u003cspan>等級 \u003cb>{0}\u003c/b>\u003c/span>\u003cspan>潮晶 \u003cb>{1}\u003c/b>\u003c/span>\u003cspan>升一級要 \u003cb>{2}\u003c/b>\u003c/span>":"\u003cspan>Level \u003cb>{0}\u003c/b>\u003c/span>\u003cspan>Tide shards \u003cb>{1}\u003c/b>\u003c/span>\u003cspan>Next level \u003cb>{2}\u003c/b>\u003c/span>","在點亮的潮燈旁才能加點。現在可以先看看每一點的效果。":"You can only spend points beside a lit tide lantern. For now you can look at what each point does.","選一項加一點。40、60、80 之後，每點的效果會一段比一段小。":"Pick one to add a point. After 40, 60 and 80, each point does a little less than before.","潮晶不夠，還差 {0}。":"Not enough tide shards. You need {0} more.","生命 {0}→\u003cem>{1}\u003c/em>":"HP {0}→\u003cem>{1}\u003c/em>","耐力 {0}→\u003cem>{1}\u003c/em>":"Stamina {0}→\u003cem>{1}\u003c/em>","燈光 {0}→\u003cem>{1}\u003c/em>":"Glow {0}→\u003cem>{1}\u003c/em>","攻擊 {0}→\u003cem>{1}\u003c/em>":"Attack {0}→\u003cem>{1}\u003c/em>"," 加一點":" +1 point","目前這把武器用不到":"Not used by your current weapon","\u003cspan>生命 \u003cb>{0}\u003c/b>\u003c/span>\u003cspan>耐力 \u003cb>{1}\u003c/b>\u003c/span>\u003cspan>燈光 \u003cb>{2}\u003c/b>\u003c/span>\u003cspan>攻擊力 \u003cb>{3}\u003c/b>\u003c/span>":"\u003cspan>HP \u003cb>{0}\u003c/b>\u003c/span>\u003cspan>Stamina \u003cb>{1}\u003c/b>\u003c/span>\u003cspan>Glow \u003cb>{2}\u003c/b>\u003c/span>\u003cspan>Attack \u003cb>{3}\u003c/b>\u003c/span>","武器":"Weapons","？？？":"???","　攻擊力 {0}":"  Attack {0}","還沒撿到。地圖上發海綠色光的地方找找看。":"Not found yet. Look for places on the map glowing sea-green.","補正：{0}":"Scaling: {0}","　需求：{0}":"  Requires: {0}","　戰技「{0}」（燈光 {1}）：{2}":"  Art \"{0}\" (Glow {1}): {2}","　屬性不足，攻擊力打六折":"  Stats too low, attack power at 60%","裝備中":"Equipped","裝備":"Equip","{0}（燈光 {1}）":"{0} (Glow {1})","還沒學會。":"Not learned yet.","使用中":"In use","選用":"Select","沿著海岸往前。潮燈旁按互動可以休息":"Follow the shore. Press interact beside a tide lantern to rest","新的旅程":"New Journey","上次停在{0}　·　等級 {1}　·　{2}　·　打倒 {3} 隻 Boss":"Last stopped at {0} · Level {1} · {2} · {3} bosses defeated","\u003cspan>等級 \u003cb>{0}\u003c/b>\u003c/span>\u003cspan>潮晶 \u003cb>{1}\u003c/b>\u003c/span>\u003cspan>武器 \u003cb>\u003c/b>\u003c/span>":"\u003cspan>Level \u003cb>{0}\u003c/b>\u003c/span>\u003cspan>Tide shards \u003cb>{1}\u003c/b>\u003c/span>\u003cspan>Weapon \u003cb>\u003c/b>\u003c/span>","持有武器：":"Weapons owned: ","。燈術：":". Spells: ","還沒學會":"none yet","。":".","已解鎖結局 {0} / {1}":"Endings unlocked {0} / {1}","還沒有看過任何結局":"No endings seen yet","已解鎖 {0} / {1}。每個結局各有不同的情緒；還沒解鎖的，會留給你一句線索。":"Unlocked {0} / {1}. Each ending carries a different mood; locked ones leave you a clue.","線索：":"Clue: ","通過 {0} / {1}。看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影：更耐打、出手更狠，各多一招。倒下不會掉潮晶。":"Cleared {0} / {1}. After seeing any ending, rest at a lit tide lantern or go to the altar beneath the bell to challenge the Empowered Echo of any boss you've beaten: tougher, fiercer, each with one new move. You don't drop tide shards if you fall.","通過 {0} 次　最快 {1}　最低等級 {2}":"Cleared {0} times · Best {1} · Lowest level {2}","還沒通過":"Not cleared yet","確定重新開始？舊存檔會被覆蓋":"Start over? Your old save will be overwritten","潮心鐘還在等你的答案":"The Tideheart Bell is still waiting for your answer"},"html":{"燈芯人\u003csmall id=\"shards\">潮晶 0\u003c/small>":"Wickbearer\u003csmall id=\"shards\">Shards 0\u003c/small>","潮晶 0":"Shards 0","@燈光：戰技和燈術會用掉":"@Glow: spent by weapon arts and spells","破綻！按攻擊處決":"Opening! Attack for a critical blow","把手機轉成橫向":"Turn your phone sideways","橫拿雙手操作比較好打：左手移動，右手攻擊和翻滾。":"It plays better held in landscape with both hands: left thumb moves, right thumb attacks and rolls.","直向也繼續":"Keep playing upright","玻璃潮":"GLASSTIDE","那一夜，潮心鐘敲響最後一聲，整片海凍成了玻璃。":"That night, the Tideheart Bell rang one last time, and the whole sea froze into glass.","你是最後一個提燈的燈芯人。穿過三個區域，決定要驚動誰、放過誰，最後在鐘下做出選擇。":"You are the last Wickbearer still carrying a lamp. Cross three regions, decide whom to disturb and whom to spare, and make your choice beneath the bell.","繼續旅程":"Continue","點燈出發":"Light the Lamp","角色":"Character","結局收藏":"Endings","高等挑戰":"Trials","操作說明":"Controls","鍵盤滑鼠、手把、手機觸控都能玩　·　遊戲中按 Esc 看按鍵":"Keyboard and mouse, gamepad, or touch · Press Esc in game to see the controls","燈芯熄滅":"Your Wick Goes Out","潮晶留在了倒下的地方。回到潮燈旁，再試一次。":"Your tide shards stay where you fell. Return to a tide lantern and try again.","鐘聲止息":"The Bell Falls Silent","回到潮燈":"Back to the Lantern","E／空白鍵／點畫面：下一句　·　Esc：跳過":"E / Space / tap: next line · Esc: skip","跳過 ›":"Skip ›","潮燈傳送":"Lantern Travel","\u003ckbd>Esc\u003c/kbd>暫停／按鍵說明":"\u003ckbd>Esc\u003c/kbd>Pause / Controls","鍵盤＋滑鼠":"Keyboard + Mouse","移動":"Move","\u003ckbd>W\u003c/kbd>\u003ckbd>A\u003c/kbd>\u003ckbd>S\u003c/kbd>\u003ckbd>D\u003c/kbd>，按住 \u003ckbd>Shift\u003c/kbd> 衝刺":"\u003ckbd>W\u003c/kbd>\u003ckbd>A\u003c/kbd>\u003ckbd>S\u003c/kbd>\u003ckbd>D\u003c/kbd>, hold \u003ckbd>Shift\u003c/kbd> to sprint","視角":"Camera","滑鼠（點畫面鎖定游標），或 \u003ckbd>↑\u003c/kbd>\u003ckbd>↓\u003c/kbd>\u003ckbd>←\u003c/kbd>\u003ckbd>→\u003c/kbd>":"Mouse (click to lock the cursor), or \u003ckbd>↑\u003c/kbd>\u003ckbd>↓\u003c/kbd>\u003ckbd>←\u003c/kbd>\u003ckbd>→\u003c/kbd>","輕攻擊":"Light attack","滑鼠左鍵／\u003ckbd>J\u003c/kbd>，連按三段":"Left click / \u003ckbd>J\u003c/kbd>, press repeatedly for a 3-hit combo","重擊":"Heavy attack","滑鼠右鍵／\u003ckbd>K\u003c/kbd>，長按蓄力":"Right click / \u003ckbd>K\u003c/kbd>, hold to charge","翻滾":"Roll","\u003ckbd>Space\u003c/kbd>，原地按＝後跳":"\u003ckbd>Space\u003c/kbd>, standing still = backstep","格擋":"Guard","長按 \u003ckbd>F\u003c/kbd>／滑鼠側鍵":"Hold \u003ckbd>F\u003c/kbd> / mouse side button","彈反":"Parry","被打中前一瞬間按 \u003ckbd>F\u003c/kbd>":"Press \u003ckbd>F\u003c/kbd> just before a hit lands","鎖定":"Lock on","\u003ckbd>Q\u003c/kbd>／滑鼠中鍵／\u003ckbd>L\u003c/kbd>，\u003ckbd>Tab\u003c/kbd> 換目標":"\u003ckbd>Q\u003c/kbd> / middle click / \u003ckbd>L\u003c/kbd>, \u003ckbd>Tab\u003c/kbd> to switch target","補血":"Heal","\u003ckbd>R\u003c/kbd> 喝燈油":"\u003ckbd>R\u003c/kbd> drink lamp oil","戰技":"Weapon art","\u003ckbd>C\u003c/kbd>，每把武器不同，用掉燈光":"\u003ckbd>C\u003c/kbd>, different for each weapon, costs Glow","燈術":"Spell","\u003ckbd>G\u003c/kbd> 施放，\u003ckbd>Z\u003c/kbd> 切換":"\u003ckbd>G\u003c/kbd> to cast, \u003ckbd>Z\u003c/kbd> to switch","互動":"Interact","\u003ckbd>E\u003c/kbd> 休息、點燈、交談、拾取、開門、讀刻字":"\u003ckbd>E\u003c/kbd> rest, light lanterns, talk, pick up, open gates, read carvings","劇情":"Story","\u003ckbd>E\u003c/kbd>／\u003ckbd>Space\u003c/kbd>／點畫面＝下一句，\u003ckbd>Esc\u003c/kbd>＝跳過":"\u003ckbd>E\u003c/kbd> / \u003ckbd>Space\u003c/kbd> / click = next line, \u003ckbd>Esc\u003c/kbd> = skip","暫停":"Pause","\u003ckbd>Esc\u003c/kbd>／\u003ckbd>P\u003c/kbd>　顯示 FPS：\u003ckbd>`\u003c/kbd>":"\u003ckbd>Esc\u003c/kbd> / \u003ckbd>P\u003c/kbd> · Show FPS: \u003ckbd>`\u003c/kbd>","手把（Xbox 配置）":"Gamepad (Xbox layout)","左搖桿，按住 B 衝刺":"Left stick, hold B to sprint","右搖桿":"Right stick","RT，長按蓄力":"RT, hold to charge","長按 LB":"Hold LB","Y 施放，十字鍵右 切換":"Y to cast, D-pad right to switch","被打中前一瞬間按 LB":"Press LB just before a hit lands","按下右搖桿（R3）":"Click the right stick (R3)","A＝下一句，Start＝跳過":"A = next line, Start = skip","手機觸控（橫拿）":"Touch (landscape)","按住畫面左半邊拖動，推到底＝衝刺":"Drag on the left half of the screen; push all the way to sprint","在畫面右半邊空白處拖動":"Drag on an empty spot on the right half","按鈕":"Buttons","右下：攻擊、重擊（長按蓄力）、翻滾、格擋（長按，抓時機＝彈反）、鎖定、燈油、互動、戰技、燈術、換術":"Bottom right: attack, heavy (hold to charge), roll, guard (hold; time it to parry), lock on, lamp oil, interact, weapon art, spell, swap spell","選單":"Menu","右上「選單」＝暫停、屬性、裝備、設定":"Top right \"Menu\" = pause, attributes, gear, settings","小提醒：翻滾比硬擋更能救命；Boss 起手越慢，越要晚一點滾。武器上閃一下光＝牠在憋，等第二次閃光再滾。潮燈旁休息會補滿燈油和燈光，但敵人也會回來。":"Tip: rolling saves you more often than blocking. The slower a boss winds up, the later you should roll. A flash on a weapon means it's holding the swing; wait for the second flash, then roll. Resting at a tide lantern refills lamp oil and Glow, but enemies come back too.","養成：在點亮的潮燈旁按 Esc →「屬性」，花潮晶加點；「裝備」換武器和燈術。武器和燈術散落在地圖上，發著海綠色的光。":"Leveling: beside a lit tide lantern, press Esc → \"Attributes\" to spend tide shards; \"Gear\" switches weapons and spells. Weapons and spells lie scattered across the map, glowing sea-green.","高等挑戰：看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影。紀錄在標題畫面的「高等挑戰」。":"Trials: after seeing any ending, rest at a lit tide lantern or go to the altar beneath the bell to challenge the Empowered Echo of any boss you've beaten. Records are under \"Trials\" on the title screen.","探索：地上發著橘光的是冰上刻字和前人遺骸，靠近按互動就能讀，讀過的會暗下來。聽說有些崖壁是潮做的。":"Exploring: the orange glows on the ground are carvings in the ice and the remains of those before you. Get close and press interact to read them; ones you've read go dim. They say some cliff walls are made of tide.","敵人：潮爬子成群繞圈再撲上來，別背對牆；鐘僧舉鈴時打它就能打斷，讓它搖響，附近的東西都會醒、也更兇；潮盾兵的盾正面打不動，繞到背後，或用重擊、蓄力把盾打開再處決。":"Enemies: tidecrawlers circle in packs and then pounce, so don't put your back to a wall. Hit a bell monk while it raises its bell to interrupt it; if it rings, everything nearby wakes and grows fiercer. A tideshield's shield can't be broken from the front: get behind it, or break the shield with heavy or charged attacks, then finish it.","按 Esc 或「繼續」回到遊戲":"Press Esc or \"Resume\" to return to the game","按鍵說明":"Controls","屬性":"Attributes","裝備":"Gear","設定":"Settings","滑鼠靈敏度":"Mouse sensitivity","手把視角速度":"Gamepad camera speed","音量":"Volume","上下視角反轉":"Invert vertical camera","顯示右上角提示":"Show top-right hint","新手提示":"Beginner tips","輔助模式":"Assist mode","輔助模式：受到的傷害減半，彈反時機放寬。開著打贏強化殘影，只算通過，不留最快時間和最低等級紀錄。":"Assist mode: you take half damage and the parry window is wider. Beating an Empowered Echo with it on counts as a clear, but no best time or lowest level is recorded.","畫質":"Graphics","自動":"Auto","高":"High","中":"Medium","低":"Low","繼續":"Resume","向赫爾投降":"Surrender to Hel","存檔並回到標題":"Save and return to title","遊戲中隨時按 Esc 也能看到這一頁":"Press Esc anytime in game to see this page","知道了":"Got it","存檔裡的燈芯人。加點和換裝要在遊戲裡的潮燈旁進行":"The Wickbearer in your save. Spend points and change gear beside a tide lantern in game","返回":"Back","高等挑戰：強化殘影":"Trials: Empowered Echoes","玻璃潮 GLASSTIDE":"GLASSTIDE","語言 Language":"Language","自動（跟瀏覽器）":"Auto (follow browser)"}};
+const LANG = (() => { let l = 'auto'; try { l = JSON.parse(localStorage.getItem('glasstide.settings') || '{}').lang || 'auto'; } catch {} if (l === 'auto') l = /^zh/i.test(navigator.language || '') ? 'zh' : 'en'; return l === 'en' && EN ? 'en' : 'zh'; })();
+const I18D = LANG === 'en' ? EN.js : null;
+const I18 = s => (I18D && I18D[s] != null ? I18D[s] : s);
+const I18T = (q, ...v) => { const k = q.raw.map((x, i) => x + (i < v.length ? '{' + i + '}' : '')).join(''); return I18D && I18D[k] != null ? I18D[k].replace(/\{(\d+)\}/g, (_, n) => v[+n]) : q.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ''), ''); };
+if (LANG === 'en') { // static page text: an element whose own text is Chinese is swapped whole (keeps <kbd>/<small id> markup in the English)
+  const HAS = /[\u3400-\u9fff\uff01-\uff5e\u3001-\u303f]/;
+  const walk = root => { for (const e of [...root.querySelectorAll('*')]) {
+    if (e.tagName === 'SCRIPT' || e.tagName === 'STYLE') continue;
+    if (e.tagName === 'TEMPLATE') { walk(e.content); continue; }
+    if ([...e.childNodes].some(n => n.nodeType === 3 && HAS.test(n.nodeValue))) { const t = EN.html[e.innerHTML.trim()]; if (t != null) e.innerHTML = t; }
+    for (const a of ['title', 'aria-label']) { const v = e.getAttribute(a); if (v && EN.html['@' + v] != null) e.setAttribute(a, EN.html['@' + v]); }
+  } };
+  document.documentElement.lang = 'en'; document.title = 'GLASSTIDE'; walk(document.body);
+}
 // MODULE: glasstide-core
 // Purpose: simulation + procedural low-poly scene for the original action game 《玻璃潮 GLASSTIDE》.
 // Use case: imported by the page shell (renders + feeds input) and by the Node test harness (headless).
 // No DOM access here: the shell owns rendering, HUD and audio; this file owns state.
 
 function createGame(THREE, env = {}) {
+  // v17 i18n: the build wraps Chinese literals as I18('…') / I18T`…`; plain Node runs keep the source text
+  const I18 = env.I18 || (s => s), I18T = env.I18T || ((q, ...v) => q.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ''), ''));
+  const TXS = env.lang === 'en' ? 0.32 : 1; // English reads ~3x more characters per second than Chinese: scale text-length timers
   const V3 = THREE.Vector3, TAU = Math.PI * 2;
   const ui = env.ui || {};
   const call = (k, ...a) => { if (ui[k]) ui[k](...a); };
@@ -556,18 +580,18 @@ function createGame(THREE, env = {}) {
     const win = new THREE.MeshBasicMaterial({ color: 0xffa24a, fog: false, transparent: true, opacity: 0.8 });
     P(lh, G.box, win, 0, 33, 1.75, 0.9, 1.4, 0.1); P(lh, G.box, win, -1.1, 21, 2.5, 0.4, 0.9, 0.1);
     lh.traverse(m => { m.castShadow = false; m.receiveShadow = false; });
-    landmarks.push({ id: 'lighthouse', name: '舊燈塔', group: lh, win });
+    landmarks.push({ id: 'lighthouse', name: I18('舊燈塔'), group: lh, win });
     // 沉鐘: a bell the size of a house, half sunk in the cliffs west of the cloister
     const sb = J(scene, -84, -7, -128); sb.rotation.set(0.55, 0.4, -0.35); sb.userData.noRaster = true;
     const m = bell(sb, 24, sil); m.castShadow = false;
-    landmarks.push({ id: 'sunkbell', name: '沉鐘', group: sb });
+    landmarks.push({ id: 'sunkbell', name: I18('沉鐘'), group: sb });
   }
 
   // ------------------------------------------------------------ interactables
   const lanterns = [
-    { id: 'shore', name: '岸邊潮燈', pos: new V3(2.4, 0, 1.6), lit: true, area: 0 },
-    { id: 'cloister', name: '迴廊潮燈', pos: new V3(-12.6, 0, -116), lit: false, area: 1 },
-    { id: 'stair', name: '潮心階潮燈', pos: new V3(11.8, 0, -204), lit: false, area: 2 },
+    { id: 'shore', name: I18('岸邊潮燈'), pos: new V3(2.4, 0, 1.6), lit: true, area: 0 },
+    { id: 'cloister', name: I18('迴廊潮燈'), pos: new V3(-12.6, 0, -116), lit: false, area: 1 },
+    { id: 'stair', name: I18('潮心階潮燈'), pos: new V3(11.8, 0, -204), lit: false, area: 2 },
   ];
   const emberMat = M(0xffb347, { em: 0xff8a1f, ei: 2.2, clone: true }), coldMat = M(0x3a3f44, { em: 0x0a0c0e, ei: 1, clone: true });
   for (const L of lanterns) {
@@ -623,7 +647,7 @@ function createGame(THREE, env = {}) {
     w.active = false; w.k = 0;
     const c = w.pos.clone().setY(1.6);
     burst(c, 40, 0x9fd8d0, { speed: 7, size: 0.1, life: 0.7 }); impact(c, 0xcff6ef, 1.6); shake(0.35); sfx.illusion();
-    call('toast', '牆是假的。後面藏著一條路'); save();
+    call('toast', I18('牆是假的。後面藏著一條路')); save();
   }
   /** Player swings that reach a 幻壁 break it. Time: O(walls × hits) */
   function hitWalls(p, def, t0, t1) {
@@ -652,23 +676,23 @@ function createGame(THREE, env = {}) {
   }
   // v11 lore placed in the world: messages scratched into the ice and the remains of lamplighters who came before
   const LORE = [
-    ['tide', 'mark', 2, -15, '海不是死了，是睡著了。所以這裡的浪，都停在半空中。', 'eerie'],
-    ['echoA', 'mark', 3.8, -11.5, '這面崖壁的回聲不對……砍一刀試試？', 'eerie'],
-    ['remA', 'rem', 17.8, -9, '抱著空燈的遺骸。旁邊刻著：「最後一瓶油，留給走得比我遠的人。別學我，太早停下來。」', 'sad'],
-    ['shell', 'mark', -13.5, -61, '鳴殼原本是一口鐘。被敲壞以後，它就一直痛著響。', 'sad'],
-    ['cloister', 'mark', -18.5, -110, '迴廊的鐘以前一天響三次：漲潮、退潮，還有有人回家的時候。', 'touch'],
-    ['echoB', 'mark', -18, -129, '潮做的牆，一碰就碎。迴廊裡不只一面。', 'eerie'],
-    ['remB', 'rem', -36.2, -127, '鐘匠的遺骸。工具袋裡夾著字條：「鐘不是用來叫醒誰的，是讓人知道時間還在走。」', 'touch'],
-    ['mirror', 'mark', -29, -158.5, '鏡庭裡的那位，只是怕被忘記。她照出來的，都是你自己。', 'eerie'],
-    ['tomb', 'mark', 16, -213, '歐德林替每個淹死的人插一把劍。劍不夠了，他就把自己的也插了下去。', 'sad'],
-    ['echoC', 'mark', 5, -218.5, '最後一段路旁，有個點燈人不想被找到。', 'eerie'],
-    ['remC', 'rem', -13.2, -225, '面朝潮心鐘的遺骸。刻字只寫了一半：「赫爾，我們不怪你，我們只是」', 'sad'],
-    ['door', 'mark', 3, -181, '這扇門只從潮心階這一側開。走過的人，替後來的人開。', 'touch'],
-    ['bell', 'mark', 6, -236, '第一個燈芯人敲響了鐘，海就睡了。從那天起，他再也沒睡過。', 'sad'],
+    ['tide', 'mark', 2, -15, I18('海不是死了，是睡著了。所以這裡的浪，都停在半空中。'), 'eerie'],
+    ['echoA', 'mark', 3.8, -11.5, I18('這面崖壁的回聲不對……砍一刀試試？'), 'eerie'],
+    ['remA', 'rem', 17.8, -9, I18('抱著空燈的遺骸。旁邊刻著：「最後一瓶油，留給走得比我遠的人。別學我，太早停下來。」'), 'sad'],
+    ['shell', 'mark', -13.5, -61, I18('鳴殼原本是一口鐘。被敲壞以後，它就一直痛著響。'), 'sad'],
+    ['cloister', 'mark', -18.5, -110, I18('迴廊的鐘以前一天響三次：漲潮、退潮，還有有人回家的時候。'), 'touch'],
+    ['echoB', 'mark', -18, -129, I18('潮做的牆，一碰就碎。迴廊裡不只一面。'), 'eerie'],
+    ['remB', 'rem', -36.2, -127, I18('鐘匠的遺骸。工具袋裡夾著字條：「鐘不是用來叫醒誰的，是讓人知道時間還在走。」'), 'touch'],
+    ['mirror', 'mark', -29, -158.5, I18('鏡庭裡的那位，只是怕被忘記。她照出來的，都是你自己。'), 'eerie'],
+    ['tomb', 'mark', 16, -213, I18('歐德林替每個淹死的人插一把劍。劍不夠了，他就把自己的也插了下去。'), 'sad'],
+    ['echoC', 'mark', 5, -218.5, I18('最後一段路旁，有個點燈人不想被找到。'), 'eerie'],
+    ['remC', 'rem', -13.2, -225, I18('面朝潮心鐘的遺骸。刻字只寫了一半：「赫爾，我們不怪你，我們只是」'), 'sad'],
+    ['door', 'mark', 3, -181, I18('這扇門只從潮心階這一側開。走過的人，替後來的人開。'), 'touch'],
+    ['bell', 'mark', 6, -236, I18('第一個燈芯人敲響了鐘，海就睡了。從那天起，他再也沒睡過。'), 'sad'],
   ];
   const runeMat = M(0xffd9a0, { em: 0xff9a3a, ei: 1.6, clone: true }), runeRead = M(0x8a7a66, { em: 0x3a2a1a, ei: 0.6 }), bone = M(0xb7ad98);
   const loreSpots = LORE.map(([id, kind, x, z, text, mood]) => {
-    const s = { id, kind, pos: new V3(x, 0, z), text, mood, who: kind === 'rem' ? '點燈人的遺骸' : '冰上的刻字' };
+    const s = { id, kind, pos: new V3(x, 0, z), text, mood, who: kind === 'rem' ? I18('點燈人的遺骸') : I18('冰上的刻字') };
     const g = J(scene, x, 0.02, z); s.mesh = g;
     if (kind === 'rem') {
       P(g, G.sph, rag, 0, 0.18, 0, 0.55, 0.28, 0.45); P(g, G.sph, bone, 0.32, 0.35, 0.1, 0.16, 0.15, 0.17);
@@ -693,21 +717,21 @@ function createGame(THREE, env = {}) {
   }
   const veil = addVeil(-16, -67.5, new V3(0, 0, -1), 11);
   const pickups = [
-    { id: 'oil', name: '燈油瓶', desc: '補血次數上限 +1', pos: new V3(14, 0, -24) },
-    { id: 'whet', name: '潮痕砥石', desc: '武器攻擊力 +15%', pos: new V3(-16, 0, -28) },
-    { id: 'shards', name: '一袋潮晶', desc: '潮晶 +400', pos: new V3(-21, 0, -51) },
-    { id: 'oil2', name: '燈油瓶', desc: '補血次數上限 +1', pos: new V3(1, 0, -133) },
-    { id: 'whet2', name: '深潮砥石', desc: '武器攻擊力再 +15%', pos: new V3(-25, 0, -167) },
-    { id: 'shards2', name: '一袋潮晶', desc: '潮晶 +800', pos: new V3(4.5, 0, -228) },
-    { id: 'vital', name: '褪色的燈芯', desc: '生命上限 +20', pos: new V3(-5, 0, -186) },
-    { id: 'w_hook', name: '潮鉤', desc: '新武器（Esc → 裝備）', pos: new V3(-1, 0, -34), gear: true },
-    { id: 'sp_bolt', name: '燈術「燈火彈」', desc: '按 G 施放（Esc → 裝備）', pos: new V3(-16, 0, -103), gear: true },
-    { id: 'sp_blaze', name: '燈術「燈刃」', desc: '武器帶火 30 秒（Esc → 裝備）', pos: new V3(-16, 0, -136), gear: true },
-    { id: 'w_spear', name: '鏡槍', desc: '新武器，需要靈巧 12（Esc → 裝備）', pos: new V3(-13, 0, -157), gear: true },
-    { id: 'w_maul', name: '沉鐘槌', desc: '新武器，需要鐵骨 14（Esc → 裝備）', pos: new V3(-13, 0, -172), gear: true },
-    { id: 'oil3', name: '燈油瓶', desc: '補血次數上限 +1', pos: new V3(20.6, 0, -9.6) },
-    { id: 'vital2', name: '鐘匠的燈芯', desc: '生命上限 +20', pos: new V3(-33.6, 0, -127.6) },
-    { id: 'shards3', name: '一大袋潮晶', desc: '潮晶 +1500', pos: new V3(-10.6, 0, -225.6) },
+    { id: 'oil', name: I18('燈油瓶'), desc: I18('補血次數上限 +1'), pos: new V3(14, 0, -24) },
+    { id: 'whet', name: I18('潮痕砥石'), desc: I18('武器攻擊力 +15%'), pos: new V3(-16, 0, -28) },
+    { id: 'shards', name: I18('一袋潮晶'), desc: I18('潮晶 +400'), pos: new V3(-21, 0, -51) },
+    { id: 'oil2', name: I18('燈油瓶'), desc: I18('補血次數上限 +1'), pos: new V3(1, 0, -133) },
+    { id: 'whet2', name: I18('深潮砥石'), desc: I18('武器攻擊力再 +15%'), pos: new V3(-25, 0, -167) },
+    { id: 'shards2', name: I18('一袋潮晶'), desc: I18('潮晶 +800'), pos: new V3(4.5, 0, -228) },
+    { id: 'vital', name: I18('褪色的燈芯'), desc: I18('生命上限 +20'), pos: new V3(-5, 0, -186) },
+    { id: 'w_hook', name: I18('潮鉤'), desc: I18('新武器（Esc → 裝備）'), pos: new V3(-1, 0, -34), gear: true },
+    { id: 'sp_bolt', name: I18('燈術「燈火彈」'), desc: I18('按 G 施放（Esc → 裝備）'), pos: new V3(-16, 0, -103), gear: true },
+    { id: 'sp_blaze', name: I18('燈術「燈刃」'), desc: I18('武器帶火 30 秒（Esc → 裝備）'), pos: new V3(-16, 0, -136), gear: true },
+    { id: 'w_spear', name: I18('鏡槍'), desc: I18('新武器，需要靈巧 12（Esc → 裝備）'), pos: new V3(-13, 0, -157), gear: true },
+    { id: 'w_maul', name: I18('沉鐘槌'), desc: I18('新武器，需要鐵骨 14（Esc → 裝備）'), pos: new V3(-13, 0, -172), gear: true },
+    { id: 'oil3', name: I18('燈油瓶'), desc: I18('補血次數上限 +1'), pos: new V3(20.6, 0, -9.6) },
+    { id: 'vital2', name: I18('鐘匠的燈芯'), desc: I18('生命上限 +20'), pos: new V3(-33.6, 0, -127.6) },
+    { id: 'shards3', name: I18('一大袋潮晶'), desc: I18('潮晶 +1500'), pos: new V3(-10.6, 0, -225.6) },
   ];
   for (const p of pickups) {
     const g = J(scene, p.pos.x, 0.5, p.pos.z);
@@ -1149,11 +1173,11 @@ function createGame(THREE, env = {}) {
    * ringer = wakes and rouses everything near it unless you interrupt the toll, warden = shield blocks the front, turns slowly.
    */
   const EDEF = {
-    husk: { sc: 1.08, hp: 82, poise: 24, drop: 60, name: '玻璃傀', mass: 1, sight: 11 },
-    sentry: { sc: 1.22, hp: 52, poise: 14, drop: 80, name: '碎鏡哨兵', mass: 0.8, sight: 17 },
-    crawler: { sc: 1.0, hp: 40, poise: 9, drop: 45, name: '潮爬子', mass: 0.55, sight: 14, r: 0.42, hitY: 0.7, lockY: 0.8, critY: 0.6 },
-    ringer: { sc: 1.12, hp: 66, poise: 10, drop: 130, name: '鐘僧', mass: 0.8, sight: 16 },
-    warden: { sc: 1.2, hp: 150, poise: 44, drop: 170, name: '潮盾兵', mass: 1.6, sight: 10, r: 0.55 },
+    husk: { sc: 1.08, hp: 82, poise: 24, drop: 60, name: I18('玻璃傀'), mass: 1, sight: 11 },
+    sentry: { sc: 1.22, hp: 52, poise: 14, drop: 80, name: I18('碎鏡哨兵'), mass: 0.8, sight: 17 },
+    crawler: { sc: 1.0, hp: 40, poise: 9, drop: 45, name: I18('潮爬子'), mass: 0.55, sight: 14, r: 0.42, hitY: 0.7, lockY: 0.8, critY: 0.6 },
+    ringer: { sc: 1.12, hp: 66, poise: 10, drop: 130, name: I18('鐘僧'), mass: 0.8, sight: 16 },
+    warden: { sc: 1.2, hp: 150, poise: 44, drop: 170, name: I18('潮盾兵'), mass: 1.6, sight: 10, r: 0.55 },
   };
   /** @param {'husk'|'sentry'|'crawler'|'ringer'|'warden'} kind @param {object} [o] scale/hp/poise/drop/dmgMul/reach/name overrides for elites */
   function addEnemy(kind, x, z, yaw, o = {}) {
@@ -1178,9 +1202,9 @@ function createGame(THREE, env = {}) {
   // 沉鐘迴廊
   addEnemy('husk', -14, -110, 0.2); addEnemy('husk', -18, -124, -0.3); addEnemy('sentry', -13, -140, 0.4); addEnemy('husk', -3, -134, -1.4);
   addEnemy('husk', -21, -154, 0.6); addEnemy('husk', -10, -163, -0.6); addEnemy('sentry', -22, -168, 0.9);
-  addEnemy('husk', -16, -158, Math.PI, { scale: 1.45, hp: 240, poise: 60, drop: 400, dmgMul: 1.5, reach: 1.3, name: '鐘衛傀' });
+  addEnemy('husk', -16, -158, Math.PI, { scale: 1.45, hp: 240, poise: 60, drop: 400, dmgMul: 1.5, reach: 1.3, name: I18('鐘衛傀') });
   // 潮心階
-  addEnemy('husk', -8, -181, -0.5); addEnemy('sentry', -3, -192, -0.6); addEnemy('husk', 8, -211, 0, { scale: 1.45, hp: 260, poise: 60, drop: 450, dmgMul: 1.5, reach: 1.3, name: '鐘衛傀' });
+  addEnemy('husk', -8, -181, -0.5); addEnemy('sentry', -3, -192, -0.6); addEnemy('husk', 8, -211, 0, { scale: 1.45, hp: 260, poise: 60, drop: 450, dmgMul: 1.5, reach: 1.3, name: I18('鐘衛傀') });
   addEnemy('husk', 4, -221, 0.3); addEnemy('husk', 11, -226, -0.3); addEnemy('sentry', 20, -215, -1.5); addEnemy('sentry', 3, -229, 0.5);
   // v12: three new kinds, each asking for a different answer (spread out, interrupt, get round the shield)
   // v15: the first area teaches dodge/guard/parry on plain husks and sentries only; the pack and the bell-monk start after 瓦斯庫
@@ -1190,7 +1214,7 @@ function createGame(THREE, env = {}) {
 
   // ------------------------------------------------------------ bosses (one is "focused" at a time: `boss`)
   const bosses = [];
-  const vasku = { kind: 'boss', type: 'shell', id: 'vasku', name: '鳴殼 ‧ 瓦斯庫', rig: bossRig(), home: new V3(-16, 0, -92), homeYaw: Math.PI, pos: new V3(), yaw: 0, r: 1.9, maxHp: 950, maxPoise: 115,
+  const vasku = { kind: 'boss', type: 'shell', id: 'vasku', name: I18('鳴殼 ‧ 瓦斯庫'), rig: bossRig(), home: new V3(-16, 0, -92), homeYaw: Math.PI, pos: new V3(), yaw: 0, r: 1.9, maxHp: 950, maxPoise: 115,
     hitY: 2.4, lockY: 2.6, critY: 2.2, pose: { ...BB }, hitSet: new Set(), impulse: new V3(), defeated: false, react: 0, jit: 0, flash: 0 };
   scene.add(vasku.rig.root); bosses.push(vasku); vasku.upd = updateVasku;
   let boss = vasku; veil.boss = vasku;
@@ -1350,8 +1374,8 @@ function createGame(THREE, env = {}) {
   /** Five attributes. Why piecewise gains: early points matter a lot, points past the soft caps (40, 60, 80) buy less and less,
    *  so levels make a fight more forgiving without letting numbers replace dodging and timing. */
   const ATTRS = [
-    { id: 'vig', name: '燈芯', desc: '生命上限' }, { id: 'end', name: '潮息', desc: '耐力上限' }, { id: 'str', name: '鐵骨', desc: '力量補正（沉鐘槌、燈芯長劍）' },
-    { id: 'dex', name: '靈巧', desc: '技巧補正（潮鉤、鏡槍、燈芯長劍）' }, { id: 'lamp', name: '燈力', desc: '燈光上限、燈術威力、鏡槍補正' }];
+    { id: 'vig', name: I18('燈芯'), desc: I18('生命上限') }, { id: 'end', name: I18('潮息'), desc: I18('耐力上限') }, { id: 'str', name: I18('鐵骨'), desc: I18('力量補正（沉鐘槌、燈芯長劍）') },
+    { id: 'dex', name: I18('靈巧'), desc: I18('技巧補正（潮鉤、鏡槍、燈芯長劍）') }, { id: 'lamp', name: I18('燈力'), desc: I18('燈光上限、燈術威力、鏡槍補正') }];
   // three soft caps (40 / 60 / 80): each band gives about half of the one before, past 80 almost nothing
   const SOFT = { vig: [[40, 6], [60, 3], [80, 1.5], [99, 0.4]], end: [[40, 2], [60, 1], [80, 0.5], [99, 0.2]], lamp: [[40, 4], [60, 2], [80, 1], [99, 0.3]] };
   const soft = (v, steps) => { let s = 0, lo = 10; for (const [cap, per] of steps) { if (v <= lo) break; s += (Math.min(v, cap) - lo) * per; lo = cap; } return s; };
@@ -1370,14 +1394,14 @@ function createGame(THREE, env = {}) {
    *  base at all-10 attributes; attackPower() adds the attribute bonus. Poses reuse the tuned sword curves at new timings. */
   const WEAPONS = {
     blade: {
-      name: '燈芯長劍', desc: '均衡的直劍。三段連斬，蓄力重擊。', scale: { str: 'C', dex: 'B' }, req: {}, tips: [0.25, 1.1], trail: 0xffb070,
+      name: I18('燈芯長劍'), desc: I18('均衡的直劍。三段連斬，蓄力重擊。'), scale: { str: 'C', dex: 'B' }, req: {}, tips: [0.25, 1.1], trail: 0xffb070,
       light: [PA.l1, PA.l2, PA.l3], heavy: PA.heavy, run: PA.run, roll: PA.rollAtk,
-      art: { name: '燈焰斬', desc: '向上斜斬，劈出一道往前竄的燈焰。', fp: 14, st: 16, ...atk({ dur: 0.95, cancel: 0.7, rollCancel: 0.62, whoosh: 0.24, lunge: [0.1, 0.28, 0.8], trail: [0.2, 0.4],
+      art: { name: I18('燈焰斬'), desc: I18('向上斜斬，劈出一道往前竄的燈焰。'), fp: 14, st: 16, ...atk({ dur: 0.95, cancel: 0.7, rollCancel: 0.62, whoosh: 0.24, lunge: [0.1, 0.28, 0.8], trail: [0.2, 0.4],
         hits: [{ t0: 0.27, t1: 0.38, range: 2.6, arc: 150, dmg: 22, poise: 14, w: 1.6 }], events: [{ t: 0.33, fn: 'flameWave' }],
         pose: retime(PA.l2.pose, [[0, 0], [0.24, 0.11], [0.33, 0.2], [0.45, 0.3], [0.95, 0.62]]) }) },
     },
     hook: {
-      name: '潮鉤', desc: '又短又快的鉤刃。四段快攻，重擊是原地迴旋。', scale: { dex: 'A', str: 'E' }, req: {}, tips: [0.5, 0.95], trail: 0x7ff5e6,
+      name: I18('潮鉤'), desc: I18('又短又快的鉤刃。四段快攻，重擊是原地迴旋。'), scale: { dex: 'A', str: 'E' }, req: {}, tips: [0.5, 0.95], trail: 0x7ff5e6,
       light: [
         atk({ key: 'l1', dur: 0.46, cost: 9, cancel: 0.26, rollCancel: 0.22, whoosh: 0.08, lunge: [0.04, 0.17, 0.5], trail: [0.06, 0.22], hits: [{ t0: 0.09, t1: 0.17, range: 2.1, arc: 150, dmg: 10, poise: 5 }], pose: retime(PA.l1.pose, [[0, 0], [0.08, 0.11], [0.15, 0.2], [0.22, 0.3], [0.46, 0.62]]) }),
         atk({ key: 'l2', dur: 0.46, cost: 9, cancel: 0.26, rollCancel: 0.22, whoosh: 0.08, lunge: [0.04, 0.17, 0.5], trail: [0.06, 0.22], hits: [{ t0: 0.09, t1: 0.17, range: 2.1, arc: 150, dmg: 10, poise: 5 }], pose: retime(PA.l2.pose, [[0, 0], [0.08, 0.11], [0.15, 0.2], [0.22, 0.3], [0.46, 0.62]]) }),
@@ -1389,13 +1413,13 @@ function createGame(THREE, env = {}) {
         hits: [{ t0: 0.06, t1: 0.32, range: 2.5, arc: 360, dmg: 20, poise: 16, w: 2 }], pose: retime(PA.rollAtk.pose, [[0, 0], [0.06, 0.1], [0.34, 0.2], [0.78, 0.56]]) }),
       run: atk({ key: 'run', dur: 0.6, cost: 12, cancel: 0.4, rollCancel: 0.34, whoosh: 0.07, lunge: [0, 0.22, 2.4], trail: [0.05, 0.24], hits: [{ t0: 0.08, t1: 0.2, range: 2.3, arc: 60, dmg: 15, poise: 9 }], pose: retime(PA.run.pose, [[0, 0], [0.1, 0.12], [0.32, 0.38], [0.6, 0.72]]) }),
       roll: atk({ key: 'rollAtk', dur: 0.48, cost: 9, cancel: 0.3, rollCancel: 0.25, whoosh: 0.08, lunge: [0, 0.16, 1.0], trail: [0.05, 0.2], hits: [{ t0: 0.08, t1: 0.17, range: 2.2, arc: 160, dmg: 11, poise: 6 }], pose: retime(PA.rollAtk.pose, [[0, 0], [0.14, 0.16], [0.48, 0.56]]) }),
-      art: { name: '鉤潮', desc: '貼地衝刺（衝刺中無敵），穿過去時順勢勾一刀。', fp: 10, st: 14, ...atk({ key: 'l2', dur: 0.78, cancel: 0.58, rollCancel: 0.5, whoosh: 0.26, lunge: [0, 0.3, 6.2], iframes: [0.02, 0.3], trail: [0.22, 0.4], sw: 1.4,
+      art: { name: I18('鉤潮'), desc: I18('貼地衝刺（衝刺中無敵），穿過去時順勢勾一刀。'), fp: 10, st: 14, ...atk({ key: 'l2', dur: 0.78, cancel: 0.58, rollCancel: 0.5, whoosh: 0.26, lunge: [0, 0.3, 6.2], iframes: [0.02, 0.3], trail: [0.22, 0.4], sw: 1.4,
         hits: [{ t0: 0.24, t1: 0.36, range: 2.4, arc: 170, dmg: 24, poise: 16, w: 1.6 }],
         pose: seq([0, t => kf(t, [[0, GUARD], [0.08, { ...GUARD, hy: -0.2, sx: 0.6, hx: 0.3, llx: -0.9, lkx: 1.2, rlx: 0.5, rkx: 0.7, rax: -0.6, wx: 1.2, lax: 0.3 }], [0.22, { ...GUARD, hy: -0.22, sx: 0.62, hx: 0.3, llx: -0.9, lkx: 1.2, rlx: 0.5, rkx: 0.7, rax: -0.7, wx: 1.2, lax: 0.4 }]])],
           [0.22, retime(PA.l2.pose, [[0.22, 0.11], [0.3, 0.2], [0.4, 0.3], [0.78, 0.62]])]) }) },
     },
     maul: {
-      name: '沉鐘槌', desc: '很重的鐘槌。出手慢，一下就能打歪敵人。', scale: { str: 'A', dex: 'E' }, req: { str: 14 }, tips: [0.85, 1.26], trail: 0xffc46a,
+      name: I18('沉鐘槌'), desc: I18('很重的鐘槌。出手慢，一下就能打歪敵人。'), scale: { str: 'A', dex: 'E' }, req: { str: 14 }, tips: [0.85, 1.26], trail: 0xffc46a,
       light: [
         atk({ key: 'l3', dur: 1.1, cost: 22, cancel: 0.74, rollCancel: 0.64, whoosh: 0.36, lunge: [0.3, 0.46, 0.9], trail: [0.33, 0.5], sw: 2, hits: [{ t0: 0.38, t1: 0.48, range: 2.7, arc: 60, dmg: 32, poise: 30, w: 2.2 }], events: [{ t: 0.46, fn: 'thud' }], armor: 0.46,
           pose: retime(PA.l3.pose, [[0, 0], [0.36, 0.26], [0.46, 0.34], [0.75, 0.56], [1.1, 0.82]]) }),
@@ -1406,11 +1430,11 @@ function createGame(THREE, env = {}) {
         pose: retime(PA.heavy.pose, [[0, 0], [0.1, 0.1], [0.7, 0.5], [1.15, 0.86]]) }),
       run: atk({ key: 'run', dur: 0.95, cost: 22, cancel: 0.66, rollCancel: 0.56, whoosh: 0.14, lunge: [0, 0.3, 2.4], trail: [0.12, 0.34], sw: 2, hits: [{ t0: 0.16, t1: 0.3, range: 2.8, arc: 60, dmg: 32, poise: 28, w: 2 }], pose: retime(PA.l3.pose, [[0, 0.2], [0.16, 0.3], [0.3, 0.38], [0.95, 0.82]]) }),
       roll: atk({ key: 'rollAtk', dur: 0.8, cost: 20, cancel: 0.56, rollCancel: 0.48, whoosh: 0.16, lunge: [0, 0.22, 1.0], trail: [0.14, 0.3], sw: 2, hits: [{ t0: 0.16, t1: 0.28, range: 2.6, arc: 160, dmg: 24, poise: 22, w: 2 }], pose: retime(PA.rollAtk.pose, [[0, 0], [0.24, 0.16], [0.8, 0.56]]) }),
-      art: { name: '鳴鐘', desc: '把槌往地上一敲，鐘聲震開四周所有敵人。', fp: 18, st: 20, ...atk({ key: 'heavy', dur: 1.35, cancel: 1.0, rollCancel: 0.9, whoosh: 0.52, lunge: [0.5, 0.6, 0.3], trail: [0.5, 0.64], sw: 2.4,
+      art: { name: I18('鳴鐘'), desc: I18('把槌往地上一敲，鐘聲震開四周所有敵人。'), fp: 18, st: 20, ...atk({ key: 'heavy', dur: 1.35, cancel: 1.0, rollCancel: 0.9, whoosh: 0.52, lunge: [0.5, 0.6, 0.3], trail: [0.5, 0.64], sw: 2.4,
         events: [{ t: 0.62, fn: 'bellToll' }], armor: 0.7, pose: retime(PA.l3.pose, [[0, 0], [0.5, 0.26], [0.62, 0.34], [1.0, 0.56], [1.35, 0.82]]) }) },
     },
     spear: {
-      name: '鏡槍', desc: '很長的槍。直刺打得遠，重擊是大橫掃。', scale: { dex: 'B', lamp: 'C' }, req: { dex: 12 }, tips: [1.0, 1.9], trail: 0xd9fffb,
+      name: I18('鏡槍'), desc: I18('很長的槍。直刺打得遠，重擊是大橫掃。'), scale: { dex: 'B', lamp: 'C' }, req: { dex: 12 }, tips: [1.0, 1.9], trail: 0xd9fffb,
       light: [
         atk({ key: 'run', dur: 0.58, cost: 12, cancel: 0.34, rollCancel: 0.3, whoosh: 0.09, lunge: [0.06, 0.18, 0.5], trail: [0.08, 0.24], hits: [{ t0: 0.12, t1: 0.2, range: 3.4, arc: 36, dmg: 14, poise: 8 }], pose: retime(PA.run.pose, [[0, 0], [0.12, 0.12], [0.3, 0.38], [0.58, 0.72]]) }),
         atk({ key: 'run', dur: 0.58, cost: 12, cancel: 0.34, rollCancel: 0.3, whoosh: 0.09, lunge: [0.06, 0.18, 0.5], trail: [0.08, 0.24], hits: [{ t0: 0.12, t1: 0.2, range: 3.4, arc: 36, dmg: 14, poise: 8 }], pose: retime(PA.run.pose, [[0, 0.02], [0.12, 0.13], [0.3, 0.4], [0.58, 0.72]]) }),
@@ -1420,7 +1444,7 @@ function createGame(THREE, env = {}) {
         pose: retime(PA.l2.pose, [[0, 0.11], [0.06, 0.2], [0.16, 0.3], [0.95, 0.62]]) }),
       run: atk({ key: 'run', dur: 0.76, cost: 16, cancel: 0.52, rollCancel: 0.42, whoosh: 0.08, lunge: [0, 0.28, 3.2], trail: [0.06, 0.3], hits: [{ t0: 0.1, t1: 0.26, range: 3.6, arc: 40, dmg: 22, poise: 14, w: 1.4 }], pose: PA.run.pose }),
       roll: atk({ key: 'run', dur: 0.56, cost: 12, cancel: 0.36, rollCancel: 0.3, whoosh: 0.08, lunge: [0, 0.18, 1.2], trail: [0.06, 0.24], hits: [{ t0: 0.1, t1: 0.2, range: 3.3, arc: 40, dmg: 14, poise: 8 }], pose: retime(PA.run.pose, [[0, 0], [0.1, 0.12], [0.28, 0.38], [0.56, 0.72]]) }),
-      art: { name: '映刺', desc: '先往後跳開（無敵），再化成一道光往前長刺。', fp: 12, st: 16, ...atk({ key: 'run', dur: 1.1, cancel: 0.84, rollCancel: 0.76, whoosh: 0.44, lunges: [[0, 0.2, -2.2], [0.42, 0.62, 5.6]], iframes: [0, 0.22], trail: [0.42, 0.66], sw: 1.6,
+      art: { name: I18('映刺'), desc: I18('先往後跳開（無敵），再化成一道光往前長刺。'), fp: 12, st: 16, ...atk({ key: 'run', dur: 1.1, cancel: 0.84, rollCancel: 0.76, whoosh: 0.44, lunges: [[0, 0.2, -2.2], [0.42, 0.62, 5.6]], iframes: [0, 0.22], trail: [0.42, 0.66], sw: 1.6,
         hits: [{ t0: 0.46, t1: 0.66, range: 3.6, arc: 40, dmg: 32, poise: 24, w: 2 }],
         pose: seq([0, t => kf(t, [[0, GUARD], [0.12, { ...BASE, hy: -0.12, sx: -0.3, rax: -0.6, lax: -0.6, llx: -0.7, lkx: 0.7, rlx: 0.3, rkx: 0.4, wx: 0.6 }], [0.36, { ...BASE, hy: -0.2, sx: 0.3, rax: -1.0, rfx: -1.4, wx: -0.2, llx: -0.7, lkx: 1.0, rlx: 0.4, rkx: 0.6 }]])],
           [0.36, retime(PA.run.pose, [[0.36, 0], [0.48, 0.12], [0.7, 0.38], [1.1, 0.72]])]) }) },
@@ -1429,8 +1453,8 @@ function createGame(THREE, env = {}) {
   for (const w of Object.values(WEAPONS)) w.art.key = w.art.key || 'art';
   /** Lamp arts (燈術): cast from the lantern, paid with 燈光 (FP). */
   const SPELLS = {
-    bolt: { name: '燈火彈', desc: '從提燈射出一團燈火。威力看燈力。', ...atk({ key: 'cast', dur: 0.78, cancel: 0.52, rollCancel: 0.44, fp: 12, st: 10, events: [{ t: 0.32, fn: 'bolt' }], pose: castPose(0.32, 0.78) }) },
-    blaze: { name: '燈刃', desc: '把燈火抹上武器，30 秒內攻擊力提高 20%。', ...atk({ key: 'cast', dur: 1.0, cancel: 0.8, rollCancel: 0.7, fp: 20, st: 8, events: [{ t: 0.5, fn: 'enchant' }], pose: castPose(0.5, 1.0) }) },
+    bolt: { name: I18('燈火彈'), desc: I18('從提燈射出一團燈火。威力看燈力。'), ...atk({ key: 'cast', dur: 0.78, cancel: 0.52, rollCancel: 0.44, fp: 12, st: 10, events: [{ t: 0.32, fn: 'bolt' }], pose: castPose(0.32, 0.78) }) },
+    blaze: { name: I18('燈刃'), desc: I18('把燈火抹上武器，30 秒內攻擊力提高 20%。'), ...atk({ key: 'cast', dur: 1.0, cancel: 0.8, rollCancel: 0.7, fp: 20, st: 8, events: [{ t: 0.5, fn: 'enchant' }], pose: castPose(0.5, 1.0) }) },
   };
   // Small-enemy stances: attack keyframes below are deltas on top of these, so a crouched crawler stays crouched mid-swing.
   const ST = {
@@ -1511,7 +1535,7 @@ function createGame(THREE, env = {}) {
   }
   const ILEI_STANCE = { rax: -0.5, rfx: -0.9, wx: 0.2, wy: 0.3, lax: 0.25, laz: 0.35, lfx: -0.4, llx: -0.25, lkx: 0.35, rlx: 0.2, rkx: 0.2, hy: -0.06, sy: 0.25, nx: -0.05 };
   const ilei = makeDuelist({
-    id: 'ilei', name: '鏡裔 ‧ 伊蕾', rigKind: 'player', scale: 1.28, home: new V3(-63, 0, -160), homeYaw: Math.PI / 2, maxHp: 760, maxPoise: 70, shards: 2500,
+    id: 'ilei', name: I18('鏡裔 ‧ 伊蕾'), rigKind: 'player', scale: 1.28, home: new V3(-63, 0, -160), homeYaw: Math.PI / 2, maxHp: 760, maxPoise: 70, shards: 2500,
     trailCol: 0xb9fff6, stance: ILEI_STANCE, run: 5.2, walk: 1.6, close: 3.4, think: [0.35, 0.8], p2think: [0.15, 0.5], p2speed: 1.12, evade: 0.45, ringCol: 0x9ffcff,
     tint: { 0x25252a: [0xb8c4c3], 0x4a201c: [0x245a5e], 0x4b4f55: [0xdfeaea, undefined, { metalness: 0.95, roughness: 0.1 }], 0x34373c: [0x91a6a8], 0x2b211b: [0x55666a], 0x8a6a3a: [0xc9ece6, 0x1f4d48],
       0x1d1d21: [0xd9e4e2], 0xffb35a: [0xb9fff6, 0x4fe6d6], 0x8f979c: [0xeefcff, 0x234a48, { metalness: 0.95, roughness: 0.08 }], 0xffb070: [0xcffffa, 0x6ff5ff] },
@@ -1531,7 +1555,7 @@ function createGame(THREE, env = {}) {
   });
   const ODRIN_STANCE = { hx: 0.3, sx: 0.25, rax: -0.35, wx: 0.6, lax: -0.15, laz: 0.2, llx: -0.2, lkx: 0.35, rlx: 0.15, rkx: 0.25, hy: -0.05 };
   const odrin = makeDuelist({
-    id: 'odrin', name: '葬潮騎士 ‧ 歐德林', rigKind: 'husk', scale: 1.9, home: new V3(48.5, 0, -215), homeYaw: -Math.PI / 2, maxHp: 1100, maxPoise: 120, shards: 3200,
+    id: 'odrin', name: I18('葬潮騎士 ‧ 歐德林'), rigKind: 'husk', scale: 1.9, home: new V3(48.5, 0, -215), homeYaw: -Math.PI / 2, maxHp: 1100, maxPoise: 120, shards: 3200,
     trailCol: 0x8fe8dc, stance: ODRIN_STANCE, run: 3.0, walk: 1.2, close: 4.6, think: [0.6, 1.2], p2think: [0.3, 0.8], p2speed: 1.1, evade: 0, ringCol: 0x8fe8dc,
     tint: { 0x5b5e56: [0x34403b, undefined, { metalness: 0.45, roughness: 0.55 }], 0x9a9282: [0x6f7c70], 0x34302b: [0x1b2224], 0x4a3d34: [0x27312d], 0x9ffff2: [0x9fe9ff, 0x4fc8ff], 0x3a2e24: [0x241e1a], 0x5e3422: [0x4b5b53, undefined, { metalness: 0.5 }] },
     extra(r) {
@@ -1555,7 +1579,7 @@ function createGame(THREE, env = {}) {
   });
   const HEL_STANCE = { rax: -0.4, rfx: -0.55, wx: 0.8, lax: -0.2, lfx: -0.4, laz: 0.1, llx: -0.2, lkx: 0.3, rlx: 0.1, rkx: 0.2, hy: -0.05, sx: 0.08 };
   const hel = makeDuelist({
-    id: 'hel', name: '初燈 ‧ 赫爾', rigKind: 'player', scale: 1.6, home: new V3(8, 0, -259), homeYaw: 0, maxHp: 1200, maxPoise: 120, shards: 6000,
+    id: 'hel', name: I18('初燈 ‧ 赫爾'), rigKind: 'player', scale: 1.6, home: new V3(8, 0, -259), homeYaw: 0, maxHp: 1200, maxPoise: 120, shards: 6000,
     trailCol: 0xff8a3d, stance: HEL_STANCE, run: 4.2, walk: 1.4, close: 3.9, think: [0.8, 1.4], p2think: [0.5, 0.95], p2speed: 1.1, evade: 0.2, ringCol: 0xff9a4a,
     tint: { 0x25252a: [0x141214], 0x4a201c: [0x6a1c0c], 0x4b4f55: [0x2a2622, undefined, { metalness: 0.7 }], 0x34373c: [0x1b1816], 0x2b211b: [0x231a14], 0x8a6a3a: [0xc8962e, 0x2a1400, { metalness: 0.85 }],
       0x1d1d21: [0x0e0c0c], 0xffb35a: [0xffc070, 0xff6a10, { emissiveIntensity: 4 }], 0x8f979c: [0x55504a], 0xffb070: [0xffc090, 0xff5a10, { emissiveIntensity: 2 }] },
@@ -1761,7 +1785,7 @@ function createGame(THREE, env = {}) {
       target = kf(b.t, [[0, { ...BASE, hy: -0.3, sx: 0.5, nx: 0.4, llx: -0.8, lkx: 1.3 }], [0.9, { ...BASE, sx: -0.45, nx: -0.6, rax: -1.3, raz: -1.1, lax: -1.3, laz: 1.1, wx: 0.2 }], [1.4, { ...BASE, ...b.stance, sx: -0.2 }], [2.4, { ...BASE, ...b.stance }]]);
       if (b.t - bdt < 0.95 && b.t >= 0.95) {
         b.phase = 2; sfx.toll(); shake(0.9); hitstop(0.1); burst(b.pos.clone().setY(b.hitY + 0.8), 60, b.ringCol, { speed: 9, size: 0.12, life: 1, g: 6 }); addRing(b.pos, { r0: 2, speed: 16, max: 8, dmg: 0, push: 1 });
-        call('toast', b.phaseLine || (b.name.split(' ‧ ')[1] + '的氣息變了'));
+        call('toast', b.phaseLine || ((b.name.split(I18(' ‧ '))[1] || b.name.split(',')[0]) + I18('的氣息變了')));
         for (const m of r.mats) if (m.emissive && m.emissiveIntensity) m.emissiveIntensity *= 1.8;
         if (r.lanternLight) r.lanternLight.intensity = 14;
       }
@@ -1781,7 +1805,7 @@ function createGame(THREE, env = {}) {
   }
 
   // ------------------------------------------------------------ keeper NPC 珂菈 and the bell altar
-  const npc = { name: '守燈人 珂菈', pos: new V3(5.4, 0, 3.4), here: true, rig: humanoid({ kind: 'sentry' }) };
+  const npc = { name: I18('守燈人 珂菈'), pos: new V3(5.4, 0, 3.4), here: true, rig: humanoid({ kind: 'sentry' }) };
   tint(npc.rig, { 0x1e2125: [0x3b2a24], 0x2f3238: [0x5a3f32], 0x9cc3c0: [0x2a2120, 0x000000, { metalness: 0.2, roughness: 0.8 }], 0xb9fff6: [0xffd8a0, 0xff9a40] });
   npc.rig.root.position.copy(npc.pos); npc.rig.root.rotation.y = -2.2; scene.add(npc.rig.root);
   npc.pose = { ...BASE, hy: -0.42, llx: -1.5, lkx: 2.5, rlx: -1.2, rkx: 2.2, sx: 0.35, nx: 0.25, rax: -0.7, rfx: -1.2, lax: -0.75, lfx: -1.3, wx: 1.2 };
@@ -1796,7 +1820,7 @@ function createGame(THREE, env = {}) {
   }
 
   // ------------------------------------------------------------ story: flags, cutscenes, endings, save
-  const AREAS = ['凍潮海岸', '沉鐘迴廊', '潮心階'];
+  const AREAS = [I18('凍潮海岸'), I18('沉鐘迴廊'), I18('潮心階')];
   const story = { seen: {}, flags: {}, talk: {}, area: 0, saveT: 0, endings: [], bellFall: 0, tint: 0, joy: 0, mood: null, moodK: 0, pendBark: null };
   /**
    * Non-blocking subtitle line while you play ("邊看邊打"). Keyed lines play once ever (the key is saved with `seen`).
@@ -1804,7 +1828,7 @@ function createGame(THREE, env = {}) {
    */
   function bark(key, who, text, mood) {
     if (key) { if (story.seen['b_' + key]) return false; story.seen['b_' + key] = true; }
-    call('bark', { who, text, mood: mood || '', d: 2.6 + text.length * 0.11 }); return true;
+    call('bark', { who, text, mood: mood || '', d: 2.6 + text.length * 0.11 * TXS }); return true;
   }
 
   let cine = null, cineCam = false;
@@ -1814,76 +1838,77 @@ function createGame(THREE, env = {}) {
   function frame(e, dist, h, look, side = 0.5) { const f = fwd(e.yaw), sd = new V3(f.z, 0, -f.x); return [[e.pos.x + f.x * dist + sd.x * side * dist, h, e.pos.z + f.z * dist + sd.z * side * dist], [e.pos.x, look, e.pos.z]]; }
   const SCENES = {
     opening: () => [
-      { d: 6, cam: [[40, 26, 24], [0, 0, -50]], cam2: [[28, 20, 8], [0, 0, -60]], title: '玻璃潮', text: '那一夜，潮心鐘敲了最後一聲。', mood: 'sad' },
-      { d: 6, cam: [[4, 4, 6], [8, 62, -300]], cam2: [[2, 3, 2], [8, 50, -300]], text: '海在鐘聲裡停住，凍成了一整片玻璃。' },
-      { d: 6, cam: [[-6, 3, -16], [-30, 14, -20]], cam2: [[6, 3, -24], [25, 16, -55]], text: '沉沒的鐘樓還在響。只要鐘聲不停，潮就回不來。' },
-      { d: 5.5, cam: [[0, 2.2, -4], [2.4, 1.8, 1.6]], cam2: [[-1.5, 1.8, -3], [1.6, 1.4, 1.2]], text: '燈芯人一個接一個熄了。你是最後一個。' },
-      { d: 5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.2, 1.5, 6], [5.4, 0.9, 3.4]], who: '守燈人 珂菈', text: '醒了？你的燈還亮著，那就夠了。', mood: 'warm' },
-      { d: 5.5, cam: [[2.2, 1.5, 6], [5.4, 0.9, 3.4]], cam2: [[3, 1.7, 5.4], [5.4, 0.9, 3.4]], who: '守燈人 珂菈', text: '沿著海岸往前走。去把那些鐘，一口一口敲停。' },
+      { d: 6, cam: [[40, 26, 24], [0, 0, -50]], cam2: [[28, 20, 8], [0, 0, -60]], title: I18('玻璃潮'), text: I18('那一夜，潮心鐘敲了最後一聲。'), mood: 'sad' },
+      { d: 6, cam: [[4, 4, 6], [8, 62, -300]], cam2: [[2, 3, 2], [8, 50, -300]], text: I18('海在鐘聲裡停住，凍成了一整片玻璃。') },
+      { d: 6, cam: [[-6, 3, -16], [-30, 14, -20]], cam2: [[6, 3, -24], [25, 16, -55]], text: I18('沉沒的鐘樓還在響。只要鐘聲不停，潮就回不來。') },
+      { d: 5.5, cam: [[0, 2.2, -4], [2.4, 1.8, 1.6]], cam2: [[-1.5, 1.8, -3], [1.6, 1.4, 1.2]], text: I18('燈芯人一個接一個熄了。你是最後一個。') },
+      { d: 5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.2, 1.5, 6], [5.4, 0.9, 3.4]], who: I18('守燈人 珂菈'), text: I18('醒了？你的燈還亮著，那就夠了。'), mood: 'warm' },
+      { d: 5.5, cam: [[2.2, 1.5, 6], [5.4, 0.9, 3.4]], cam2: [[3, 1.7, 5.4], [5.4, 0.9, 3.4]], who: I18('守燈人 珂菈'), text: I18('沿著海岸往前走。去把那些鐘，一口一口敲停。') },
     ],
     area1: () => [
-      { d: 5, cam: [[-16, 6, -100], [-16, 1, -150]], cam2: [[-13, 4, -108], [-16, 1, -160]], title: '沉鐘迴廊', text: '鐘殼後面，是一條沉在潮底的迴廊。', mood: 'eerie' },
-      { d: 5, cam: [[-28, 3.2, -160.5], [-58, 2.2, -160]], cam2: [[-35, 3, -160], [-58, 2.4, -160]], text: '這裡的鐘早就啞了，只剩鏡子還記得溺者的臉。' },
+      { d: 5, cam: [[-16, 6, -100], [-16, 1, -150]], cam2: [[-13, 4, -108], [-16, 1, -160]], title: I18('沉鐘迴廊'), text: I18('鐘殼後面，是一條沉在潮底的迴廊。'), mood: 'eerie' },
+      { d: 5, cam: [[-28, 3.2, -160.5], [-58, 2.2, -160]], cam2: [[-35, 3, -160], [-58, 2.4, -160]], text: I18('這裡的鐘早就啞了，只剩鏡子還記得溺者的臉。') },
     ],
     area2: () => [
-      { d: 5, cam: [[-10, 3.4, -177], [8, 6, -215]], cam2: [[-3, 3.2, -189], [8, 8, -225]], title: '潮心階', text: '階梯一路往上，通往懸在天上的潮心鐘。', mood: 'tense' },
-      { d: 5, cam: [[8, 3, -226], [8, 40, -300]], cam2: [[8, 2, -230], [8, 55, -300]], text: '鐘下有一盞燈。它比你的燈更老，也更亮。' },
+      { d: 5, cam: [[-10, 3.4, -177], [8, 6, -215]], cam2: [[-3, 3.2, -189], [8, 8, -225]], title: I18('潮心階'), text: I18('階梯一路往上，通往懸在天上的潮心鐘。'), mood: 'tense' },
+      { d: 5, cam: [[8, 3, -226], [8, 40, -300]], cam2: [[8, 2, -230], [8, 55, -300]], text: I18('鐘下有一盞燈。它比你的燈更老，也更亮。') },
     ],
     intro_vasku: () => { const [c, l] = frame(vasku, 15, 4, 3, 0.3); return [
-      { d: 3.2, cam: [c, l], cam2: [[c[0] * 0.9 + vasku.pos.x * 0.1, 3.4, c[2] * 0.9 + vasku.pos.z * 0.1], l], mood: 'tense', title: '鳴殼 ‧ 瓦斯庫', text: '披著鐘殼的潮巨人。每敲一下，海就再凍一層。' }]; },
+      { d: 3.2, cam: [c, l], cam2: [[c[0] * 0.9 + vasku.pos.x * 0.1, 3.4, c[2] * 0.9 + vasku.pos.z * 0.1], l], mood: 'tense', title: I18('鳴殼 ‧ 瓦斯庫'), text: I18('披著鐘殼的潮巨人。每敲一下，海就再凍一層。') }]; },
     intro_ilei: () => { const [c, l] = frame(ilei, 6, 2.2, 1.9, 0.4); return [
-      { d: 3.6, cam: [c, l], cam2: [[c[0], 2.0, c[2]], l], mood: 'eerie', title: '鏡裔 ‧ 伊蕾', who: '伊蕾', text: '別碰這些鏡子。每一面裡，都有一個還沒被忘記的人。' }]; },
+      { d: 3.6, cam: [c, l], cam2: [[c[0], 2.0, c[2]], l], mood: 'eerie', title: I18('鏡裔 ‧ 伊蕾'), who: I18('伊蕾'), text: I18('別碰這些鏡子。每一面裡，都有一個還沒被忘記的人。') }]; },
     intro_odrin: () => { const [c, l] = frame(odrin, 9, 3, 2.8, -0.4); return [
-      { d: 3.6, cam: [c, l], cam2: [[c[0], 2.4, c[2]], l], mood: 'tense', title: '葬潮騎士 ‧ 歐德林', who: '歐德林', text: '……又一盞燈。和他們一樣，留下來吧。' }]; },
+      { d: 3.6, cam: [c, l], cam2: [[c[0], 2.4, c[2]], l], mood: 'tense', title: I18('葬潮騎士 ‧ 歐德林'), who: I18('歐德林'), text: I18('……又一盞燈。和他們一樣，留下來吧。') }]; },
     intro_hel: () => { const [c, l] = frame(hel, 8, 2.4, 2.4, 0.35); return [
-      { d: 4, cam: [c, l], cam2: [[c[0], 2.2, c[2]], l], mood: 'tense', title: '初燈 ‧ 赫爾', who: '赫爾', text: '我是第一個燈芯人。潮心鐘，是我敲的。' },
-      { d: 4.5, cam: [[c[0], 2.2, c[2]], l], cam2: [[c[0], 3, c[2]], [hel.pos.x, 2.6, hel.pos.z]], who: '赫爾', text: '敲停它，大潮就會回來，吞掉岸上的一切。你還要往前嗎？' }]; },
+      { d: 4, cam: [c, l], cam2: [[c[0], 2.2, c[2]], l], mood: 'tense', title: I18('初燈 ‧ 赫爾'), who: I18('赫爾'), text: I18('我是第一個燈芯人。潮心鐘，是我敲的。') },
+      { d: 4.5, cam: [[c[0], 2.2, c[2]], l], cam2: [[c[0], 3, c[2]], [hel.pos.x, 2.6, hel.pos.z]], who: I18('赫爾'), text: I18('敲停它，大潮就會回來，吞掉岸上的一切。你還要往前嗎？') }]; },
     lit_cloister: () => [
-      { d: 4.2, mood: 'eerie', cam: [[-14, 12, -112], [-48, 1, -158]], cam2: [[-16, 11, -116], [-55, 1, -160]], text: ilei.defeated ? '鏡庭很安靜。碎鏡子裡，只剩下你自己。' : '西邊的鏡庭閃了一下。好像有人在鏡子裡，跟著你點燈。' }],
+      { d: 4.2, mood: 'eerie', cam: [[-14, 12, -112], [-48, 1, -158]], cam2: [[-16, 11, -116], [-55, 1, -160]], text: ilei.defeated ? I18('鏡庭很安靜。碎鏡子裡，只剩下你自己。') : I18('西邊的鏡庭閃了一下。好像有人在鏡子裡，跟著你點燈。') }],
     lit_stair: () => [
-      { d: 4, mood: 'tense', cam: [[8, 15, -196], [44, 0, -214]], cam2: [[10, 14, -198], [48, 0, -215]], text: odrin.defeated ? '東邊的墓已經不響了。' : '東邊的墓裡，有一口鐘自己響了一聲。', fx() { if (!odrin.defeated) sfx.toll(); } },
-      { d: 4, cam: [[11, 2, -206], [8, 40, -300]], cam2: [[11, 1.8, -208], [8, 55, -300]], text: '頭頂上，潮心鐘離你只剩一段階梯。' }],
+      { d: 4, mood: 'tense', cam: [[8, 15, -196], [44, 0, -214]], cam2: [[10, 14, -198], [48, 0, -215]], text: odrin.defeated ? I18('東邊的墓已經不響了。') : I18('東邊的墓裡，有一口鐘自己響了一聲。'), fx() { if (!odrin.defeated) sfx.toll(); } },
+      { d: 4, cam: [[11, 2, -206], [8, 40, -300]], cam2: [[11, 1.8, -208], [8, 55, -300]], text: I18('頭頂上，潮心鐘離你只剩一段階梯。') }],
     after_vasku: () => [
-      { d: 4.5, cam: [[-6, 6, -80], [-16, 1, -104]], cam2: [[-10, 4, -90], [-16, 1, -112]], text: '鐘殼碎了。殼後的潮底，露出一條往北的迴廊。', fx() { rubble.active = false; } , must: true },
-      { d: 3.4, cam: [[-6, 2.2, -84], [-9, 0.3, -88]], text: '一小塊鐘殼滾到你腳邊，叮了一聲。聽起來有點不服氣。', mood: 'joy' }],
+      { d: 4.5, cam: [[-6, 6, -80], [-16, 1, -104]], cam2: [[-10, 4, -90], [-16, 1, -112]], text: I18('鐘殼碎了。殼後的潮底，露出一條往北的迴廊。'), fx() { rubble.active = false; } , must: true },
+      { d: 3.4, cam: [[-6, 2.2, -84], [-9, 0.3, -88]], text: I18('一小塊鐘殼滾到你腳邊，叮了一聲。聽起來有點不服氣。'), mood: 'joy' }],
     after_ilei: () => [
-      { d: 4.5, cam: [at(ilei.pos, 5, 3, 3), [ilei.pos.x, 0.6, ilei.pos.z]], cam2: [at(ilei.pos, 4, 2, 2), [ilei.pos.x, 0.5, ilei.pos.z]], text: '伊蕾碎成一地鏡片，只留下一顆還溫熱的鏡心。', mood: 'touch' },
-      { d: 3.5, who: '伊蕾', text: '……姊姊，替我跟燈說，我不冷了。' },
-      { d: 4.2, title: '獲得：鏡心', text: '鏡心記得每一張照過它的臉。它的背面，刻著半口鐘的形狀。' }],
+      { d: 4.5, cam: [at(ilei.pos, 5, 3, 3), [ilei.pos.x, 0.6, ilei.pos.z]], cam2: [at(ilei.pos, 4, 2, 2), [ilei.pos.x, 0.5, ilei.pos.z]], text: I18('伊蕾碎成一地鏡片，只留下一顆還溫熱的鏡心。'), mood: 'touch' },
+      { d: 3.5, who: I18('伊蕾'), text: I18('……姊姊，替我跟燈說，我不冷了。') },
+      { d: 4.2, title: I18('獲得：鏡心'), text: I18('鏡心記得每一張照過它的臉。它的背面，刻著半口鐘的形狀。') }],
     after_odrin: () => [
-      { d: 4.5, cam: [at(odrin.pos, -6, 3.5, 3), [odrin.pos.x, 0.8, odrin.pos.z]], cam2: [at(odrin.pos, -5, 2.5, 2), [odrin.pos.x, 0.6, odrin.pos.z]], text: '騎士的盔鐘裂開，掉出一截生鏽的鐘舌。', mood: 'sad' },
-      { d: 3.5, who: '歐德林', text: '……他們的名字，交給你了。' },
-      { d: 4.2, title: '獲得：葬鐘之舌', text: '鐘的聲音原來是從這裡來的。鏡子記得臉，鐘記得聲音。' }],
+      { d: 4.5, cam: [at(odrin.pos, -6, 3.5, 3), [odrin.pos.x, 0.8, odrin.pos.z]], cam2: [at(odrin.pos, -5, 2.5, 2), [odrin.pos.x, 0.6, odrin.pos.z]], text: I18('騎士的盔鐘裂開，掉出一截生鏽的鐘舌。'), mood: 'sad' },
+      { d: 3.5, who: I18('歐德林'), text: I18('……他們的名字，交給你了。') },
+      { d: 4.2, title: I18('獲得：葬鐘之舌'), text: I18('鐘的聲音原來是從這裡來的。鏡子記得臉，鐘記得聲音。') }],
     after_hel: () => [
-      { d: 4.2, cam: [at(hel.pos, 4, 2.5, 6), [hel.pos.x, 0.8, hel.pos.z]], cam2: [at(hel.pos, 3, 2, 5), [hel.pos.x, 0.6, hel.pos.z]], text: '赫爾的燈滅了。', mood: 'sad' },
-      { d: 5.5, who: '赫爾', text: '燈交給你了。要讓它繼續照著冰，還是照著海……你自己選。' },
-      { d: 4, cam: [[8, 3, -244], [8, 2.4, -265]], cam2: [[8, 2.6, -250], [8, 2.4, -265]], text: '潮心鐘的鐘心落在祭壇上，微微發著光。', fx() { bellAltar.ready = true; }, must: true }],
+      { d: 4.2, cam: [at(hel.pos, 4, 2.5, 6), [hel.pos.x, 0.8, hel.pos.z]], cam2: [at(hel.pos, 3, 2, 5), [hel.pos.x, 0.6, hel.pos.z]], text: I18('赫爾的燈滅了。'), mood: 'sad' },
+      { d: 5.5, who: I18('赫爾'), text: I18('燈交給你了。要讓它繼續照著冰，還是照著海……你自己選。') },
+      { d: 4, cam: [[8, 3, -244], [8, 2.4, -265]], cam2: [[8, 2.6, -250], [8, 2.4, -265]], text: I18('潮心鐘的鐘心落在祭壇上，微微發著光。'), fx() { bellAltar.ready = true; }, must: true }],
   };
   const LIGHT_SCENES = { cloister: 1, stair: 1 };
   // keeper dialogue: first unseen line set for the current stage, else a stage-specific repeat line
+  const SONG1 = I18('對了……我小時候一直以為潮心鐘會唱歌。很傻吧？'); // the line that plants ending 4 (compared by value, works in any language)
   function npcLines() {
     const f = story.flags, d = id => bosses.find(b => b.id === id).defeated;
     const sets = [];
-    if (!story.talk.hello) sets.push(['hello', ['我叫珂菈，替燈芯人守著這盞燈。', '海岸盡頭有一層鹽霧。霧後面是鳴殼，它替潮心鐘守著門。', '累了就回來。燈還亮著，你就還能再站起來。', '……還有，火上那鍋不是燈油，是我的湯。別喝。']]);
-    if (d('vasku') && !story.talk.v) sets.push(['v', ['鳴殼倒了？……我聽見遠處有一口鐘停了。', '迴廊西邊有座鏡子做的庭院。我妹妹伊蕾，以前常去那裡。', '如果你見到她……算了。你會知道該怎麼做。']]);
-    if (d('ilei') && !story.talk.i) sets.push(['i', ['你身上有鏡子的味道。你見過伊蕾了。', '她替溺者記著每一張臉。現在，換你記著她。', story.flags.tongue ? '臉和聲音，你都帶著了。去鐘下看看吧。' : '可是光記得臉，叫不出名字……要是還找得到鐘的聲音就好了。']]);
-    if (lanterns[2].lit && !d('odrin') && !story.talk.o) sets.push(['o', ['潮心階東邊有座墓，騎士在那裡守著溺者。', '他不壞，只是不肯讓他們被忘記。要不要驚動他，你自己決定。', '聽說他的盔裡，藏著一截會響的東西。']]);
-    if (d('odrin') && !story.talk.od) sets.push(['od', ['墓那邊安靜了。騎士……把鐘舌交給你了嗎？', '鏡心記得臉，鐘舌記得聲音。兩樣都在，也許還有第三條路。']]);
-    if (d('hel') && !story.talk.h) sets.push(['h', ['赫爾……原來第一個燈芯人一直在鐘下面。', '去吧。不管你選什麼，我都會在這盞燈旁邊等。']]);
+    if (!story.talk.hello) sets.push(['hello', [I18('我叫珂菈，替燈芯人守著這盞燈。'), I18('海岸盡頭有一層鹽霧。霧後面是鳴殼，它替潮心鐘守著門。'), I18('累了就回來。燈還亮著，你就還能再站起來。'), I18('……還有，火上那鍋不是燈油，是我的湯。別喝。')]]);
+    if (d('vasku') && !story.talk.v) sets.push(['v', [I18('鳴殼倒了？……我聽見遠處有一口鐘停了。'), I18('迴廊西邊有座鏡子做的庭院。我妹妹伊蕾，以前常去那裡。'), I18('如果你見到她……算了。你會知道該怎麼做。')]]);
+    if (d('ilei') && !story.talk.i) sets.push(['i', [I18('你身上有鏡子的味道。你見過伊蕾了。'), I18('她替溺者記著每一張臉。現在，換你記著她。'), story.flags.tongue ? I18('臉和聲音，你都帶著了。去鐘下看看吧。') : I18('可是光記得臉，叫不出名字……要是還找得到鐘的聲音就好了。')]]);
+    if (lanterns[2].lit && !d('odrin') && !story.talk.o) sets.push(['o', [I18('潮心階東邊有座墓，騎士在那裡守著溺者。'), I18('他不壞，只是不肯讓他們被忘記。要不要驚動他，你自己決定。'), I18('聽說他的盔裡，藏著一截會響的東西。')]]);
+    if (d('odrin') && !story.talk.od) sets.push(['od', [I18('墓那邊安靜了。騎士……把鐘舌交給你了嗎？'), I18('鏡心記得臉，鐘舌記得聲音。兩樣都在，也許還有第三條路。')]]);
+    if (d('hel') && !story.talk.h) sets.push(['h', [I18('赫爾……原來第一個燈芯人一直在鐘下面。'), I18('去吧。不管你選什麼，我都會在這盞燈旁邊等。')]]);
     const talked = Object.keys(story.talk).filter(k => k !== 'again' && k !== 'song').length;
     if (sets.length) {
       const s = [sets[0][0], sets[0][1].slice()];
-      if (!story.flags.song && talked + 1 >= 3) s[1].push('對了……我小時候一直以為潮心鐘會唱歌。很傻吧？', '要是你走到鐘下，幫我輕輕敲一下。就一下。', '……不過聽說鐘很挑。在鐘下靠燈油撐著打贏的人，它不肯為他唱。');
+      if (!story.flags.song && talked + 1 >= 3) s[1].push(SONG1, I18('要是你走到鐘下，幫我輕輕敲一下。就一下。'), I18('……不過聽說鐘很挑。在鐘下靠燈油撐著打贏的人，它不肯為他唱。'));
       return s;
     }
-    return ['again', [d('hel') ? (story.flags.song && !story.flags.clean ? '鐘還在等。……它好像嫌你喝了太多燈油。到鐘下找赫爾的殘影，再試一次？' : story.flags.song || talked >= 3 ? '潮心鐘還在等你的答案。不管是哪一種。' : '潮心鐘還在等你的答案。……說起來，我們好像從來沒有好好聊過。') : d('vasku') ? '別急。鐘不會跑，可是燈油會用完。' : '鹽霧後面的東西很大。翻滾比硬擋更能救你一命。']];
+    return ['again', [d('hel') ? (story.flags.song && !story.flags.clean ? I18('鐘還在等。……它好像嫌你喝了太多燈油。到鐘下找赫爾的殘影，再試一次？') : story.flags.song || talked >= 3 ? I18('潮心鐘還在等你的答案。不管是哪一種。') : I18('潮心鐘還在等你的答案。……說起來，我們好像從來沒有好好聊過。')) : d('vasku') ? I18('別急。鐘不會跑，可是燈油會用完。') : I18('鹽霧後面的東西很大。翻滾比硬擋更能救你一命。')]];
   }
   function talkNpc() {
     const [key, lines] = npcLines(); story.talk[key] = true;
-    if (lines.some(t => t.includes('會唱歌'))) story.flags.song = true; npc.rig.root.rotation.y = yawTo(npc.pos, player.pos);
+    if (lines.includes(SONG1)) story.flags.song = true; npc.rig.root.rotation.y = yawTo(npc.pos, player.pos);
     player.yaw = yawTo(player.pos, npc.pos);
     const c = [[player.pos.x * 0.55 + npc.pos.x * 0.45 + 1.6, 1.7, player.pos.z * 0.55 + npc.pos.z * 0.45 + 1.6], [npc.pos.x, 1.0, npc.pos.z]];
-    playCine(lines.map((t, i) => ({ d: 3.2 + t.length * 0.12, cam: i === 0 ? c : undefined, who: npc.name, text: t, mood: i === 0 ? 'warm' : undefined })), () => save());
+    playCine(lines.map((t, i) => ({ d: 3.2 + t.length * 0.12 * TXS, cam: i === 0 ? c : undefined, who: npc.name, text: t, mood: i === 0 ? 'warm' : undefined })), () => save());
   }
   function bossIntro(b) {
     boss = b; setB('intro', b);
@@ -1893,29 +1918,29 @@ function createGame(THREE, env = {}) {
   function startBossFromIntro(b) { if (b.defeated) return; const st = b.state, t = b.t; startBoss(b); if (st === 'intro') { b.t = t; } }
   function onBossDown(b) {
     if (b.trial) return endTrial(b, true);
-    if (b === vasku) playCine('after_vasku', () => { call('toast', '往北的路開了'); save(); });
+    if (b === vasku) playCine('after_vasku', () => { call('toast', I18('往北的路開了')); save(); });
     else if (b === ilei) { story.flags.mirror = true; playCine('after_ilei', save); }
     else if (b === odrin) { story.flags.tongue = true; playCine('after_odrin', save); }
     else if (b === hel) {
       const clean = !!story._helOn && (story.helHeals | 0) === 0; story._helOn = false;
-      if (clean && !story.flags.clean) { story.flags.clean = true; story.pendBark = ['clean', '', '你一口燈油都沒喝。……潮心鐘好像，輕輕哼了一聲。', 'joy']; }
-      if (story.echo) { story.echo = false; bellAltar.ready = true; call('toast', clean ? '殘影散了。鐘在哼歌' : '殘影散了。這次你喝了 ' + story.helHeals + ' 口燈油'); }
-      else playCine('after_hel', () => { call('toast', '走到潮心鐘下的祭壇'); save(); });
+      if (clean && !story.flags.clean) { story.flags.clean = true; story.pendBark = ['clean', '', I18('你一口燈油都沒喝。……潮心鐘好像，輕輕哼了一聲。'), 'joy']; }
+      if (story.echo) { story.echo = false; bellAltar.ready = true; call('toast', clean ? I18('殘影散了。鐘在哼歌') : I18('殘影散了。這次你喝了 ') + story.helHeals + I18(' 口燈油')); }
+      else playCine('after_hel', () => { call('toast', I18('走到潮心鐘下的祭壇')); save(); });
     }
     save();
   }
   function finalChoice() {
-    const opts = [{ id: 'keep', text: '接過赫爾的燈，讓潮心鐘繼續響' }, { id: 'break', text: '敲碎潮心鐘，讓海醒過來' }];
+    const opts = [{ id: 'keep', text: I18('接過赫爾的燈，讓潮心鐘繼續響') }, { id: 'break', text: I18('敲碎潮心鐘，讓海醒過來') }];
     const f = story.flags;
-    if (f.mirror && f.tongue) opts.push({ id: 'mirror', text: '把鏡心和鐘舌放進潮心鐘' });
-    else opts.push({ id: 'mirror', locked: true, text: f.mirror || f.tongue ? '？？？（鐘心上的一個凹槽填上了，另一個還空著）' : '？？？（鐘心上有兩個空著的凹槽）' });
-    if (f.song && f.clean) opts.push({ id: 'song', text: '照珂菈說的，輕輕敲一下鐘' });
-    else opts.push({ id: 'song', locked: true, text: f.song ? '？？？（鐘好像只肯為不靠燈油打倒赫爾的人唱歌）' : '？？？（珂菈好像還有話沒跟你說完）' });
-    if (hel.defeated) opts.push({ id: 'echo', text: '再挑戰一次赫爾的殘影（不會結束旅程）' });
-    if (trialsOpen()) opts.push({ id: 'trials', text: '挑戰強化殘影（高等挑戰）' });
-    call('choice', { title: '潮心鐘在你面前。你要怎麼做？', options: opts });
+    if (f.mirror && f.tongue) opts.push({ id: 'mirror', text: I18('把鏡心和鐘舌放進潮心鐘') });
+    else opts.push({ id: 'mirror', locked: true, text: f.mirror || f.tongue ? I18('？？？（鐘心上的一個凹槽填上了，另一個還空著）') : I18('？？？（鐘心上有兩個空著的凹槽）') });
+    if (f.song && f.clean) opts.push({ id: 'song', text: I18('照珂菈說的，輕輕敲一下鐘') });
+    else opts.push({ id: 'song', locked: true, text: f.song ? I18('？？？（鐘好像只肯為不靠燈油打倒赫爾的人唱歌）') : I18('？？？（珂菈好像還有話沒跟你說完）') });
+    if (hel.defeated) opts.push({ id: 'echo', text: I18('再挑戰一次赫爾的殘影（不會結束旅程）') });
+    if (trialsOpen()) opts.push({ id: 'trials', text: I18('挑戰強化殘影（高等挑戰）') });
+    call('choice', { title: I18('潮心鐘在你面前。你要怎麼做？'), options: opts });
   }
-  const ENDINGS = { keep: '結局一 ‧ 長夜守燈', break: '結局二 ‧ 潮歸', mirror: '結局三 ‧ 映海', song: '結局四 ‧ 走音的鐘', tea: '結局五 ‧ 鐘下的湯' };
+  const ENDINGS = { keep: I18('結局一 ‧ 長夜守燈'), break: I18('結局二 ‧ 潮歸'), mirror: I18('結局三 ‧ 映海'), song: I18('結局四 ‧ 走音的鐘'), tea: I18('結局五 ‧ 鐘下的湯') };
   const ENDING_MOOD = { keep: 'sad', break: 'eerie', mirror: 'touch', song: 'joy', tea: 'warm' };
   /** Fixed chance that 赫爾 accepts a surrender (pure random, no pity; owner's choice). */
   const SURRENDER_P = 0.25;
@@ -1937,7 +1962,7 @@ function createGame(THREE, env = {}) {
   const trialsOpen = () => story.endings.length > 0;
   /** @return {{id:string,text:string,locked?:boolean}[]} one entry per boss, locked until that boss has been beaten */
   function trialList() {
-    return bosses.map(b => { const r = (story.trials || {})[b.id]; return { id: 'trial:' + b.id, text: '強化殘影 ‧ ' + b.name + (r ? '（最快 ' + fmtTime(r.best) + '）' : ''), locked: !b.defeated || !!b.trial }; });
+    return bosses.map(b => { const r = (story.trials || {})[b.id]; return { id: 'trial:' + b.id, text: I18('強化殘影 ‧ ') + b.name + (r ? I18('（最快 ') + fmtTime(r.best) + I18('）') : ''), locked: !b.defeated || !!b.trial }; });
   }
   const fmtTime = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function startTrial(id) {
@@ -1952,7 +1977,7 @@ function createGame(THREE, env = {}) {
     player.pos.copy(V.pos).addScaledVector(V.dir, 3.2); player.yaw = yawTo(player.pos, b.pos); cam.yaw = player.yaw; cam.pitch = 0.3; setP('idle');
     player.hp = player.maxHp; player.st = player.maxSt; player.fp = player.maxFp; player.heals = player.maxHeals; player.lock = null;
     story.area = areaOf(player.pos.x, player.pos.z); atmo.k = [0, 0, 0]; atmo.k[story.area] = 1;
-    call('areaTitle', '強化殘影 ‧ ' + b.name); call('toast', '殘影比本人更快、更狠。倒下不會掉潮晶');
+    call('areaTitle', I18('強化殘影 ‧ ') + b.name); call('toast', I18('殘影比本人更快、更狠。倒下不會掉潮晶'));
     startBoss(b); story.trial.t0 = W.time; W.stats.trials = (W.stats.trials | 0) + 1; return true;
   }
   /** Put the boss back to "beaten" and, on a win, keep the record (best time, lowest level) per save and in the shell. */
@@ -1963,12 +1988,12 @@ function createGame(THREE, env = {}) {
     if (!won || !T) return;
     if (T.assist) { // a win with 輔助模式 on at any point is a win, not a record
       call('trial', { id: b.id, name: b.name, time: T.time, level: T.lv, assist: true });
-      call('toast', '強化殘影散了：' + fmtTime(T.time) + '（輔助模式，不計紀錄）'); save(); return;
+      call('toast', I18('強化殘影散了：') + fmtTime(T.time) + I18('（輔助模式，不計紀錄）')); save(); return;
     }
     const R = (story.trials = story.trials || {}), r = R[b.id] || { n: 0, best: Infinity, lv: Infinity }, first = !r.n;
     r.n++; r.best = Math.min(r.best, T.time); r.lv = Math.min(r.lv, T.lv); R[b.id] = r;
     call('trial', { id: b.id, name: b.name, time: T.time, level: T.lv, first, best: r.best, lowest: r.lv });
-    call('toast', '強化殘影散了：' + fmtTime(T.time) + '，等級 ' + T.lv + (first ? '（首次通過）' : r.best === T.time ? '（新紀錄）' : ''));
+    call('toast', I18('強化殘影散了：') + fmtTime(T.time) + I18('，等級 ') + T.lv + (first ? I18('（首次通過）') : r.best === T.time ? I18('（新紀錄）') : ''));
     save();
   }
   /** Re-fight 赫爾's echo from the altar (for the no-lamp-oil condition). Not an ending. */
@@ -1978,44 +2003,44 @@ function createGame(THREE, env = {}) {
     for (const v of veils) if (v.boss === hel) v.active = true;
     player.pos.set(8, 0, -241); player.yaw = Math.PI; cam.yaw = Math.PI; cam.pitch = 0.3; setP('idle');
     player.hp = player.maxHp; player.st = player.maxSt; player.heals = player.maxHeals;
-    call('toast', '赫爾的殘影從鐘下站了起來'); bossIntro(hel);
+    call('toast', I18('赫爾的殘影從鐘下站了起來')); bossIntro(hel);
   }
   function choose(id) {
     if (id === 'echo') return startEcho();
-    if (id === 'trials') return call('choice', { title: '選一個強化殘影', options: trialList() });
+    if (id === 'trials') return call('choice', { title: I18('選一個強化殘影'), options: trialList() });
     if (typeof id === 'string' && id.startsWith('trial:')) return startTrial(id.slice(6));
     if (!ENDINGS[id] || id === 'tea' || (id === 'mirror' && !(story.flags.mirror && story.flags.tongue)) || (id === 'song' && !(story.flags.song && story.flags.clean))) return;
     const iD = ilei.defeated, oD = odrin.defeated, wide = [[30, 18, -220], [8, 30, -300]], wide2 = [[22, 14, -236], [8, 40, -300]];
     const S = {
       keep: [
-        { d: 5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 3, -256], [8, 3, -265]], text: '你接過赫爾的燈，敲響了潮心鐘。', fx() { sfx.toll(); shake(0.5); } },
-        { d: 5.5, cam: wide, cam2: wide2, text: '海沒有醒。岸上的人，能再多活一個冬天，然後又一個。' },
-        { d: 5.5, text: iD ? '鏡庭空了。再也沒有人記得溺者的臉。' : '鏡庭裡，伊蕾還替溺者記著每一張臉。' },
-        { d: 5.5, cam: [[5, 1.6, 7], [2.4, 1.8, 1.6]], cam2: [[4, 1.8, 6], [2.4, 2.2, 1.6]], text: '從此你守在鐘下，成了新的初燈。岸邊的燈，換珂菈一個人守著。' },
-        { d: 5, who: '守燈人 珂菈', text: '……燈我會一直點著。哪天你累了，就回來，好嗎？' },
-        { d: 6, cam: [[8, 3, -250], [8, 40, -300]], cam2: [[8, 2.4, -256], [8, 52, -300]], text: '鐘聲一年一年地響。沒有人知道，鐘下的人還記不記得回家的路。' }],
+        { d: 5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 3, -256], [8, 3, -265]], text: I18('你接過赫爾的燈，敲響了潮心鐘。'), fx() { sfx.toll(); shake(0.5); } },
+        { d: 5.5, cam: wide, cam2: wide2, text: I18('海沒有醒。岸上的人，能再多活一個冬天，然後又一個。') },
+        { d: 5.5, text: iD ? I18('鏡庭空了。再也沒有人記得溺者的臉。') : I18('鏡庭裡，伊蕾還替溺者記著每一張臉。') },
+        { d: 5.5, cam: [[5, 1.6, 7], [2.4, 1.8, 1.6]], cam2: [[4, 1.8, 6], [2.4, 2.2, 1.6]], text: I18('從此你守在鐘下，成了新的初燈。岸邊的燈，換珂菈一個人守著。') },
+        { d: 5, who: I18('守燈人 珂菈'), text: I18('……燈我會一直點著。哪天你累了，就回來，好嗎？') },
+        { d: 6, cam: [[8, 3, -250], [8, 40, -300]], cam2: [[8, 2.4, -256], [8, 52, -300]], text: I18('鐘聲一年一年地響。沒有人知道，鐘下的人還記不記得回家的路。') }],
       break: [
-        { d: 5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 3, -256], [8, 3, -265]], text: '你舉起燈，砸在潮心鐘上。', fx() { sfx.shatter(); shake(1); story.bellFall = 0.01; } },
-        { d: 5.5, cam: wide, cam2: wide2, text: '鐘碎了。整片玻璃海一起裂開，潮聲從四面八方回來。', fx() { shake(0.8); } },
-        { d: 5.5, text: oD ? '沒有人引路。回來的溺者在岸上迷了方向，一直走，一直走。' : '葬潮騎士站在潮線上，領著回來的溺者上岸。他們都沒有臉。' },
-        { d: 5.5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.4, 1.6, 5.8], [5.4, 1.0, 3.4]], text: '岸邊，珂菈點著燈，等你回來。' },
-        { d: 5, who: '守燈人 珂菈', text: '你回來了……奇怪。海裡，好像有人在叫我的名字。' },
-        { d: 6, cam: wide, cam2: [[34, 8, -200], [8, 0, -300]], text: '那天之後，岸上的每一個夜晚，潮聲裡都多了一個聲音。' }],
+        { d: 5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 3, -256], [8, 3, -265]], text: I18('你舉起燈，砸在潮心鐘上。'), fx() { sfx.shatter(); shake(1); story.bellFall = 0.01; } },
+        { d: 5.5, cam: wide, cam2: wide2, text: I18('鐘碎了。整片玻璃海一起裂開，潮聲從四面八方回來。'), fx() { shake(0.8); } },
+        { d: 5.5, text: oD ? I18('沒有人引路。回來的溺者在岸上迷了方向，一直走，一直走。') : I18('葬潮騎士站在潮線上，領著回來的溺者上岸。他們都沒有臉。') },
+        { d: 5.5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.4, 1.6, 5.8], [5.4, 1.0, 3.4]], text: I18('岸邊，珂菈點著燈，等你回來。') },
+        { d: 5, who: I18('守燈人 珂菈'), text: I18('你回來了……奇怪。海裡，好像有人在叫我的名字。') },
+        { d: 6, cam: wide, cam2: [[34, 8, -200], [8, 0, -300]], text: I18('那天之後，岸上的每一個夜晚，潮聲裡都多了一個聲音。') }],
       mirror: [
-        { d: 5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 3, -256], [8, 3, -265]], text: '你把鏡心和鐘舌放進潮心鐘。', fx() { story.tint = 0.01; } },
-        { d: 5.5, cam: wide, cam2: wide2, text: '鐘倒著響了一聲。玻璃慢慢化開，海回來了，很慢，很輕。', fx() { sfx.toll(); } },
-        { d: 5.5, text: '每一道浪裡都映著一張臉。溺者沒有回來，可是也沒有被忘記。' },
-        { d: 5.5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.4, 1.6, 5.8], [5.4, 1.0, 3.4]], who: '守燈人 珂菈', text: '……伊蕾？我看見妳了。' },
-        { d: 5, who: '伊蕾', text: '姊姊，燈不用再點了。我們都在這裡。' },
-        { d: 6, cam: [[2, 6, 4], [10, 0, -40]], cam2: [[3, 7, 0], [10, 0, -50]], text: '那一年，玻璃海化開了。岸上的人第一次站在海邊，喊出了溺者的名字。' }],
+        { d: 5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 3, -256], [8, 3, -265]], text: I18('你把鏡心和鐘舌放進潮心鐘。'), fx() { story.tint = 0.01; } },
+        { d: 5.5, cam: wide, cam2: wide2, text: I18('鐘倒著響了一聲。玻璃慢慢化開，海回來了，很慢，很輕。'), fx() { sfx.toll(); } },
+        { d: 5.5, text: I18('每一道浪裡都映著一張臉。溺者沒有回來，可是也沒有被忘記。') },
+        { d: 5.5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.4, 1.6, 5.8], [5.4, 1.0, 3.4]], who: I18('守燈人 珂菈'), text: I18('……伊蕾？我看見妳了。') },
+        { d: 5, who: I18('伊蕾'), text: I18('姊姊，燈不用再點了。我們都在這裡。') },
+        { d: 6, cam: [[2, 6, 4], [10, 0, -40]], cam2: [[3, 7, 0], [10, 0, -50]], text: I18('那一年，玻璃海化開了。岸上的人第一次站在海邊，喊出了溺者的名字。') }],
       song: [
-        { d: 4.5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 2.4, -255], [8, 2.6, -265]], text: '你伸出手，在潮心鐘上輕輕敲了一下。', fx() { sfx.tune(); } },
-        { d: 4, cam: [[11, 1.8, -258], [8, 2.4, -265]], text: '鐘發出了一個……非常走音的聲音。', fx() { shake(0.3); sfx.tune(); } },
-        { d: 5, cam: wide, cam2: wide2, text: '玻璃海一塊一塊裂開，裂縫跟著拍子跳了起來。', fx() { story.joy = 0.01; sfx.tune(); } },
-        { d: 5, cam: [[-54, 2.4, -158.5], [-63, 1.5, -160]], cam2: [[-56.5, 2.1, -159.5], [-63, 1.5, -160]], who: iD ? '' : '伊蕾', text: iD ? '鏡庭裡的碎鏡子，跟著節拍一閃一閃。' : '這是什麼歌？好難聽。……再敲一次。' },
-        { d: 5, cam: [[38, 3, -212], [48.5, 1.5, -215]], cam2: [[40, 2.6, -217], [48.5, 1.5, -215]], text: oD ? '墓裡那截鐘舌叮叮噹噹地跟著響，響得很得意。' : '葬潮騎士用盔鐘打著拍子，打得比誰都認真。', fx() { sfx.tune(); } },
-        { d: 5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.4, 1.6, 5.8], [5.4, 1.0, 3.4]], who: '守燈人 珂菈', text: '哈哈哈！它真的會唱歌！而且唱得好難聽！' },
-        { d: 6, cam: [[2, 20, 12], [8, 30, -260]], cam2: [[4, 26, 0], [8, 40, -300]], text: '從那天起，潮心鐘每天中午都會唱一首走音的歌。海不再凍著，也沒有人被忘記。' }],
+        { d: 4.5, cam: [[8, 2.6, -252], [8, 2.6, -265]], cam2: [[8, 2.4, -255], [8, 2.6, -265]], text: I18('你伸出手，在潮心鐘上輕輕敲了一下。'), fx() { sfx.tune(); } },
+        { d: 4, cam: [[11, 1.8, -258], [8, 2.4, -265]], text: I18('鐘發出了一個……非常走音的聲音。'), fx() { shake(0.3); sfx.tune(); } },
+        { d: 5, cam: wide, cam2: wide2, text: I18('玻璃海一塊一塊裂開，裂縫跟著拍子跳了起來。'), fx() { story.joy = 0.01; sfx.tune(); } },
+        { d: 5, cam: [[-54, 2.4, -158.5], [-63, 1.5, -160]], cam2: [[-56.5, 2.1, -159.5], [-63, 1.5, -160]], who: iD ? '' : I18('伊蕾'), text: iD ? I18('鏡庭裡的碎鏡子，跟著節拍一閃一閃。') : I18('這是什麼歌？好難聽。……再敲一次。') },
+        { d: 5, cam: [[38, 3, -212], [48.5, 1.5, -215]], cam2: [[40, 2.6, -217], [48.5, 1.5, -215]], text: oD ? I18('墓裡那截鐘舌叮叮噹噹地跟著響，響得很得意。') : I18('葬潮騎士用盔鐘打著拍子，打得比誰都認真。'), fx() { sfx.tune(); } },
+        { d: 5, cam: [[1.5, 1.6, 6.5], [5.4, 0.9, 3.4]], cam2: [[2.4, 1.6, 5.8], [5.4, 1.0, 3.4]], who: I18('守燈人 珂菈'), text: I18('哈哈哈！它真的會唱歌！而且唱得好難聽！') },
+        { d: 6, cam: [[2, 20, 12], [8, 30, -260]], cam2: [[4, 26, 0], [8, 40, -300]], text: I18('從那天起，潮心鐘每天中午都會唱一首走音的歌。海不再凍著，也沒有人被忘記。') }],
     }[id];
     bellAltar.ready = false; playEnding(id, S, iD, oD);
   }
@@ -2038,23 +2063,23 @@ function createGame(THREE, env = {}) {
     sfx.music(false); clearFX(); player.lock = null; setP('idle'); call('boss', null);
     const hp0 = hel.pos.clone(); resetBoss(hel); hel.pos.copy(hp0); hel.yaw = yawTo(hel.pos, player.pos); player.yaw = yawTo(player.pos, hel.pos); // calm pose, stays where he stood
     const p = player.pos, h = hel.pos, behind = [[p.x + (p.x - h.x) * 0.35 + 1.6, 1.9, p.z + (p.z - h.z) * 0.35 + 1.6], [h.x, 1.8, h.z]];
-    const kneel = { d: 4.5, cam: behind, cam2: [[behind[0][0] - 0.6, 1.6, behind[0][2] - 0.8], behind[1]], text: '你放下了燈，在潮心鐘下跪了下來。' };
+    const kneel = { d: 4.5, cam: behind, cam2: [[behind[0][0] - 0.6, 1.6, behind[0][2] - 0.8], behind[1]], text: I18('你放下了燈，在潮心鐘下跪了下來。') };
     if (roll < SURRENDER_P) {
       const echo = !!story.echo, shore = [[1.5, 1.6, 6.5], [4.4, 1.0, 3.8]];
       const S = [kneel,
-        { d: 4, cam: frame(hel, 4.2, 2.6, 2.4), who: '赫爾', text: '……你也累了啊。' },
-        { d: 5, cam: [[p.x + 1.2, 0.7, p.z - 1.2], [(p.x + h.x) / 2, 0.6, (p.z + h.z) / 2]], cam2: [[p.x + 1.6, 0.9, p.z - 2.2], [(p.x + h.x) / 2, 0.6, (p.z + h.z) / 2]], text: '赫爾也把自己的燈放了下來。兩盞燈並排著，火光一樣小。' },
-        { d: 5, cam: frame(hel, 3.2, 2.8, 2.6, -0.4), who: '赫爾', text: '我在這裡守了好幾百年，一直在等一個人跟我說：夠了。' },
-        { d: 5, cam: [[2, 6, 14], [5, 1, 2]], cam2: [[1, 4.5, 10], [5, 1, 2]], text: '那天傍晚，凍潮海岸的燈旁邊，多了一位很高的客人。', must: true,
+        { d: 4, cam: frame(hel, 4.2, 2.6, 2.4), who: I18('赫爾'), text: I18('……你也累了啊。') },
+        { d: 5, cam: [[p.x + 1.2, 0.7, p.z - 1.2], [(p.x + h.x) / 2, 0.6, (p.z + h.z) / 2]], cam2: [[p.x + 1.6, 0.9, p.z - 2.2], [(p.x + h.x) / 2, 0.6, (p.z + h.z) / 2]], text: I18('赫爾也把自己的燈放了下來。兩盞燈並排著，火光一樣小。') },
+        { d: 5, cam: frame(hel, 3.2, 2.8, 2.6, -0.4), who: I18('赫爾'), text: I18('我在這裡守了好幾百年，一直在等一個人跟我說：夠了。') },
+        { d: 5, cam: [[2, 6, 14], [5, 1, 2]], cam2: [[1, 4.5, 10], [5, 1, 2]], text: I18('那天傍晚，凍潮海岸的燈旁邊，多了一位很高的客人。'), must: true,
           fx() { hel.pos.set(3.4, 0, 4.4); hel.yaw = yawTo(hel.pos, npc.pos); hel.rig.root.position.copy(hel.pos); hel.rig.root.rotation.y = hel.yaw; hel.rig.root.scale.setScalar(1.15); npc.rig.root.rotation.y = yawTo(npc.pos, hel.pos); player.pos.set(1.2, 0, 4.8); player.yaw = yawTo(player.pos, npc.pos); } },
-        { d: 5, cam: shore, who: '守燈人 珂菈', text: '你就是赫爾？先喝湯。燈的事，喝完再說。' },
-        { d: 4.5, cam: [[npc.pos.x + 0.4, 1.7, npc.pos.z + 2.6], [3.4, 1.8, 4.4]], who: '赫爾', text: '……這湯，跟燈油一個味道。' },
-        { d: 6.5, cam: [[-1, 3.6, 10.5], [4, 1, 3.6]], cam2: [[-3, 6.5, 15], [4, 0.6, 2]], text: '潮心鐘那天沒有響，也沒有人去敲它。三個碗，兩盞燈，海靜靜地凍著，好像也在等湯變涼。' }];
+        { d: 5, cam: shore, who: I18('守燈人 珂菈'), text: I18('你就是赫爾？先喝湯。燈的事，喝完再說。') },
+        { d: 4.5, cam: [[npc.pos.x + 0.4, 1.7, npc.pos.z + 2.6], [3.4, 1.8, 4.4]], who: I18('赫爾'), text: I18('……這湯，跟燈油一個味道。') },
+        { d: 6.5, cam: [[-1, 3.6, 10.5], [4, 1, 3.6]], cam2: [[-3, 6.5, 15], [4, 0.6, 2]], text: I18('潮心鐘那天沒有響，也沒有人去敲它。三個碗，兩盞燈，海靜靜地凍著，好像也在等湯變涼。') }];
       playEnding('tea', S, ilei.defeated, odrin.defeated, () => { if (echo) { story.echo = false; hel.defeated = true; } resetBoss(hel); for (const v of veils) if (v.boss === hel) v.active = !hel.defeated; });
     } else {
-      playCine([{ ...kneel, title: '投降', mood: 'sad' },
-        { d: 4.5, cam: frame(hel, 4.2, 2.6, 2.4), who: '赫爾', text: '……不收。燈還亮著的人，沒有資格投降。' },
-        { d: 4, cam: frame(hel, 6, 3.4, 2.2, -0.6), text: '赫爾抬起手。你的燈芯一暗，又在潮燈旁邊亮了起來。', fx() { sfx.toll(); W.flash = 0.6; } }],
+      playCine([{ ...kneel, title: I18('投降'), mood: 'sad' },
+        { d: 4.5, cam: frame(hel, 4.2, 2.6, 2.4), who: I18('赫爾'), text: I18('……不收。燈還亮著的人，沒有資格投降。') },
+        { d: 4, cam: frame(hel, 6, 3.4, 2.2, -0.6), text: I18('赫爾抬起手。你的燈芯一暗，又在潮燈旁邊亮了起來。'), fx() { sfx.toll(); W.flash = 0.6; } }],
         () => { resetBoss(hel); respawn(); save(); });
     }
     return true;
@@ -2139,12 +2164,12 @@ function createGame(THREE, env = {}) {
   }
   // lines spoken over gameplay: boss mid-fight lines, hints near optional areas, keeper tips after a death
   const BOSS_BARKS = {
-    vasku: { p2: ['', '鐘殼裂開了。殼裡的潮水，比殼更冷。'], low: ['', '鳴殼搖晃了一下，鐘聲開始走調。'] },
-    ilei: { p2: ['伊蕾', '你也想被記住嗎？那就留下來，變成一面鏡子。'], low: ['伊蕾', '……姊姊，我好像記不住自己的臉了。'] },
-    odrin: { p2: ['歐德林', '鐘啊，再響一次。讓他們聽見。'], low: ['歐德林', '……終於，有人來替我守了嗎。'] },
-    hel: { p2: ['赫爾', '我也曾經以為，敲停鐘就能救所有人。'], low: ['赫爾', '好亮的燈……比我的還亮。'] },
+    vasku: { p2: ['', I18('鐘殼裂開了。殼裡的潮水，比殼更冷。')], low: ['', I18('鳴殼搖晃了一下，鐘聲開始走調。')] },
+    ilei: { p2: [I18('伊蕾'), I18('你也想被記住嗎？那就留下來，變成一面鏡子。')], low: [I18('伊蕾'), I18('……姊姊，我好像記不住自己的臉了。')] },
+    odrin: { p2: [I18('歐德林'), I18('鐘啊，再響一次。讓他們聽見。')], low: [I18('歐德林'), I18('……終於，有人來替我守了嗎。')] },
+    hel: { p2: [I18('赫爾'), I18('我也曾經以為，敲停鐘就能救所有人。')], low: [I18('赫爾'), I18('好亮的燈……比我的還亮。')] },
   };
-  const DEATH_TIPS = { vasku: '鳴殼舉起鐘殼的時候，往旁邊滾，別往後退。', ilei: '伊蕾閃開以後，會從背後回來。等她出手再滾。', odrin: '騎士衝過來的時候別硬擋，他的鐘比你的盾重。', hel: '赫爾跳起來的那一下，晚一點再滾。他的提燈一亮，火圈就要來了，看著圈滾過去。' };
+  const DEATH_TIPS = { vasku: I18('鳴殼舉起鐘殼的時候，往旁邊滾，別往後退。'), ilei: I18('伊蕾閃開以後，會從背後回來。等她出手再滾。'), odrin: I18('騎士衝過來的時候別硬擋，他的鐘比你的盾重。'), hel: I18('赫爾跳起來的那一下，晚一點再滾。他的提燈一亮，火圈就要來了，看著圈滾過去。') };
   function storyBeats() {
     if (hel.active && !hel.defeated) { // no-lamp-oil condition for 結局四
       if (!story._helOn) { story._helOn = true; story.helHeals = 0; } else if (player.heals < story._h) story.helHeals += story._h - player.heals;
@@ -2157,15 +2182,15 @@ function createGame(THREE, env = {}) {
       if (b.hp > 0 && b.hp < b.maxHp * 0.22) bark(b.id + '_low', B.low[0], B.low[1], 'sad');
     }
     const p = player.pos, near = (x, z, r) => (p.x - x) ** 2 + (p.z - z) ** 2 < r * r;
-    if (!ilei.defeated && near(-41.5, -160, 13)) bark('mirror_near', '', '鏡子裡，有人比你先轉過頭來。', 'eerie');
-    if (!odrin.defeated && near(28.5, -215, 13)) bark('tomb_near', '', '墓裡傳來很輕的鐘聲，像有人在一個一個數人數。', 'eerie');
+    if (!ilei.defeated && near(-41.5, -160, 13)) bark('mirror_near', '', I18('鏡子裡，有人比你先轉過頭來。'), 'eerie');
+    if (!odrin.defeated && near(28.5, -215, 13)) bark('tomb_near', '', I18('墓裡傳來很輕的鐘聲，像有人在一個一個數人數。'), 'eerie');
     if (bellAltar.ready && near(8, -265, 7)) {
       const f = story.flags;
-      if (!(f.mirror && f.tongue)) bark(f.mirror || f.tongue ? 'altar_hint1' : 'altar_hint', '', f.mirror || f.tongue ? '你身上的東西，和鐘心上的一個凹槽一模一樣。還差另一個。' : '鐘心上有兩個空著的凹槽：一個圓而平，像小鏡子；一個細長，像少了什麼會響的東西。', 'eerie');
+      if (!(f.mirror && f.tongue)) bark(f.mirror || f.tongue ? 'altar_hint1' : 'altar_hint', '', f.mirror || f.tongue ? I18('你身上的東西，和鐘心上的一個凹槽一模一樣。還差另一個。') : I18('鐘心上有兩個空著的凹槽：一個圓而平，像小鏡子；一個細長，像少了什麼會響的東西。'), 'eerie');
     }
-    for (const e of enemies) if (e.name === '鐘衛傀' && !e.dead && near(e.pos.x, e.pos.z, 15)) { bark('elite', '', '那個傀儡比別的高一個頭。它胸口的鐘，還在響。', 'tense'); break; }
+    for (const e of enemies) if (e.name === I18('鐘衛傀') && !e.dead && near(e.pos.x, e.pos.z, 15)) { bark('elite', '', I18('那個傀儡比別的高一個頭。它胸口的鐘，還在響。'), 'tense'); break; }
     // first sight of each v12 kind: one line that hints at how it fights
-    const FIRST = { crawler: ['見爬子', '石縫裡有東西在爬，不只一隻。牠們在等你轉身。'], ringer: ['見鐘僧', '一個戴銅鐘斗笠的僧侶，手裡的鈴還沒響。最好別讓它響。'], warden: ['見盾兵', '一面海玻璃大盾擋在路上。盾後的人轉身很慢。'] };
+    const FIRST = { crawler: ['crawler', I18('石縫裡有東西在爬，不只一隻。牠們在等你轉身。')], ringer: ['ringer', I18('一個戴銅鐘斗笠的僧侶，手裡的鈴還沒響。最好別讓它響。')], warden: ['warden', I18('一面海玻璃大盾擋在路上。盾後的人轉身很慢。')] };
     for (const e of enemies) { const f = FIRST[e.kind]; if (f && !e.dead && !story.seen['b_' + f[0]] && near(e.pos.x, e.pos.z, 13)) { bark(f[0], '', f[1], 'tense'); break; } }
   }
   /** Serializable progress. @return {object} */
@@ -2280,7 +2305,7 @@ function createGame(THREE, env = {}) {
     if (tg.hp <= 0) return enemyDie(tg, a);
     if (tg.kind === 'ringer' && tg.state === 'attack' && tg.atk === EA.toll && tg.t < 1.25) { // any hit during the raise stops the toll
       tg.poise = 0; W.stats.interrupts = (W.stats.interrupts | 0) + 1;
-      if (!W.interruptHint) { W.interruptHint = true; call('toast', '打斷了鐘聲'); }
+      if (!W.interruptHint) { W.interruptHint = true; call('toast', I18('打斷了鐘聲')); }
     }
     tg.impulse.copy(tg.pos).sub(a.pos).setY(0).normalize().multiplyScalar((h.w >= 2 ? 6 : 3) / (tg.mass || 1));
     if (tg.poise <= 0) { tg.poise = tg.maxPoise; tg.state = 'stagger'; tg.t = 0; tg.atk = null; }
@@ -2303,7 +2328,7 @@ function createGame(THREE, env = {}) {
     const hp0 = new V3().lerpVectors(p.pos, a.pos, 0.35).setY(1.35);
     hitstop(0.17); shake(0.42); W.slow = 0.55; W.slowT = 0.22;
     impact(hp0, 0xfff0c0, 2.1); burst(hp0, 34, 0xffe6a8, { speed: 10, size: 0.05, life: 0.35, g: 2 }); burst(hp0, 10, 0xff9a40, { speed: 4, size: 0.09, life: 0.5 });
-    FX.nums.push({ pos: hp0.clone().setY(2.1), val: '彈反', t: 0, kind: 'parry' });
+    FX.nums.push({ pos: hp0.clone().setY(2.1), val: I18('彈反'), t: 0, kind: 'parry' });
     sfx.parry();
     if (a.kind === 'boss') {
       a.poise -= 36; a.poiseT = 0; a.react = 1; a.jit = 0.2;
@@ -2311,7 +2336,7 @@ function createGame(THREE, env = {}) {
     } else if (EDEF[a.kind]) {
       a.state = 'parried'; a.t = 0; a.atk = null; a.poise = a.maxPoise; a.react = 1; a.jit = 0.2;
       a.impulse.copy(a.pos).sub(p.pos).setY(0).normalize().multiplyScalar(2.5 / (a.mass || 1));
-      if (!W.parryHint) { W.parryHint = true; call('toast', '彈反成功！趁它踉蹌時按攻擊處決'); }
+      if (!W.parryHint) { W.parryHint = true; call('toast', I18('彈反成功！趁它踉蹌時按攻擊處決')); }
     }
   }
   /** Guarded hit: chip damage + stamina drain; empty stamina breaks the guard. */
@@ -2369,7 +2394,7 @@ function createGame(THREE, env = {}) {
       o.rouse = 8; if (o.state === 'idle' || o.state === 'return') { o.state = 'chase'; o.t = 0; o.cd = 0.5 + rnd(); }
       burst(o.pos.clone().setY((o.hitY || 1.2) + 0.3), 10, 0xffa040, { speed: 2, up: 2, size: 0.07, life: 0.5 });
     }
-    if (!W.tollHint) { W.tollHint = true; call('toast', '鐘僧搖響了鈴，附近的東西都醒了，也更兇了。下次趁它舉鈴時打斷它'); }
+    if (!W.tollHint) { W.tollHint = true; call('toast', I18('鐘僧搖響了鈴，附近的東西都醒了，也更兇了。下次趁它舉鈴時打斷它')); }
   }
   /** Shield is up except while a spear thrust is out, during the spin, and when it's broken or staggered. */
   function shieldUp(e) { return e.state === 'idle' || e.state === 'chase' || e.state === 'return' || (e.state === 'attack' && e.t < (e.atk.open ?? 0)); }
@@ -2390,8 +2415,8 @@ function createGame(THREE, env = {}) {
     if (tg.gp <= 0) {
       tg.gp = 5; tg.state = 'broken'; tg.t = 0; tg.atk = null; tg.react = 1; sfx.guardBreak(); shake(0.45); hitstop(0.14);
       burst(hp0, 26, 0x8ff5e6, { speed: 8, size: 0.08, life: 0.5 });
-      if (!W.shieldBreakHint) { W.shieldBreakHint = true; call('toast', '盾被打開了！趁它踉蹌時按攻擊處決'); }
-    } else if (!W.shieldHint) { W.shieldHint = true; call('toast', '潮盾兵的盾擋住了。繞到它背後，或用重擊、蓄力把盾打開'); }
+      if (!W.shieldBreakHint) { W.shieldBreakHint = true; call('toast', I18('盾被打開了！趁它踉蹌時按攻擊處決')); }
+    } else if (!W.shieldHint) { W.shieldHint = true; call('toast', I18('潮盾兵的盾擋住了。繞到它背後，或用重擊、蓄力把盾打開')); }
     if (tg.state === 'idle') wakeEnemy(tg, false);
   }
   function enemyDie(e, a) {
@@ -2487,7 +2512,7 @@ function createGame(THREE, env = {}) {
       buf.a = null; if (player.st <= 0) return; faceAction(mag); setP('heavyCharge'); player.vel.set(0, 0, 0); player.st -= 8; player.stDelay = 0.8; return;
     }
     if ((buf.a === 'art' || buf.a === 'cast') && (s === 'idle' || inRecovery || (s === 'roll' && t > 0.46) || (s === 'deflect' && t > 0.12))) { const k = buf.a; buf.a = null; startSpecial(k, mag); return; }
-    if (buf.a === 'heal' && s === 'idle') { buf.a = null; if (player.heals > 0) { setP('heal'); sfx.heal(); } else call('toast', '燈油用完了'); return; }
+    if (buf.a === 'heal' && s === 'idle') { buf.a = null; if (player.heals > 0) { setP('heal'); sfx.heal(); } else call('toast', I18('燈油用完了')); return; }
     if (buf.a === 'use' && s === 'idle') { buf.a = null; tryUse(); return; }
   }
   function toggleLock() {
@@ -2508,44 +2533,44 @@ function createGame(THREE, env = {}) {
   }
   function nearbyUse() {
     const dn = npc.here ? dist2D(player.pos, npc.pos) : 99; // the keeper sits beside the shore lantern: whichever is closer wins
-    for (const L of lanterns) { const dl = dist2D(player.pos, L.pos); if (dl < 2.4 && dl <= dn) return L.lit ? { type: 'rest', L, text: '休息（' + L.name + '）' } : { type: 'light', L, text: '點亮潮燈' }; }
-    if (dn < 2.3) return { type: 'talk', text: '交談（' + npc.name + '）' };
-    for (const p of pickups) if (!p.taken && dist2D(player.pos, p.pos) < 1.8) return { type: 'pick', p, text: '拾取' };
-    for (const s of loreSpots) if (dist2D(player.pos, s.pos) < 1.7) return { type: 'read', s, text: s.kind === 'rem' ? '查看遺骸' : '閱讀刻字' };
-    if (!gate2.open && Math.abs(player.pos.x - gate2.pos.x) < 2.7 && Math.abs(player.pos.z - gate2.pos.z) < 1.8) return { type: 'gate2', text: player.pos.z < gate2.pos.z ? '推開鐵柵' : '從這一側打不開' };
-    if (!gate.open && Math.abs(player.pos.x - gate.pos.x) < 3 && Math.abs(player.pos.z - gate.pos.z) < 1.8) return { type: 'gate', text: player.pos.z < gate.pos.z ? '推開鐵柵' : '從這一側打不開' };
+    for (const L of lanterns) { const dl = dist2D(player.pos, L.pos); if (dl < 2.4 && dl <= dn) return L.lit ? { type: 'rest', L, text: I18('休息（') + L.name + I18('）') } : { type: 'light', L, text: I18('點亮潮燈') }; }
+    if (dn < 2.3) return { type: 'talk', text: I18('交談（') + npc.name + I18('）') };
+    for (const p of pickups) if (!p.taken && dist2D(player.pos, p.pos) < 1.8) return { type: 'pick', p, text: I18('拾取') };
+    for (const s of loreSpots) if (dist2D(player.pos, s.pos) < 1.7) return { type: 'read', s, text: s.kind === 'rem' ? I18('查看遺骸') : I18('閱讀刻字') };
+    if (!gate2.open && Math.abs(player.pos.x - gate2.pos.x) < 2.7 && Math.abs(player.pos.z - gate2.pos.z) < 1.8) return { type: 'gate2', text: player.pos.z < gate2.pos.z ? I18('推開鐵柵') : I18('從這一側打不開') };
+    if (!gate.open && Math.abs(player.pos.x - gate.pos.x) < 3 && Math.abs(player.pos.z - gate.pos.z) < 1.8) return { type: 'gate', text: player.pos.z < gate.pos.z ? I18('推開鐵柵') : I18('從這一側打不開') };
     for (const v of veils) {
       if (!v.active || !v.boss || v.boss.defeated) continue;
       const dx = player.pos.x - v.pos.x, dz = player.pos.z - v.pos.z, along = dx * v.dir.x + dz * v.dir.z, side = Math.abs(dx * v.dir.z - dz * v.dir.x);
-      if (side < v.w / 2 && along < 0 && along > -2.2) return { type: 'veil', v, text: '穿過鹽霧' };
+      if (side < v.w / 2 && along < 0 && along > -2.2) return { type: 'veil', v, text: I18('穿過鹽霧') };
     }
-    if (bellAltar.ready && dist2D(player.pos, bellAltar.pos) < 3) return { type: 'altar', text: '觸碰潮心鐘' };
+    if (bellAltar.ready && dist2D(player.pos, bellAltar.pos) < 3) return { type: 'altar', text: I18('觸碰潮心鐘') };
     return null;
   }
   function tryUse() {
     const u = nearbyUse(); if (!u) return;
-    if (u.type === 'rest') { setP('rest'); player.rest = u.L; sfx.rest(); if (u.L.id === 'shore') bark('rest1', npc.name, '燈芯人休息的時候會打呼。你也會。', 'joy'); }
+    if (u.type === 'rest') { setP('rest'); player.rest = u.L; sfx.rest(); if (u.L.id === 'shore') bark('rest1', npc.name, I18('燈芯人休息的時候會打呼。你也會。'), 'joy'); }
     else if (u.type === 'light') {
-      setLit(u.L, true); player.rest = u.L; setP('rest'); sfx.rest(); call('toast', '潮燈點亮了：' + u.L.name); save();
+      setLit(u.L, true); player.rest = u.L; setP('rest'); sfx.rest(); call('toast', I18('潮燈點亮了：') + u.L.name); save();
       if (LIGHT_SCENES[u.L.id] && !story.seen['lit_' + u.L.id]) playCine('lit_' + u.L.id, save);
     }
     else if (u.type === 'talk') talkNpc();
     else if (u.type === 'altar') finalChoice();
     else if (u.type === 'pick') {
       const p = u.p; p.taken = true; p.mesh.visible = false; sfx.pickup(); applyPickup(p.id, true);
-      call('toast', '獲得 ' + p.name + '：' + p.desc); save();
-      const LORE = { oil: ['', '燈油聞起來，有點像珂菈煮的湯。最好別跟她說。', 'joy'], whet: ['', '砥石上有一道一道的刻痕，像有人一邊磨刀一邊數日子。', 'sad'],
-        shards: ['', '潮晶叮噹作響。你的口袋第一次這麼熱鬧。', 'joy'], whet2: ['', '這塊砥石泡過很深的潮。拿在手上，能聽見很遠的鐘聲。', 'eerie'],
-        vital: ['', '褪色的燈芯。上一個燈芯人，大概就是在這裡熄的。', 'sad'], oil2: ['', '瓶底刻著一行小字：「給下一個人。」', 'touch'], shards2: ['', '又一袋潮晶。你開始懷疑，這些袋子是誰留下的。', 'joy'] };
+      call('toast', I18('獲得 ') + p.name + I18('：') + p.desc); save();
+      const LORE = { oil: ['', I18('燈油聞起來，有點像珂菈煮的湯。最好別跟她說。'), 'joy'], whet: ['', I18('砥石上有一道一道的刻痕，像有人一邊磨刀一邊數日子。'), 'sad'],
+        shards: ['', I18('潮晶叮噹作響。你的口袋第一次這麼熱鬧。'), 'joy'], whet2: ['', I18('這塊砥石泡過很深的潮。拿在手上，能聽見很遠的鐘聲。'), 'eerie'],
+        vital: ['', I18('褪色的燈芯。上一個燈芯人，大概就是在這裡熄的。'), 'sad'], oil2: ['', I18('瓶底刻著一行小字：「給下一個人。」'), 'touch'], shards2: ['', I18('又一袋潮晶。你開始懷疑，這些袋子是誰留下的。'), 'joy'] };
       if (LORE[p.id]) bark('lore_' + p.id, ...LORE[p.id]);
     } else if (u.type === 'gate') {
-      if (player.pos.z < gate.pos.z) { gate.open = true; sfx.gate(); call('toast', '捷徑已開啟，通往岸邊潮燈'); save(); } else call('toast', '從這一側打不開');
+      if (player.pos.z < gate.pos.z) { gate.open = true; sfx.gate(); call('toast', I18('捷徑已開啟，通往岸邊潮燈')); save(); } else call('toast', I18('從這一側打不開'));
     } else if (u.type === 'gate2') {
-      if (player.pos.z < gate2.pos.z) { gate2.open = true; sfx.gate(); call('toast', '捷徑已開啟，通往沉鐘迴廊'); save(); } else call('toast', '從這一側打不開');
+      if (player.pos.z < gate2.pos.z) { gate2.open = true; sfx.gate(); call('toast', I18('捷徑已開啟，通往沉鐘迴廊')); save(); } else call('toast', I18('從這一側打不開'));
     } else if (u.type === 'read') {
       const s = u.s, first = !story.seen['r_' + s.id]; story.seen['r_' + s.id] = true;
       bark(null, s.who, s.text, s.mood); s.glow.material = runeRead; sfx.read();
-      if (first) { call('toast', '拾得的記憶 ' + loreCount() + '／' + loreSpots.length); save(); }
+      if (first) { call('toast', I18('拾得的記憶 ') + loreCount() + I18('／') + loreSpots.length); save(); }
     } else if (u.type === 'veil') { setP('veil'); player.veil = u.v; player.yaw = Math.atan2(u.v.dir.x, u.v.dir.z); }
   }
   // ------------------------------------------------------------ progression
@@ -2583,19 +2608,19 @@ function createGame(THREE, env = {}) {
   function equip(wid) {
     if (!player.owned.includes(wid) || !WEAPONS[wid]) return false;
     player.wpn = wid; player.chain = 0; setWeaponMesh(player.rig, wid); pTrail.c.set(WEAPONS[wid].trail);
-    if (!meetsReq(WEAPONS[wid])) call('toast', WEAPONS[wid].name + '：屬性不足，攻擊力打六折');
+    if (!meetsReq(WEAPONS[wid])) call('toast', WEAPONS[wid].name + I18('：屬性不足，攻擊力打六折'));
     return true;
   }
   function setSpell(i) { if (player.spells[i]) player.spell = i; }
   function cycleSpell() {
     if (player.spells.length < 2) return; player.spell = (player.spell + 1) % player.spells.length;
-    call('toast', '燈術：' + SPELLS[player.spells[player.spell]].name); sfx.lock();
+    call('toast', I18('燈術：') + SPELLS[player.spells[player.spell]].name); sfx.lock();
   }
   /** Weapon art (戰技) or lamp art (燈術): both cost 燈光 and stamina, both are ordinary attack states with events. */
   function startSpecial(kind, mag) {
     const p = player, def = kind === 'art' ? WEAPONS[p.wpn].art : SPELLS[p.spells[p.spell]];
-    if (!def) { call('toast', '還沒有學會燈術（地圖上找找發光的綠色物品）'); return; }
-    if (p.fp < def.fp) { call('toast', '燈光不足（' + def.name + ' 需要 ' + def.fp + '）'); sfx.alert(); return; }
+    if (!def) { call('toast', I18('還沒有學會燈術（地圖上找找發光的綠色物品）')); return; }
+    if (p.fp < def.fp) { call('toast', I18('燈光不足（') + def.name + I18(' 需要 ') + def.fp + I18('）')); sfx.alert(); return; }
     if (!spend(def.st)) return;
     p.fp -= def.fp; faceAction(mag); setP('attack'); p.atk = def; p.chargeMul = 1; p.vel.set(0, 0, 0); p.sprintT = 0; p.chain = 0;
     if (def.lunge || def.lunges) planLunge(def.lunge ? def : { lunge: def.lunges[def.lunges.length - 1] });
@@ -2642,7 +2667,7 @@ function createGame(THREE, env = {}) {
       addPShot({ from, dir: aimDir(from), speed: 21, life: 1.4, r: 0.55, h: { dmg: 28, poise: 10, w: 1.5 }, pmul: spellPower(), col: 0xffb050 });
       sfx.cast(1);
     } else if (fn === 'enchant') {
-      p.buffT = 30; call('toast', '燈刃：武器帶著燈火（30 秒，攻擊力 +20%）'); sfx.cast(2);
+      p.buffT = 30; call('toast', I18('燈刃：武器帶著燈火（30 秒，攻擊力 +20%）')); sfx.cast(2);
       p.rig.root.updateMatrixWorld(true); burst(p.rig.tipB.getWorldPosition(new V3()), 24, 0xffa040, { speed: 3, size: 0.08, life: 0.6, g: -1 });
     }
   }
@@ -2659,19 +2684,19 @@ function createGame(THREE, env = {}) {
   function restAt(L, byChoice) {
     player.hp = player.maxHp; player.st = player.maxSt; player.heals = player.maxHeals; player.fp = player.maxFp; player.buffT = 0;
     enemies.forEach(resetEnemy); for (const b of bosses) if (!b.defeated) resetBoss(b); clearFX(); for (const v of veils) v.active = true;
-    call('toast', L.name + '：體力恢復，敵人重新出現'); save();
-    if (byChoice && player.shards >= levelCost(levelOf(player.attrs))) call('toast', '潮晶夠升一級了：按 Esc →「屬性」加點');
+    call('toast', L.name + I18('：體力恢復，敵人重新出現')); save();
+    if (byChoice && player.shards >= levelCost(levelOf(player.attrs))) call('toast', I18('潮晶夠升一級了：按 Esc →「屬性」加點'));
     if (byChoice) { const list = lanterns.filter(l => l.lit && l !== L).map(l => ({ id: l.id, name: l.name })).concat(trialsOpen() ? trialList().filter(x => !x.locked).map(x => ({ id: x.id, name: x.text, trial: true })) : []); if (list.length) call('travel', list); }
   }
   function playerDie() {
     setP('dead'); player.lock = null; W.stats.deaths++;
     const fb = bosses.find(b => b.active && !b.defeated), n = W.stats.deaths;
     if (fb === hel) story.helDeaths = (story.helDeaths | 0) + 1;
-    if (fb === hel && story.helDeaths >= 2 && story.seen['b_tip_hel'] && !story.seen['b_surr']) story.pendBark = ['surr', npc.name, '赫爾很強，對吧。……真的打不過的話，也可以把燈放下（Esc 暫停裡）。他不一定收，可是試試看也不丟臉。', 'warm'];
+    if (fb === hel && story.helDeaths >= 2 && story.seen['b_tip_hel'] && !story.seen['b_surr']) story.pendBark = ['surr', npc.name, I18('赫爾很強，對吧。……真的打不過的話，也可以把燈放下（Esc 暫停裡）。他不一定收，可是試試看也不丟臉。'), 'warm'];
     else if (fb && DEATH_TIPS[fb.id] && !story.seen['b_tip_' + fb.id]) story.pendBark = ['tip_' + fb.id, npc.name, DEATH_TIPS[fb.id], 'warm'];
-    else if (n === 3) story.pendBark = ['d3', npc.name, '……第三次了。燈芯很耐燒，可是我數得有點累。', 'joy'];
-    else if (n === 10) story.pendBark = ['d10', npc.name, '十次了。我決定不數了。……好吧，我還是會數。', 'joy'];
-    else if (n === 25) story.pendBark = ['d25', npc.name, '二十五。我已經把你的名字刻在燈座上了，刻在「最常回來的人」那一格。', 'joy'];
+    else if (n === 3) story.pendBark = ['d3', npc.name, I18('……第三次了。燈芯很耐燒，可是我數得有點累。'), 'joy'];
+    else if (n === 10) story.pendBark = ['d10', npc.name, I18('十次了。我決定不數了。……好吧，我還是會數。'), 'joy'];
+    else if (n === 25) story.pendBark = ['d25', npc.name, I18('二十五。我已經把你的名字刻在燈座上了，刻在「最常回來的人」那一格。'), 'joy'];
     if (story.trial) { sfx.death(); return; } // a lost challenge costs nothing
     if (player.dropped) player.dropped = null;
     if (player.shards > 0) { player.dropped = { pos: player.pos.clone(), n: player.shards }; player.shards = 0; }
@@ -2711,7 +2736,7 @@ function createGame(THREE, env = {}) {
     const p = player; p.t += dt; p.inv = Math.max(0, p.inv - dt);
     if (p.buffT > 0) {
       p.buffT -= dt;
-      if (p.buffT <= 0) { p.buffT = 0; call('toast', '燈刃的火熄了'); }
+      if (p.buffT <= 0) { p.buffT = 0; call('toast', I18('燈刃的火熄了')); }
       else if (Math.floor(W.time * 24) % 3 === 0) burst(p.rig.tipB.getWorldPosition(new V3()), 1, 0xff9a40, { speed: 0.8, size: 0.06, life: 0.35, g: -2 });
     } buf.t -= dt; if (buf.t <= 0) buf.a = null; p.sinceRoll += dt;
     if (p.state !== 'roll') p.pose.tx = wrap(p.pose.tx); // a finished roll ends at 2π; never unwind it backwards
@@ -2848,7 +2873,7 @@ function createGame(THREE, env = {}) {
     if (p.stDelay <= 0 && !['attack', 'heavy', 'roll', 'backstep', 'heavyCharge'].includes(p.state)) p.st = Math.min(p.maxSt, p.st + (p.state === 'heal' ? 18 : p.guarding || p.state === 'blockHit' ? 16 : 45) * dt);
     p.st = Math.max(-10, p.st);
     // pick up dropped shards
-    if (p.dropped && dist2D(p.pos, p.dropped.pos) < 1.2 && p.state !== 'dead') { p.shards += p.dropped.n; call('toast', '取回潮晶 ' + p.dropped.n); p.dropped = null; dropMarker.visible = false; sfx.pickup(); }
+    if (p.dropped && dist2D(p.pos, p.dropped.pos) < 1.2 && p.state !== 'dead') { p.shards += p.dropped.n; call('toast', I18('取回潮晶 ') + p.dropped.n); p.dropped = null; dropMarker.visible = false; sfx.pickup(); }
     // Pose blend: keyframed actions already ease, so blend near-instantly (no lag = no float); locomotion a bit softer.
     const k = st === 'idle' ? 18 : st === 'roll' || st === 'backstep' ? 45 : st === 'attack' || st === 'heavy' ? 40 : 24;
     p.pose = mix(p.pose, target, Math.min(1, dt * k));
@@ -3096,7 +3121,7 @@ function createGame(THREE, env = {}) {
         r.cracks.forEach(c => (c.material.emissiveIntensity = 2.2)); r.eyeM.emissiveIntensity = 5;
         burst(b.pos.clone().setY(4.6), 60, 0xff9a4a, { speed: 9, size: 0.12, life: 1, g: 6 });
         addRing(b.pos, { r0: 2, speed: 16, max: 9, dmg: 0, push: 1 });
-        call('toast', '鳴殼的鐘裂開了');
+        call('toast', I18('鳴殼的鐘裂開了'));
       }
       if (b.t > 3.2) { setB('idle', b); b.think = 0.3; }
     } else if (b.state === 'dead') {
@@ -3366,7 +3391,7 @@ function createGame(THREE, env = {}) {
         stats: { hp: player.maxHp, st: player.maxSt, fp: player.maxFp, ar: ratingOf(player.wpn, a) },
         preview: Object.fromEntries(ATTRS.map(x => { const n = { ...a, [x.id]: a[x.id] + 1 }; return [x.id, { hp: statHp(n.vig) + player.bonusHp, st: statSt(n.end), fp: statFp(n.lamp), ar: ratingOf(player.wpn, n) }]; })),
         weapons: Object.keys(WEAPONS).map(id => { const w = WEAPONS[id]; return { id, name: w.name, desc: w.desc, art: w.art.name, artDesc: w.art.desc, artFp: w.art.fp, owned: player.owned.includes(id), on: player.wpn === id,
-          scale: Object.entries(w.scale).map(([k, g]) => ATTRS.find(x => x.id === k).name + ' ' + g).join('、'), req: Object.entries(w.req).map(([k, v]) => ATTRS.find(x => x.id === k).name + ' ' + v).join('、'), ok: meetsReq(w), ar: ratingOf(id, a) }; }),
+          scale: Object.entries(w.scale).map(([k, g]) => ATTRS.find(x => x.id === k).name + ' ' + g).join(I18('、')), req: Object.entries(w.req).map(([k, v]) => ATTRS.find(x => x.id === k).name + ' ' + v).join(I18('、')), ok: meetsReq(w), ar: ratingOf(id, a) }; }),
         spells: Object.keys(SPELLS).map(id => ({ id, name: SPELLS[id].name, desc: SPELLS[id].desc, fp: SPELLS[id].fp, owned: player.spells.includes(id), on: player.spells[player.spell] === id, slot: player.spells.indexOf(id) })),
       };
     },
@@ -3385,7 +3410,7 @@ const COARSE = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').mat
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !COARSE, powerPreference: 'high-performance' });
-} catch (e) { document.body.innerHTML = '<div class="screen"><h2>這個瀏覽器無法啟用 WebGL</h2><p>請換用最新版 Chrome、Edge、Safari 或 Firefox。</p></div>'; throw e; }
+} catch (e) { document.body.innerHTML = I18('<div class="screen"><h2>這個瀏覽器無法啟用 WebGL</h2><p>請換用最新版 Chrome、Edge、Safari 或 Firefox。</p></div>'); throw e; }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = COARSE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 // phones: the shadow pass redraws ~1000 casters, so refresh it every other frame (the sun barely moves)
 if (COARSE) renderer.shadowMap.autoUpdate = false;
@@ -3394,7 +3419,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 // adaptive resolution: keeps frame time steady on weaker GPUs (input latency matters more than pixels)
 const PERF = { dpr: 1, max: 1, min: 1, acc: 0, n: 0, fps: 0, tier: 2, guess: 2, cool: 0, good: 0, auto: true };
 // first guess from the device; auto mode then moves it by measured frame time (resolution first, then the tier)
-const QNAME = ['低', '中', '高'];
+const QNAME = [I18('低'), I18('中'), I18('高')];
 PERF.guess = !COARSE ? 2 : ((navigator.deviceMemory || 4) <= 3 || (navigator.hardwareConcurrency || 4) <= 4 ? 0 : 1);
 
 // ---------------- audio: everything synthesized at runtime (original sounds, no samples)
@@ -3471,16 +3496,16 @@ const AU = (() => {
 
 // ---------------- settings + unlocked endings (kept across new games)
 const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
-const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true, assist: false };
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true, assist: false, lang: 'auto' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
 AU.setVolume(S.vol);
 const ENDS = [
-  { id: 'keep', no: '結局一', name: '長夜守燈', mood: 'sad', tag: '哀傷', desc: '接過赫爾的燈，讓鐘聲繼續響。岸邊的燈，換珂菈一個人守著。', clue: '也許，你可以選擇讓一切照舊。' },
-  { id: 'break', no: '結局二', name: '潮歸', mood: 'eerie', tag: '詭譎', desc: '潮心鐘碎了，海醒了。可是回到岸上的，不只是潮水。', clue: '鐘，是可以被敲碎的。' },
-  { id: 'mirror', no: '結局三', name: '映海', mood: 'touch', tag: '感人', desc: '鏡心記得臉，鐘舌記得聲音。溺者沒有回來，可是也沒有被忘記。', clue: '鏡子記得臉，鐘記得聲音。也許兩樣都得帶到鐘下。' },
-  { id: 'song', no: '結局四', name: '走音的鐘', mood: 'joy', tag: '歡樂', desc: '潮心鐘原來會唱歌。唱得非常、非常難聽。', clue: '珂菈有話沒說完；而鐘，只為不靠燈油打倒赫爾的人唱歌。' },
-  { id: 'tea', no: '結局五', name: '鐘下的湯', mood: 'warm', tag: '溫馨', desc: '你向赫爾投降。他等這句話，等了好幾百年。', clue: '打不過的時候，也許可以把燈放下（赫爾戰中按 Esc）……不過他不一定每次都收下。' },
+  { id: 'keep', no: I18('結局一'), name: I18('長夜守燈'), mood: 'sad', tag: I18('哀傷'), desc: I18('接過赫爾的燈，讓鐘聲繼續響。岸邊的燈，換珂菈一個人守著。'), clue: I18('也許，你可以選擇讓一切照舊。') },
+  { id: 'break', no: I18('結局二'), name: I18('潮歸'), mood: 'eerie', tag: I18('詭譎'), desc: I18('潮心鐘碎了，海醒了。可是回到岸上的，不只是潮水。'), clue: I18('鐘，是可以被敲碎的。') },
+  { id: 'mirror', no: I18('結局三'), name: I18('映海'), mood: 'touch', tag: I18('感人'), desc: I18('鏡心記得臉，鐘舌記得聲音。溺者沒有回來，可是也沒有被忘記。'), clue: I18('鏡子記得臉，鐘記得聲音。也許兩樣都得帶到鐘下。') },
+  { id: 'song', no: I18('結局四'), name: I18('走音的鐘'), mood: 'joy', tag: I18('歡樂'), desc: I18('潮心鐘原來會唱歌。唱得非常、非常難聽。'), clue: I18('珂菈有話沒說完；而鐘，只為不靠燈油打倒赫爾的人唱歌。') },
+  { id: 'tea', no: I18('結局五'), name: I18('鐘下的湯'), mood: 'warm', tag: I18('溫馨'), desc: I18('你向赫爾投降。他等這句話，等了好幾百年。'), clue: I18('打不過的時候，也許可以把燈放下（赫爾戰中按 Esc）……不過他不一定每次都收下。') },
 ];
 let unlocked = []; try { unlocked = JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch {}
 // 強化殘影 records live beside the ending gallery, kept across new games: best time and lowest level per boss
@@ -3496,17 +3521,17 @@ const ui = {
   tip(id) { // v15 lessons: worded for the input the player is using right now
     const k = (kb, pad, tch) => '<kbd>' + (touchMode ? tch : padOn ? pad : kb) + '</kbd>';
     const T = {
-      lock: () => `<b>鎖定</b>：按 ${k('Q', 'R3', '鎖定')}，視角會一直對著它，左右移動就是繞著它走。`,
-      dodge: () => `<b>翻滾</b>：看它舉手，在揮下來前按 ${k('Space', 'B', '翻滾')}，翻滾的瞬間不會被打中。`,
-      guard: () => `<b>格擋</b>：按住 ${k('F', 'LB', '格擋')} 舉劍，正面的攻擊只會扣一點血和耐力。`,
-      parry: () => `<b>彈反</b>：不要一直按住，在它打中你的前一瞬才按 ${k('F', 'LB', '格擋')}。成功後它會踉蹌，再按 ${k('左鍵', 'RB', '攻擊')} 處決。`,
-      heal: () => `<b>補血</b>：拉開距離後按 ${k('R', 'X', '燈油')} 喝燈油。喝的時候會停下來，別在它面前喝。`,
-      stam: () => `<b>耐力</b>（青色的條）用光就不能翻滾、攻擊或格擋。退後一步，等它回來。`,
+      lock: () => I18T`<b>鎖定</b>：按 ${k('Q', 'R3', I18('鎖定'))}，視角會一直對著它，左右移動就是繞著它走。`,
+      dodge: () => I18T`<b>翻滾</b>：看它舉手，在揮下來前按 ${k('Space', 'B', I18('翻滾'))}，翻滾的瞬間不會被打中。`,
+      guard: () => I18T`<b>格擋</b>：按住 ${k('F', 'LB', I18('格擋'))} 舉劍，正面的攻擊只會扣一點血和耐力。`,
+      parry: () => I18T`<b>彈反</b>：不要一直按住，在它打中你的前一瞬才按 ${k('F', 'LB', I18('格擋'))}。成功後它會踉蹌，再按 ${k(I18('左鍵'), 'RB', I18('攻擊'))} 處決。`,
+      heal: () => I18T`<b>補血</b>：拉開距離後按 ${k('R', 'X', I18('燈油'))} 喝燈油。喝的時候會停下來，別在它面前喝。`,
+      stam: () => I18T`<b>耐力</b>（青色的條）用光就不能翻滾、攻擊或格擋。退後一步，等它回來。`,
     };
     if (!T[id]) return; const el = $('coach'); el.innerHTML = T[id](); el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 6500);
   },
   death(on) { $('dead').style.display = on ? 'flex' : 'none'; },
-  victory() { return; const s = game.W.stats; $('winstats').textContent = `嘗試 ${s.bossTries} 次，倒下 ${s.deaths} 次，命中 ${s.hitsLanded} 擊。潮晶 ${game.player.shards}。`; $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); },
+  victory() { return; const s = game.W.stats; $('winstats').textContent = I18T`嘗試 ${s.bossTries} 次，倒下 ${s.deaths} 次，命中 ${s.hitsLanded} 擊。潮晶 ${game.player.shards}。`; $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); },
   boss(b) { $('boss').style.display = b ? 'block' : 'none'; if (b) $('boss').querySelector('.bn').textContent = b.name; },
   cine(c) {
     const el = $('cine');
@@ -3526,32 +3551,32 @@ const ui = {
   save(d) { if (!running) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch {} },
   travel(list) {
     const t = $('travel'); t.querySelectorAll('button').forEach(b => b.remove());
-    for (const L of list) { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = (L.trial ? '挑戰 ' : '前往 ') + L.name; if (L.trial) b.className = 'ghost tr'; b.onclick = () => { t.style.display = 'none'; game.travel(L.id); }; t.append(b); }
+    for (const L of list) { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = (L.trial ? I18('挑戰 ') : I18('前往 ')) + L.name; if (L.trial) b.className = 'ghost tr'; b.onclick = () => { t.style.display = 'none'; game.travel(L.id); }; t.append(b); }
     t.style.display = 'flex'; travelOpen = true; document.exitPointerLock && document.exitPointerLock();
   },
   choice(c) {
     const el = $('choice'); el.querySelector('h2').textContent = c.title; const o = el.querySelector('.opts'); o.innerHTML = '';
     for (const x of c.options) {
       const b = document.createElement('button'); b.textContent = x.text;
-      if (x.locked) { b.className = 'locked'; b.disabled = true; b.title = '還沒解鎖'; }
+      if (x.locked) { b.className = 'locked'; b.disabled = true; b.title = I18('還沒解鎖'); }
       else { if (x.id === 'mirror' || x.id === 'song') b.className = 'rare'; if (x.id === 'echo' || x.id === 'trials') b.className = 'ghost'; b.onclick = () => { el.style.display = 'none'; game.choose(x.id); }; }
       o.append(b);
     }
-    const back = document.createElement('button'); back.className = 'ghost'; back.textContent = '再想想'; back.onclick = () => (el.style.display = 'none'); o.append(back);
+    const back = document.createElement('button'); back.className = 'ghost'; back.textContent = I18('再想想'); back.onclick = () => (el.style.display = 'none'); o.append(back);
     el.style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); o.firstChild.focus();
   },
   ending(e) {
     const s = e.stats; $('endT').textContent = e.title;
-    $('winstats').textContent = `倒下 ${s.deaths} 次，挑戰 Boss ${s.bossTries} 次，命中 ${s.hitsLanded} 擊。` + (e.optional.ilei || e.optional.odrin ? '' : '你沒有驚動鏡庭和潮葬墓。');
+    $('winstats').textContent = I18T`倒下 ${s.deaths} 次，挑戰 Boss ${s.bossTries} 次，命中 ${s.hitsLanded} 擊。` + (e.optional.ilei || e.optional.odrin ? '' : I18('你沒有驚動鏡庭和潮葬墓。'));
     unlock(e.seen); unlock([e.id]); $('endT').className = 'm-t-' + (e.mood || '');
     const next = ENDS.find(x => !unlocked.includes(x.id));
-    $('endseen').textContent = `已解鎖結局：${unlocked.length} / ${ENDS.length}。` + (next ? `下一個線索：「${next.clue}」` : `${ENDS.length} 個結局全部解鎖了。謝謝你陪燈芯人走完。`) + '回到潮燈，你可以再次走到鐘下。';
+    $('endseen').textContent = I18T`已解鎖結局：${unlocked.length} / ${ENDS.length}。` + (next ? I18T`下一個線索：「${next.clue}」` : I18T`${ENDS.length} 個結局全部解鎖了。謝謝你陪燈芯人走完。`) + I18('回到潮燈，你可以再次走到鐘下。');
     $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock();
   },
   trial(r) { keepTrial(r); renderTrials(); },
-  prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? '互動' : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
+  prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? I18('互動') : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
 };
-const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });
+const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist, I18, I18T, lang: LANG });
 // image-based ambient light from the sky dome, so metal and cloth pick up the fog colour
 try {
   const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(game.sky.clone());
@@ -3567,10 +3592,10 @@ function drawHUD(dt) {
   const hf = h.hp / h.maxHp; trail.hp = hf < trail.hp ? Math.max(hf, trail.hp - dt * 0.35) : hf;
   $('hp').querySelector('.fill').style.transform = `scaleX(${hf})`; $('hp').querySelector('.trail').style.transform = `scaleX(${trail.hp})`;
   $('st').querySelector('.fill').style.transform = `scaleX(${h.st / h.maxSt})`;
-  if (oilEl.childElementCount !== h.maxHeals + 1 || oilEl.dataset.n != h.heals) { oilEl.dataset.n = h.heals; oilEl.innerHTML = Array.from({ length: h.maxHeals }, (_, i) => `<b class="${i < h.heals ? '' : 'off'}"></b>`).join('') + `<span>燈油 ${h.heals}/${h.maxHeals}</span>`; }
-  $('shards').textContent = '潮晶 ' + h.shards;
+  if (oilEl.childElementCount !== h.maxHeals + 1 || oilEl.dataset.n != h.heals) { oilEl.dataset.n = h.heals; oilEl.innerHTML = Array.from({ length: h.maxHeals }, (_, i) => `<b class="${i < h.heals ? '' : 'off'}"></b>`).join('') + I18T`<span>燈油 ${h.heals}/${h.maxHeals}</span>`; }
+  $('shards').textContent = I18('潮晶 ') + h.shards;
   $('fp').querySelector('.fill').style.transform = `scaleX(${h.maxFp ? h.fp / h.maxFp : 0})`;
-  const kit = `<span>武器 <b>${h.wpn}</b></span>` + (h.spell ? `<span>燈術 <b>${h.spell}</b></span>` : '') + (h.buff > 0 ? `<span class="buff">燈刃 ${Math.ceil(h.buff)} 秒</span>` : '');
+  const kit = I18T`<span>武器 <b>${h.wpn}</b></span>` + (h.spell ? I18T`<span>燈術 <b>${h.spell}</b></span>` : '') + (h.buff > 0 ? I18T`<span class="buff">燈刃 ${Math.ceil(h.buff)} 秒</span>` : '');
   if (kitEl._k !== kit) { kitEl._k = kit; kitEl.innerHTML = kit; }
   if (h.boss) { const f = h.boss.hp / h.boss.max; trail.boss = f < trail.boss ? Math.max(f, trail.boss - dt * 0.25) : f; const bar = $('boss').querySelector('.bar'); bar.classList.toggle('p2', h.boss.phase === 2); bar.querySelector('.fill').style.transform = `scaleX(${f})`; bar.querySelector('.trail').style.transform = `scaleX(${trail.boss})`; }
   else trail.boss = 1;
@@ -3627,7 +3652,7 @@ function readPad(dt, inp) {
 }
 // touch: left half = floating stick, right half = drag to look, buttons on the right
 const stick = $('stick'), tstate = { id: null, ox: 0, oy: 0, x: 0, y: 0, look: null, lx: 0, ly: 0 };
-const TB = [['攻擊', 'light', 78, 0, 30], ['重擊', 'heavy', 64, 50, 92], ['翻滾', 'roll', 72, 110, 22], ['鎖定', 'lock', 52, 162, 150], ['燈油', 'heal', 52, 172, 84], ['互動', 'use', 52, 114, 186], ['格擋', 'guard', 64, 0, 170], ['戰技', 'art', 52, 0, 246], ['燈術', 'cast', 52, 62, 252], ['換術', 'spellNext', 40, 124, 258]];
+const TB = [[I18('攻擊'), 'light', 78, 0, 30], [I18('重擊'), 'heavy', 64, 50, 92], [I18('翻滾'), 'roll', 72, 110, 22], [I18('鎖定'), 'lock', 52, 162, 150], [I18('燈油'), 'heal', 52, 172, 84], [I18('互動'), 'use', 52, 114, 186], [I18('格擋'), 'guard', 64, 0, 170], [I18('戰技'), 'art', 52, 0, 246], [I18('燈術'), 'cast', 52, 62, 252], [I18('換術'), 'spellNext', 40, 124, 258]];
 // buttons scale with the short side of the screen: a 360 px-tall phone gets ~0.85×, a tablet up to 1.15×
 const touchK = () => Math.max(0.6, Math.min(1.15, Math.min(innerWidth, innerHeight) / 420, (innerWidth * 0.54 - 14) / 224)); // the cluster is 224 units wide: keep it off the stick half
 function layoutTouch() {
@@ -3648,7 +3673,7 @@ function buildTouch() {
     t.append(d);
   }
   // phones have no Esc: a small menu button opens the same pause menu (attributes, gear, controls)
-  const m = document.createElement('div'); m.className = 'btn'; m.textContent = '選單'; Object.assign(m.style, { width: '52px', height: '40px', right: 'calc(env(safe-area-inset-right,0px) + 14px)', top: '14px', bottom: 'auto', borderRadius: '8px' });
+  const m = document.createElement('div'); m.className = 'btn'; m.textContent = I18('選單'); Object.assign(m.style, { width: '52px', height: '40px', right: 'calc(env(safe-area-inset-right,0px) + 14px)', top: '14px', bottom: 'auto', borderRadius: '8px' });
   m.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (running && !game.cine && $('choice').style.display !== 'flex') setPause(!paused); }, { passive: false }); t.append(m);
   layoutTouch();
 }
@@ -3694,45 +3719,45 @@ const el = (tag, cls, text) => { const d = document.createElement(tag); if (cls)
 // 屬性: spend 潮晶 at a lit lantern; each row previews what one more point gives
 function renderAttrs() {
   const g = game.gear(), box = $('pa'); box.innerHTML = '';
-  const head = el('div', 'gearhead'); head.innerHTML = `<span>等級 <b>${g.level}</b></span><span>潮晶 <b>${g.shards}</b></span><span>升一級要 <b>${g.cost}</b></span>`; box.append(head);
+  const head = el('div', 'gearhead'); head.innerHTML = I18T`<span>等級 <b>${g.level}</b></span><span>潮晶 <b>${g.shards}</b></span><span>升一級要 <b>${g.cost}</b></span>`; box.append(head);
   const can = g.canLevel, afford = g.shards >= g.cost;
-  box.append(el('p', 'gearnote' + (can && afford ? ' ok' : ''), !can ? '在點亮的潮燈旁才能加點。現在可以先看看每一點的效果。' : afford ? '選一項加一點。40、60、80 之後，每點的效果會一段比一段小。' : `潮晶不夠，還差 ${g.cost - g.shards}。`));
+  box.append(el('p', 'gearnote' + (can && afford ? ' ok' : ''), !can ? I18('在點亮的潮燈旁才能加點。現在可以先看看每一點的效果。') : afford ? I18('選一項加一點。40、60、80 之後，每點的效果會一段比一段小。') : I18T`潮晶不夠，還差 ${g.cost - g.shards}。`));
   const grid = el('div', 'attrs');
   for (const a of g.attrs) {
     const pv = g.preview[a.id], s = g.stats, bits = [];
-    if (pv.hp !== s.hp) bits.push(`生命 ${s.hp}→<em>${pv.hp}</em>`); if (pv.st !== s.st) bits.push(`耐力 ${s.st}→<em>${pv.st}</em>`); if (pv.fp !== s.fp) bits.push(`燈光 ${s.fp}→<em>${pv.fp}</em>`);
-    if (pv.ar !== s.ar) bits.push(`攻擊 ${s.ar}→<em>${pv.ar}</em>`);
+    if (pv.hp !== s.hp) bits.push(I18T`生命 ${s.hp}→<em>${pv.hp}</em>`); if (pv.st !== s.st) bits.push(I18T`耐力 ${s.st}→<em>${pv.st}</em>`); if (pv.fp !== s.fp) bits.push(I18T`燈光 ${s.fp}→<em>${pv.fp}</em>`);
+    if (pv.ar !== s.ar) bits.push(I18T`攻擊 ${s.ar}→<em>${pv.ar}</em>`);
     const nm = el('div', '', a.name); nm.title = a.desc; const v = el('div', 'v', a.v);
-    const b = el('button', '', '+'); b.setAttribute('aria-label', a.name + ' 加一點'); b.disabled = !can || !afford || a.v >= g.max;
+    const b = el('button', '', '+'); b.setAttribute('aria-label', a.name + I18(' 加一點')); b.disabled = !can || !afford || a.v >= g.max;
     b.addEventListener('click', () => { if (game.levelUp(a.id)) renderAttrs(); });
-    const p = el('div', 'pv'); p.innerHTML = (bits.length ? bits.join('　') : '目前這把武器用不到') + `<br><span>${a.desc}</span>`;
+    const p = el('div', 'pv'); p.innerHTML = (bits.length ? bits.join('　') : I18('目前這把武器用不到')) + `<br><span>${a.desc}</span>`;
     grid.append(nm, v, b, p);
   }
   box.append(grid);
-  const st = el('div', 'stats'); st.innerHTML = `<span>生命 <b>${g.stats.hp}</b></span><span>耐力 <b>${g.stats.st}</b></span><span>燈光 <b>${g.stats.fp}</b></span><span>攻擊力 <b>${g.stats.ar}</b></span>`; box.append(st);
+  const st = el('div', 'stats'); st.innerHTML = I18T`<span>生命 <b>${g.stats.hp}</b></span><span>耐力 <b>${g.stats.st}</b></span><span>燈光 <b>${g.stats.fp}</b></span><span>攻擊力 <b>${g.stats.ar}</b></span>`; box.append(st);
 }
 // 裝備: weapons and spells you have picked up
 function renderEquip() {
   const g = game.gear(), box = $('pe'); box.innerHTML = '';
-  box.append(el('div', 'wsub', '武器'));
+  box.append(el('div', 'wsub', I18('武器')));
   const wl = el('div', 'wlist');
   for (const w of g.weapons) {
     const c = el('div', 'wcard' + (w.on ? ' on' : '') + (w.owned ? '' : ' lock'));
-    const h = el('div'); h.append(el('b', '', w.owned ? w.name : '？？？')); if (w.owned) h.append(el('span', 'meta', `　攻擊力 ${w.ar}`)); c.append(h);
-    c.append(el('p', '', w.owned ? w.desc : '還沒撿到。地圖上發海綠色光的地方找找看。'));
+    const h = el('div'); h.append(el('b', '', w.owned ? w.name : I18('？？？'))); if (w.owned) h.append(el('span', 'meta', I18T`　攻擊力 ${w.ar}`)); c.append(h);
+    c.append(el('p', '', w.owned ? w.desc : I18('還沒撿到。地圖上發海綠色光的地方找找看。')));
     if (w.owned) {
-      const m = el('p', 'meta'); m.textContent = `補正：${w.scale}` + (w.req ? `　需求：${w.req}` : '') + `　戰技「${w.art}」（燈光 ${w.artFp}）：${w.artDesc}`;
-      if (!w.ok) { const bad = el('span', 'bad', '　屬性不足，攻擊力打六折'); m.append(bad); } c.append(m);
-      const b = el('button', w.on ? 'ghost' : '', w.on ? '裝備中' : '裝備'); b.disabled = w.on; b.addEventListener('click', () => { game.equip(w.id); renderEquip(); }); c.append(b);
+      const m = el('p', 'meta'); m.textContent = I18T`補正：${w.scale}` + (w.req ? I18T`　需求：${w.req}` : '') + I18T`　戰技「${w.art}」（燈光 ${w.artFp}）：${w.artDesc}`;
+      if (!w.ok) { const bad = el('span', 'bad', I18('　屬性不足，攻擊力打六折')); m.append(bad); } c.append(m);
+      const b = el('button', w.on ? 'ghost' : '', w.on ? I18('裝備中') : I18('裝備')); b.disabled = w.on; b.addEventListener('click', () => { game.equip(w.id); renderEquip(); }); c.append(b);
     }
     wl.append(c);
   }
-  box.append(wl, el('div', 'wsub', '燈術'));
+  box.append(wl, el('div', 'wsub', I18('燈術')));
   const sl = el('div', 'wlist');
   for (const s of g.spells) {
     const c = el('div', 'wcard' + (s.on ? ' on' : '') + (s.owned ? '' : ' lock'));
-    c.append(el('b', '', s.owned ? s.name : '？？？'), el('p', '', s.owned ? `${s.desc}（燈光 ${s.fp}）` : '還沒學會。'));
-    if (s.owned) { const b = el('button', s.on ? 'ghost' : '', s.on ? '使用中' : '選用'); b.disabled = s.on; b.addEventListener('click', () => { game.setSpell(s.slot); renderEquip(); }); c.append(b); }
+    c.append(el('b', '', s.owned ? s.name : I18('？？？')), el('p', '', s.owned ? I18T`${s.desc}（燈光 ${s.fp}）` : I18('還沒學會。')));
+    if (s.owned) { const b = el('button', s.on ? 'ghost' : '', s.on ? I18('使用中') : I18('選用')); b.disabled = s.on; b.addEventListener('click', () => { game.setSpell(s.slot); renderEquip(); }); c.append(b); }
     sl.append(c);
   }
   box.append(sl);
@@ -3744,6 +3769,7 @@ $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.h
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
   const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
   const q = $('sQ'); q.value = String(S.q); q.addEventListener('change', () => { S.q = q.value === 'auto' ? 'auto' : +q.value; applyQ(); saveSettings(); });
+  const lg = $('sLang'); lg.value = S.lang || 'auto'; lg.addEventListener('change', () => setLang(lg.value));
   chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sAssist', 'assist', () => (game.W.assist = S.assist)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
 }
 let padStartPrev = false;
@@ -3752,6 +3778,10 @@ function pollPausePad() { // Start resumes while paused (the normal pad read is 
   const s = !!(gp.buttons[9] && gp.buttons[9].pressed); if (s && !padStartPrev) setPause(false); padStartPrev = s; padPrev[9] = s;
 }
 $('surr').addEventListener('click', () => { if (!game.canSurrender) return; setPause(false); game.surrender(); });
+// v17: language switch saves the run first (same as 'save and return to title'), then reloads into the new language
+function setLang(v) { S.lang = v; saveSettings(); if (running) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game.save())); } catch {} } location.reload(); }
+$('langBtn').textContent = LANG === 'en' ? I18('中文') : 'English'; $('langBtn').setAttribute('lang', LANG === 'en' ? 'zh-Hant' : 'en');
+$('langBtn').addEventListener('click', () => setLang(LANG === 'en' ? 'zh' : 'en'));
 $('toTitle').addEventListener('click', () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game.save())); } catch {} location.reload(); });
 
 // ---------------- loop
@@ -3806,47 +3836,47 @@ function begin(fresh) {
     try { const fs = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen({ navigationUI: 'hide' }); fs && fs.then && fs.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch {}
     checkRotate();
   }
-  if (fresh) { try { localStorage.removeItem(SAVE_KEY); } catch {} game.playCine('opening', () => ui.toast('沿著海岸往前。潮燈旁按互動可以休息')); }
+  if (fresh) { try { localStorage.removeItem(SAVE_KEY); } catch {} game.playCine('opening', () => ui.toast(I18('沿著海岸往前。潮燈旁按互動可以休息'))); }
   else if (!game.load(saved)) game.playCine('opening');
   if (!touchMode) { try { const r = canvas.requestPointerLock(); r && r.catch && r.catch(() => {}); } catch {} }
 }
 let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch {}
 if (saved && saved.v === 1) {
-  $('cont').style.display = ''; $('start').className = 'ghost'; $('start').textContent = '新的旅程';
-  const AN = ['凍潮海岸', '沉鐘迴廊', '潮心階'], lit = saved.lit || [];
+  $('cont').style.display = ''; $('start').className = 'ghost'; $('start').textContent = I18('新的旅程');
+  const AN = [I18('凍潮海岸'), I18('沉鐘迴廊'), I18('潮心階')], lit = saved.lit || [];
   const pl = saved.pl || {}, at = pl.attrs || {}, lv = Math.max(1, game.ATTRS.reduce((s, a) => s + (Number.isFinite(at[a.id]) ? at[a.id] : 10), 0) - 49), wn = (game.WEAPONS[pl.wpn] || game.WEAPONS.blade).name;
-  $('saveinfo').textContent = `上次停在${AN[Math.min(2, lit.length - 1)] || AN[0]}　·　等級 ${lv}　·　${wn}　·　打倒 ${saved.defeated.length} 隻 Boss`;
+  $('saveinfo').textContent = I18T`上次停在${AN[Math.min(2, lit.length - 1)] || AN[0]}　·　等級 ${lv}　·　${wn}　·　打倒 ${saved.defeated.length} 隻 Boss`;
   // 角色: read-only look at the saved character (levelling happens at a lantern in game)
   $('charBtn').style.display = '';
   const body = $('charBody'), owned = new Set(['blade', ...(game.WEAPONS[pl.wpn] ? [pl.wpn] : [])]), spells = [];
   for (const id of saved.taken || []) { if (id.startsWith('w_') && game.WEAPONS[id.slice(2)]) owned.add(id.slice(2)); if (id.startsWith('sp_') && game.SPELLS[id.slice(3)]) spells.push(game.SPELLS[id.slice(3)].name); }
-  const hd = document.createElement('div'); hd.className = 'gearhead'; hd.innerHTML = `<span>等級 <b>${lv}</b></span><span>潮晶 <b>${saved.shards | 0}</b></span><span>武器 <b></b></span>`; hd.querySelector('span:last-child b').textContent = wn; body.append(hd);
+  const hd = document.createElement('div'); hd.className = 'gearhead'; hd.innerHTML = I18T`<span>等級 <b>${lv}</b></span><span>潮晶 <b>${saved.shards | 0}</b></span><span>武器 <b></b></span>`; hd.querySelector('span:last-child b').textContent = wn; body.append(hd);
   const g2 = document.createElement('div'); g2.className = 'stats';
   for (const a of game.ATTRS) { const s = document.createElement('span'); s.textContent = a.name + ' '; const b = document.createElement('b'); b.textContent = Number.isFinite(at[a.id]) ? at[a.id] : 10; s.append(b); g2.append(s); }
   body.append(g2);
-  const ow = document.createElement('p'); ow.className = 'gearnote'; ow.textContent = '持有武器：' + [...owned].map(w => game.WEAPONS[w].name).join('、') + '。燈術：' + (spells.length ? spells.join('、') : '還沒學會') + '。'; body.append(ow);
+  const ow = document.createElement('p'); ow.className = 'gearnote'; ow.textContent = I18('持有武器：') + [...owned].map(w => game.WEAPONS[w].name).join(I18('、')) + I18('。燈術：') + (spells.length ? spells.join(I18('、')) : I18('還沒學會')) + I18('。'); body.append(ow);
 }
 unlock(saved && saved.endings);
 function renderEnds() {
-  $('endcount').innerHTML = ''; $('endcount').append(`已解鎖結局 ${unlocked.length} / ${ENDS.length}`); const sp = document.createElement('span'); sp.textContent = unlocked.length ? ENDS.filter(e => unlocked.includes(e.id)).map(e => e.name).join('、') : '還沒有看過任何結局'; $('endcount').append(sp);
-  $('galSub').textContent = `已解鎖 ${unlocked.length} / ${ENDS.length}。每個結局各有不同的情緒；還沒解鎖的，會留給你一句線索。`;
+  $('endcount').innerHTML = ''; $('endcount').append(I18T`已解鎖結局 ${unlocked.length} / ${ENDS.length}`); const sp = document.createElement('span'); sp.textContent = unlocked.length ? ENDS.filter(e => unlocked.includes(e.id)).map(e => e.name).join(I18('、')) : I18('還沒有看過任何結局'); $('endcount').append(sp);
+  $('galSub').textContent = I18T`已解鎖 ${unlocked.length} / ${ENDS.length}。每個結局各有不同的情緒；還沒解鎖的，會留給你一句線索。`;
   const box = $('ends'); box.innerHTML = '';
   for (const e of ENDS) {
     const on = unlocked.includes(e.id), d = document.createElement('div'); d.className = 'end ' + (on ? 'on' : 'lock');
-    const no = document.createElement('div'); no.className = 'no'; no.textContent = e.no; const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = on ? e.name : '？？？'; h.append(b);
+    const no = document.createElement('div'); no.className = 'no'; no.textContent = e.no; const h = document.createElement('div'); const b = document.createElement('b'); b.textContent = on ? e.name : I18('？？？'); h.append(b);
     if (on) { const m = document.createElement('span'); m.className = 'mood m-' + e.mood; m.textContent = e.tag; h.append(m); }
-    const p = document.createElement('p'); p.textContent = on ? e.desc : '線索：' + e.clue; d.append(no, h, p); box.append(d);
+    const p = document.createElement('p'); p.textContent = on ? e.desc : I18('線索：') + e.clue; d.append(no, h, p); box.append(d);
   }
 }
 function renderTrials() {
   const any = unlocked.length > 0 || Object.keys(trialRec).length > 0; $('trialBtn').style.display = any ? '' : 'none';
   const done = game.bosses.filter(b => trialRec[b.id]).length;
-  $('trialSub').textContent = `通過 ${done} / ${game.bosses.length}。看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影：更耐打、出手更狠，各多一招。倒下不會掉潮晶。`;
+  $('trialSub').textContent = I18T`通過 ${done} / ${game.bosses.length}。看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影：更耐打、出手更狠，各多一招。倒下不會掉潮晶。`;
   const box = $('trials'); box.innerHTML = '';
   for (const b of game.bosses) {
     const r = trialRec[b.id], d = document.createElement('div'); d.className = 'end ' + (r ? 'on' : 'lock');
     const h = document.createElement('div'); const n = document.createElement('b'); n.textContent = b.name; h.append(n);
-    const p = document.createElement('p'); p.textContent = r ? `通過 ${r.n} 次　最快 ${mmss(r.best)}　最低等級 ${r.lv}` : '還沒通過';
+    const p = document.createElement('p'); p.textContent = r ? I18T`通過 ${r.n} 次　最快 ${mmss(r.best)}　最低等級 ${r.lv}` : I18('還沒通過');
     d.append(h, p); box.append(d);
   }
 }
@@ -3860,14 +3890,14 @@ $('trialBtn').addEventListener('click', () => openPanel('trialP'));
 for (const p of ['help', 'gallery', 'charP', 'trialP']) $(p).querySelector('.close').addEventListener('click', () => ($(p).style.display = 'none'));
 $('cont').addEventListener('click', () => begin(false));
 $('start').addEventListener('click', () => {
-  if (saved && $('start').dataset.sure !== '1') { $('start').dataset.sure = '1'; $('start').textContent = '確定重新開始？舊存檔會被覆蓋'; return; }
+  if (saved && $('start').dataset.sure !== '1') { $('start').dataset.sure = '1'; $('start').textContent = I18('確定重新開始？舊存檔會被覆蓋'); return; }
   begin(true);
 });
 $('skip').addEventListener('click', e => { e.stopPropagation(); game.cineSkip(); });
 $('cine').addEventListener('click', () => push('use'));
 $('cine').addEventListener('touchstart', e => { if (e.target.id !== 'skip') push('use'); }, { passive: true });
 $('resume').addEventListener('click', () => setPause(false));
-$('again').addEventListener('click', () => { $('win').style.display = 'none'; game.afterEnding(); ui.toast('潮心鐘還在等你的答案'); });
+$('again').addEventListener('click', () => { $('win').style.display = 'none'; game.afterEnding(); ui.toast(I18('潮心鐘還在等你的答案')); });
 }
 </script>
 </body>

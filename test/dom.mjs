@@ -9,10 +9,11 @@ w.HTMLCanvasElement.prototype.requestPointerLock = ()=>Promise.reject(new Error(
 w.navigator.getGamepads = () => [];
 class FakeRenderer { constructor(){ this.shadowMap={}; } setPixelRatio(){} setSize(){} render(){} }
 const THREE = { ...THREE0, WebGLRenderer: FakeRenderer };
-const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/m,'').replace('const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });', 'const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist }); window.__t = { game, ui };');
+const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/m,'').replace('const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist, I18, I18T, lang: LANG });', 'const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist, I18, I18T, lang: LANG }); window.__t = { game, ui };');
 const g = {}; for (const k of ['document','addEventListener','innerWidth','innerHeight','navigator','devicePixelRatio','performance','setTimeout','requestAnimationFrame']) g[k]= typeof w[k]==='function' && k!=='requestAnimationFrame' && k!=='setTimeout' ? w[k].bind(w) : w[k];
 const preset = process.argv[2]; if (preset) w.localStorage.setItem('glasstide.save.v1', fs.readFileSync(preset,'utf8'));
 if (process.env.ENDS) w.localStorage.setItem('glasstide.endings', process.env.ENDS);
+if (!w.localStorage.getItem('glasstide.settings')) w.localStorage.setItem('glasstide.settings', JSON.stringify({ lang: process.env.GLANG || 'zh' }));
 const fn = new Function('THREE','window','document','addEventListener','innerWidth','innerHeight','navigator','devicePixelRatio','performance','requestAnimationFrame','getComputedStyle','localStorage', code);
 try { fn(THREE, w, w.document, w.addEventListener.bind(w), 1280, 720, w.navigator, 1, { now: ()=>Date.now() }, w.requestAnimationFrame, w.getComputedStyle, w.localStorage); } catch(e){ errors.push('init:'+e.stack); }
 let now=Date.now(); const tick=n=>{ for(let i=0;i<n;i++){ const f=rafs; rafs=[]; now+=16; f.forEach(cb=>{ try{cb(now)}catch(e){errors.push(e.stack)} }); } };

@@ -58,6 +58,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 #title{background:linear-gradient(180deg,rgba(13,22,32,.2),rgba(13,22,32,.88) 70%)}
 /* title: content box centres itself with margin:auto, so a short window scrolls instead of clipping the top */
 #title.screen{justify-content:flex-start;overflow-y:auto;padding:clamp(12px,3vh,32px) 20px}
+html[lang=en] #title .en{display:none}html[lang=en] #title h1{letter-spacing:.06em;padding-left:0}
+html[lang=en] #area,html[lang=en] #cine .ct,html[lang=en] #dead h2,html[lang=en] #win h2{letter-spacing:.06em!important}html[lang=en] #area{white-space:normal;width:92vw;text-align:center}
+#langBtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));padding:6px 14px;font-size:13px;min-height:0}
 #title .tbox{margin:auto;display:flex;flex-direction:column;align-items:center;width:min(640px,100%)}
 #title h1{font:900 clamp(40px,min(9vw,11vh),92px)/1.12 "Noto Serif TC",serif;margin:0;padding-left:.14em;letter-spacing:.14em;color:#f3fbf8;text-shadow:0 0 30px rgba(111,224,208,.5)}
 #title .en{font:600 clamp(13px,min(2vw,2.2vh),18px) "Noto Serif TC",serif;letter-spacing:.6em;padding-left:.6em;color:var(--sea);margin:4px 0 clamp(12px,2.6vh,22px)}
@@ -209,6 +212,7 @@ html,body{overscroll-behavior:none}
 </div>
 <div id="title" class="screen">
   <div class="tbox">
+  <button id="langBtn" class="ghost" type="button" lang="en">English</button>
   <h1>玻璃潮</h1>
   <div class="en">GLASSTIDE</div>
   <p class="lede"><span>那一夜，潮心鐘敲響最後一聲，整片海凍成了玻璃。</span><span>你是最後一個提燈的燈芯人。穿過三個區域，決定要驚動誰、放過誰，最後在鐘下做出選擇。</span></p>
@@ -287,6 +291,7 @@ html,body{overscroll-behavior:none}
     <label for="sAssist">輔助模式</label><input id="sAssist" type="checkbox"><span></span>
     <p class="snote">輔助模式：受到的傷害減半，彈反時機放寬。開著打贏強化殘影，只算通過，不留最快時間和最低等級紀錄。</p>
     <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
+    <label for="sLang">語言 Language</label><select id="sLang"><option value="auto">自動（跟瀏覽器）</option><option value="zh">中文</option><option value="en">English</option></select><span></span>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
 </div></div>
@@ -296,6 +301,22 @@ html,body{overscroll-behavior:none}
 <div id="gallery" class="panel"><div class="card"><h2>結局收藏</h2><p class="sub" id="galSub"></p><div class="ends" id="ends"></div><div class="acts"><button class="close">返回</button></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+// ---------------- v17 language: Chinese source text is the key; the build wraps literals as I18('…') / I18T`…`
+const EN = /*EN*/null;
+const LANG = (() => { let l = 'auto'; try { l = JSON.parse(localStorage.getItem('glasstide.settings') || '{}').lang || 'auto'; } catch {} if (l === 'auto') l = /^zh/i.test(navigator.language || '') ? 'zh' : 'en'; return l === 'en' && EN ? 'en' : 'zh'; })();
+const I18D = LANG === 'en' ? EN.js : null;
+const I18 = s => (I18D && I18D[s] != null ? I18D[s] : s);
+const I18T = (q, ...v) => { const k = q.raw.map((x, i) => x + (i < v.length ? '{' + i + '}' : '')).join(''); return I18D && I18D[k] != null ? I18D[k].replace(/\{(\d+)\}/g, (_, n) => v[+n]) : q.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ''), ''); };
+if (LANG === 'en') { // static page text: an element whose own text is Chinese is swapped whole (keeps <kbd>/<small id> markup in the English)
+  const HAS = /[\u3400-\u9fff\uff01-\uff5e\u3001-\u303f]/;
+  const walk = root => { for (const e of [...root.querySelectorAll('*')]) {
+    if (e.tagName === 'SCRIPT' || e.tagName === 'STYLE') continue;
+    if (e.tagName === 'TEMPLATE') { walk(e.content); continue; }
+    if ([...e.childNodes].some(n => n.nodeType === 3 && HAS.test(n.nodeValue))) { const t = EN.html[e.innerHTML.trim()]; if (t != null) e.innerHTML = t; }
+    for (const a of ['title', 'aria-label']) { const v = e.getAttribute(a); if (v && EN.html['@' + v] != null) e.setAttribute(a, EN.html['@' + v]); }
+  } };
+  document.documentElement.lang = 'en'; document.title = 'GLASSTIDE'; walk(document.body);
+}
 /*GAME*/
 {
 const $ = id => document.getElementById(id);
@@ -391,7 +412,7 @@ const AU = (() => {
 
 // ---------------- settings + unlocked endings (kept across new games)
 const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
-const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true, assist: false };
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true, assist: false, lang: 'auto' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
 AU.setVolume(S.vol);
@@ -471,7 +492,7 @@ const ui = {
   trial(r) { keepTrial(r); renderTrials(); },
   prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? '互動' : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
 };
-const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });
+const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist, I18, I18T, lang: LANG });
 // image-based ambient light from the sky dome, so metal and cloth pick up the fog colour
 try {
   const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(game.sky.clone());
@@ -664,6 +685,7 @@ $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.h
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
   const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
   const q = $('sQ'); q.value = String(S.q); q.addEventListener('change', () => { S.q = q.value === 'auto' ? 'auto' : +q.value; applyQ(); saveSettings(); });
+  const lg = $('sLang'); lg.value = S.lang || 'auto'; lg.addEventListener('change', () => setLang(lg.value));
   chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sAssist', 'assist', () => (game.W.assist = S.assist)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
 }
 let padStartPrev = false;
@@ -672,6 +694,10 @@ function pollPausePad() { // Start resumes while paused (the normal pad read is 
   const s = !!(gp.buttons[9] && gp.buttons[9].pressed); if (s && !padStartPrev) setPause(false); padStartPrev = s; padPrev[9] = s;
 }
 $('surr').addEventListener('click', () => { if (!game.canSurrender) return; setPause(false); game.surrender(); });
+// v17: language switch saves the run first (same as 'save and return to title'), then reloads into the new language
+function setLang(v) { S.lang = v; saveSettings(); if (running) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game.save())); } catch {} } location.reload(); }
+$('langBtn').textContent = LANG === 'en' ? '中文' : 'English'; $('langBtn').setAttribute('lang', LANG === 'en' ? 'zh-Hant' : 'en');
+$('langBtn').addEventListener('click', () => setLang(LANG === 'en' ? 'zh' : 'en'));
 $('toTitle').addEventListener('click', () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(game.save())); } catch {} location.reload(); });
 
 // ---------------- loop

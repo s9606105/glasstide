@@ -14,6 +14,7 @@
 - 地圖上藏著幻壁、隱藏房間、單向捷徑，地上的刻字和前人遺骸會說出這片海的故事。
 - 五種小怪各有打法：玻璃傀、碎鏡哨兵，加上會成群繞圈撲咬的潮爬子、搖鈴叫醒整區敵人的鐘僧、正面打不動的潮盾兵。
 - 存檔自動存在你自己瀏覽器的 localStorage，換瀏覽器或清除網站資料就會重來。
+- 中文／English：預設跟著瀏覽器語言，標題右上角或設定裡可以切換（English version available: tap "English" on the title screen）。
 
 ## 原創聲明
 這是一部原創作品。遊戲名稱、世界觀、角色、Boss、地圖、道具、介面、文字和音效都是原創的；只借用魂系類型常見的玩法（耐力、翻滾無敵、架勢、鎖定、篝火式休息點、跑屍）。
@@ -63,6 +64,7 @@ node test/v13.mjs        # 幻壁的線索：裂縫微光、飄風、風聲
 node test/v14.mjs        # 自動畫質：分區合併、霧距、陰影、粒子
 node test/v15.mjs        # 前十分鐘：新手提示、溫和的第一隻殼傀
 node test/v16.mjs        # 輔助模式：傷害減半、彈反放寬、殘影不計紀錄
+node test/v17.mjs        # 英文版：字典完整、英文遊玩不出現中文、切換語言
 node test/dom.mjs        # 用 jsdom 跑整個網頁
 node test/touch.mjs 740 360   # 手機觸控版面
 node test/bot.mjs 1 vasku     # 簡易對戰機器人

@@ -112,12 +112,12 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - First sight of each kind gets one atmospheric line; first toll / interrupt / block / guard break get a how-to toast. New help tip in the pause menu.
 - Tests: `test/v12.mjs` (pack wake, circling, pounce rate, parry, toll + rouse, interrupt, shield chip, heavy chip, guard break + riposte, back has no shield, out-circling, rouse speed). Enemy count 23 → 36.
 
-## v13 — illusory wall tells (Ting, Dec 17: "留一點線索")
+## v13 — illusory wall tells (requested Dec 17: "留一點線索")
 - Each 幻壁 now leaks three quiet tells on its main-path face, no markers or text: a hairline crack that slowly breathes teal light (brighter within ~8 m), sea-air motes drifting out of the gap within 18 m, and a soft draft sound (AU.fx.draft) every 3–5 s within 5 m.
 - Tells stop when the wall breaks (cracks are children of the wall mesh). Motes save/restore the seeded rnd so runs stay deterministic.
 - test/v13.mjs: 18 checks (side, faint far / bright near, draft only near, stops when broken).
 
-## v14 — auto graphics quality (Ting, Dec 17: "讓他們自動去偵測調整畫質")
+## v14 — auto graphics quality (requested Dec 17: "讓他們自動去偵測調整畫質")
 - Static decor is merged per material per 40 m cell (115 chunks instead of ~10 world-sized meshes) so the GPU and the shadow pass skip what is off-screen or past the fog.
 - game.setQuality(0..2): low = fog ×0.62, no sun shadows, particles ×0.45, idle enemies sleep past 42 m; mid = fog ×0.82, particles ×0.75, 56 m; high = as before.
 - Shell: settings 畫質 自動/高/中/低 (saved). Auto starts from a device guess (desktop high; phone mid; phone with ≤3 GB or ≤4 cores low), sheds resolution when frames go over ~22 ms, then drops a tier; climbs back only after ~10 s of headroom, never above the guess. ` shows fps · resolution · tier.
@@ -133,3 +133,13 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - Setting 輔助模式 (off by default, env.assist / W.assist, switchable any time): damage reaching the player ×0.5 (guard stamina drain too, via hurtMul), parry window ×1.6 (200 → 320 ms).
 - 強化殘影 won with assist on at any moment during the fight: toast says 不計紀錄, the shell's keepTrial skips it, story.trials is untouched. Endings and everything else count normally.
 - test/v16.mjs (5 checks); dom.mjs checks the default.
+
+## v17 — English version (中 / EN)
+- Build-time transform (i18n.mjs): every Chinese string literal in game.js and the shell script becomes I18('…'), every Chinese template becomes I18T`…`. The key is the exact source text (templates: raw quasis joined with {0},{1}…). Source stays plain Chinese; Node tests that import src/game.js directly still run in Chinese (identity fallbacks in createGame).
+- Dictionary: src/en.json = { js: 397 strings, html: 104 static page texts }. Static page text is swapped per element (innerHTML key) so <kbd> and <small id> markup stays. Missing keys fall back to Chinese.
+- Language: settings 語言 Language (自動 / 中文 / English), stored in glasstide.settings.lang; 自動 follows navigator.language (zh* → 中文, else English). Title screen has a one-tap English / 中文 button. Switching saves the run (same as 存檔並回到標題) and reloads.
+- Original English names: GLASSTIDE, Wickbearer, tide lantern, lamp oil, tide shards, Glow, Tideheart Bell, Empowered Echo; Frozen Tide Shore / Sunken Bell Cloister / Tideheart Stair / Mirror Court / Drowned Graves; Vasku, the Tolling Shell / Ilei, Mirrorborn / Odrin, Knight of the Drowned / Hel, the First Lamp / Kora, Lamp Keeper; attributes Wick, Tidebreath, Ironbone, Finesse, Lamplight.
+- Source fixes: first-sight bark keys are ASCII (crawler/ringer/warden) instead of Chinese text; ending-4 song flag compares the line by value (SONG1) instead of searching for 會唱歌; text-length timers ×0.32 in English (env.lang); boss phase toast uses the name before the comma ("Vasku stirs anew").
+- English CSS: no wide letter-spacing on big titles, area title may wrap, the 'GLASSTIDE' sub-line hides (h1 already says it).
+- test/v17.mjs (33 checks): every wrapped string and static text has English; an English game run (13 scenes, boss intros, Kora's talks, 4 ending cutscenes, surrender both ways, gear, pickups, lore) emits no Chinese; the page in English (title, gallery, controls, opening, 6 lessons, HUD, lantern prompt, 4 pause tabs, ending screen); switching to 中文 saves setting + run and reloads. dom.mjs / touch.mjs pin Chinese (jsdom reports en-US).
+- Not checked: how English wraps on a real phone (button labels Lock / Oil / Use / Art / Spell / Swap are short on purpose).

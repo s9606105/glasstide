@@ -4,6 +4,9 @@
 // No DOM access here: the shell owns rendering, HUD and audio; this file owns state.
 
 export function createGame(THREE, env = {}) {
+  // v17 i18n: the build wraps Chinese literals as I18('…') / I18T`…`; plain Node runs keep the source text
+  const I18 = env.I18 || (s => s), I18T = env.I18T || ((q, ...v) => q.reduce((a, x, i) => a + x + (i < v.length ? v[i] : ''), ''));
+  const TXS = env.lang === 'en' ? 0.32 : 1; // English reads ~3x more characters per second than Chinese: scale text-length timers
   const V3 = THREE.Vector3, TAU = Math.PI * 2;
   const ui = env.ui || {};
   const call = (k, ...a) => { if (ui[k]) ui[k](...a); };
@@ -1463,7 +1466,7 @@ export function createGame(THREE, env = {}) {
       target = kf(b.t, [[0, { ...BASE, hy: -0.3, sx: 0.5, nx: 0.4, llx: -0.8, lkx: 1.3 }], [0.9, { ...BASE, sx: -0.45, nx: -0.6, rax: -1.3, raz: -1.1, lax: -1.3, laz: 1.1, wx: 0.2 }], [1.4, { ...BASE, ...b.stance, sx: -0.2 }], [2.4, { ...BASE, ...b.stance }]]);
       if (b.t - bdt < 0.95 && b.t >= 0.95) {
         b.phase = 2; sfx.toll(); shake(0.9); hitstop(0.1); burst(b.pos.clone().setY(b.hitY + 0.8), 60, b.ringCol, { speed: 9, size: 0.12, life: 1, g: 6 }); addRing(b.pos, { r0: 2, speed: 16, max: 8, dmg: 0, push: 1 });
-        call('toast', b.phaseLine || (b.name.split(' ‧ ')[1] + '的氣息變了'));
+        call('toast', b.phaseLine || ((b.name.split(' ‧ ')[1] || b.name.split(',')[0]) + '的氣息變了'));
         for (const m of r.mats) if (m.emissive && m.emissiveIntensity) m.emissiveIntensity *= 1.8;
         if (r.lanternLight) r.lanternLight.intensity = 14;
       }
@@ -1506,7 +1509,7 @@ export function createGame(THREE, env = {}) {
    */
   function bark(key, who, text, mood) {
     if (key) { if (story.seen['b_' + key]) return false; story.seen['b_' + key] = true; }
-    call('bark', { who, text, mood: mood || '', d: 2.6 + text.length * 0.11 }); return true;
+    call('bark', { who, text, mood: mood || '', d: 2.6 + text.length * 0.11 * TXS }); return true;
   }
 
   let cine = null, cineCam = false;
@@ -1563,6 +1566,7 @@ export function createGame(THREE, env = {}) {
   };
   const LIGHT_SCENES = { cloister: 1, stair: 1 };
   // keeper dialogue: first unseen line set for the current stage, else a stage-specific repeat line
+  const SONG1 = '對了……我小時候一直以為潮心鐘會唱歌。很傻吧？'; // the line that plants ending 4 (compared by value, works in any language)
   function npcLines() {
     const f = story.flags, d = id => bosses.find(b => b.id === id).defeated;
     const sets = [];
@@ -1575,17 +1579,17 @@ export function createGame(THREE, env = {}) {
     const talked = Object.keys(story.talk).filter(k => k !== 'again' && k !== 'song').length;
     if (sets.length) {
       const s = [sets[0][0], sets[0][1].slice()];
-      if (!story.flags.song && talked + 1 >= 3) s[1].push('對了……我小時候一直以為潮心鐘會唱歌。很傻吧？', '要是你走到鐘下，幫我輕輕敲一下。就一下。', '……不過聽說鐘很挑。在鐘下靠燈油撐著打贏的人，它不肯為他唱。');
+      if (!story.flags.song && talked + 1 >= 3) s[1].push(SONG1, '要是你走到鐘下，幫我輕輕敲一下。就一下。', '……不過聽說鐘很挑。在鐘下靠燈油撐著打贏的人，它不肯為他唱。');
       return s;
     }
     return ['again', [d('hel') ? (story.flags.song && !story.flags.clean ? '鐘還在等。……它好像嫌你喝了太多燈油。到鐘下找赫爾的殘影，再試一次？' : story.flags.song || talked >= 3 ? '潮心鐘還在等你的答案。不管是哪一種。' : '潮心鐘還在等你的答案。……說起來，我們好像從來沒有好好聊過。') : d('vasku') ? '別急。鐘不會跑，可是燈油會用完。' : '鹽霧後面的東西很大。翻滾比硬擋更能救你一命。']];
   }
   function talkNpc() {
     const [key, lines] = npcLines(); story.talk[key] = true;
-    if (lines.some(t => t.includes('會唱歌'))) story.flags.song = true; npc.rig.root.rotation.y = yawTo(npc.pos, player.pos);
+    if (lines.includes(SONG1)) story.flags.song = true; npc.rig.root.rotation.y = yawTo(npc.pos, player.pos);
     player.yaw = yawTo(player.pos, npc.pos);
     const c = [[player.pos.x * 0.55 + npc.pos.x * 0.45 + 1.6, 1.7, player.pos.z * 0.55 + npc.pos.z * 0.45 + 1.6], [npc.pos.x, 1.0, npc.pos.z]];
-    playCine(lines.map((t, i) => ({ d: 3.2 + t.length * 0.12, cam: i === 0 ? c : undefined, who: npc.name, text: t, mood: i === 0 ? 'warm' : undefined })), () => save());
+    playCine(lines.map((t, i) => ({ d: 3.2 + t.length * 0.12 * TXS, cam: i === 0 ? c : undefined, who: npc.name, text: t, mood: i === 0 ? 'warm' : undefined })), () => save());
   }
   function bossIntro(b) {
     boss = b; setB('intro', b);
@@ -1867,7 +1871,7 @@ export function createGame(THREE, env = {}) {
     }
     for (const e of enemies) if (e.name === '鐘衛傀' && !e.dead && near(e.pos.x, e.pos.z, 15)) { bark('elite', '', '那個傀儡比別的高一個頭。它胸口的鐘，還在響。', 'tense'); break; }
     // first sight of each v12 kind: one line that hints at how it fights
-    const FIRST = { crawler: ['見爬子', '石縫裡有東西在爬，不只一隻。牠們在等你轉身。'], ringer: ['見鐘僧', '一個戴銅鐘斗笠的僧侶，手裡的鈴還沒響。最好別讓它響。'], warden: ['見盾兵', '一面海玻璃大盾擋在路上。盾後的人轉身很慢。'] };
+    const FIRST = { crawler: ['crawler', '石縫裡有東西在爬，不只一隻。牠們在等你轉身。'], ringer: ['ringer', '一個戴銅鐘斗笠的僧侶，手裡的鈴還沒響。最好別讓它響。'], warden: ['warden', '一面海玻璃大盾擋在路上。盾後的人轉身很慢。'] };
     for (const e of enemies) { const f = FIRST[e.kind]; if (f && !e.dead && !story.seen['b_' + f[0]] && near(e.pos.x, e.pos.z, 13)) { bark(f[0], '', f[1], 'tense'); break; } }
   }
   /** Serializable progress. @return {object} */
