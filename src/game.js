@@ -867,7 +867,7 @@ export function createGame(THREE, env = {}) {
       pose: { ...BASE }, hitSet: new Set(), impulse: new V3(), name: D.name, mass: D.mass, react: 0, jit: 0, spd: 0, walk: 0, orbit: hash(x, z) < 0.5 ? 1 : -1 };
     if (D.hitY) Object.assign(e, { hitY: D.hitY, lockY: D.lockY, critY: D.critY });
     if (o.scale) { e.r *= o.scale; e.hitY = 1.2 * o.scale; e.lockY = 1.35 * o.scale; e.critY = 1.1 * o.scale; e.mass *= o.scale * o.scale; }
-    if (o.hp) e.maxHp = o.hp; if (o.poise) e.maxPoise = o.poise; if (o.drop) e.shardsDrop = o.drop; if (o.name) e.name = o.name;
+    if (o.hp) e.maxHp = o.hp; if (o.poise) e.maxPoise = o.poise; if (o.drop) e.shardsDrop = o.drop; if (o.name) e.name = o.name; if (o.novice) e.novice = true;
     e.dmgMul = o.dmgMul || 1; e.reach = o.reach || 1; e.area = areaOf(x, z);
     resetEnemy(e); enemies.push(e); return e;
   }
@@ -875,7 +875,7 @@ export function createGame(THREE, env = {}) {
     e.pos.copy(e.home); e.yaw = e.homeYaw; e.hp = e.maxHp; e.poise = e.maxPoise; e.state = 'idle'; e.t = 0; e.atk = null; e.cd = 0.5 + rnd(); e.dead = false; e.flash = 0; e.hpShow = 0; e.gp = 5; e.gpT = 0; e.rouse = 0; e.backT = 0; e.tollCd = 1.2 + rnd();
     e.rig.root.visible = true; e.impulse.set(0, 0, 0); e.rig.tumble.rotation.set(0, 0, 0); e.react = 0; e.spd = 0;
   }
-  addEnemy('husk', 0.5, -13, 0); addEnemy('husk', -2.5, -27, 0.4); addEnemy('sentry', 15, -24, -1.2); addEnemy('husk', 11, -17, 2.5);
+  addEnemy('husk', 0.5, -13, 0, { novice: true }); addEnemy('husk', -2.5, -27, 0.4); addEnemy('sentry', 15, -24, -1.2); addEnemy('husk', 11, -17, 2.5);
   addEnemy('husk', -9, -40, 0.8); addEnemy('sentry', -19, -57, 0.5); addEnemy('husk', -13, -59, -0.4); addEnemy('husk', -16, -30, Math.PI);
   // 沉鐘迴廊
   addEnemy('husk', -14, -110, 0.2); addEnemy('husk', -18, -124, -0.3); addEnemy('sentry', -13, -140, 0.4); addEnemy('husk', -3, -134, -1.4);
@@ -885,7 +885,8 @@ export function createGame(THREE, env = {}) {
   addEnemy('husk', -8, -181, -0.5); addEnemy('sentry', -3, -192, -0.6); addEnemy('husk', 8, -211, 0, { scale: 1.45, hp: 260, poise: 60, drop: 450, dmgMul: 1.5, reach: 1.3, name: '鐘衛傀' });
   addEnemy('husk', 4, -221, 0.3); addEnemy('husk', 11, -226, -0.3); addEnemy('sentry', 20, -215, -1.5); addEnemy('sentry', 3, -229, 0.5);
   // v12: three new kinds, each asking for a different answer (spread out, interrupt, get round the shield)
-  addEnemy('crawler', -12, -45, 0.4); addEnemy('crawler', -14, -47, 0.2); addEnemy('crawler', -11, -48, 0.6); addEnemy('ringer', 18, -20, -1.2);
+  // v15: the first area teaches dodge/guard/parry on plain husks and sentries only; the pack and the bell-monk start after 瓦斯庫
+  addEnemy('crawler', -32, -160, 0.4); addEnemy('crawler', -36, -160.6, 0.2); addEnemy('crawler', -39, -159.4, 0.6); addEnemy('ringer', -16, -132, -1.2);
   addEnemy('crawler', -16, -116, 0); addEnemy('crawler', -15, -120, 0.3); addEnemy('warden', -15, -151, 0); addEnemy('ringer', -14, -175, 0);
   addEnemy('warden', 6, -196, 0.7); addEnemy('warden', 12, -216, -0.8); addEnemy('ringer', 24, -216, -1.4); addEnemy('crawler', 5, -232, 0.3); addEnemy('crawler', 6, -234, 0);
 
@@ -1001,7 +1002,7 @@ export function createGame(THREE, env = {}) {
   }
 
   // ------------------------------------------------------------ global feel state
-  const W = { time: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, flash: 0, over: null, stats: { deaths: 0, bossTries: 0, hitsLanded: 0, dmgTaken: 0 } };
+  const W = { time: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, flash: 0, over: null, coach: !!env.coach, coachHits: 0, stats: { deaths: 0, bossTries: 0, hitsLanded: 0, dmgTaken: 0 } };
   function hitstop(s) { W.freeze = Math.max(W.freeze, s); }
   function shake(a) { W.shake = Math.min(1, W.shake + a); }
 
@@ -1937,7 +1938,7 @@ export function createGame(THREE, env = {}) {
         return block(a, tg, h);
       }
       const dmg = Math.round(h.dmg * hurtMul(a));
-      tg.hp -= dmg; W.stats.dmgTaken += dmg; W.flash = 1; tg.jit = 0.12;
+      tg.hp -= dmg; W.stats.dmgTaken += dmg; W.flash = 1; tg.jit = 0.12; W.coachHits++;
       hitstop(h.knock ? 0.14 : 0.09); shake(h.knock ? 0.8 : 0.45);
       const hp0 = hitPoint(a, tg); burst(hp0, 16, 0xb8321f, { speed: 5, size: 0.08 }); impact(hp0, 0xff6a3a, 0.9); sfx.hurt(h.knock ? 1 : 0.6);
       const away = new V3().subVectors(tg.pos, a.pos).setY(0).normalize();
@@ -2013,8 +2014,9 @@ export function createGame(THREE, env = {}) {
   }
   /** Guarded hit: chip damage + stamina drain; empty stamina breaks the guard. */
   /** Extra damage multiplier for hits on the player: elite mobs and 強化殘影 bosses (and their hazards). */
-  const hurtMul = a => (a.dmgMul || 1) * (a.kind === 'fx' ? W.hazMul || 1 : 1);
+  const hurtMul = a => (a.dmgMul || 1) * (a.kind === 'fx' ? W.hazMul || 1 : 1) * (a.novice && W.coach ? 0.6 : 1);
   function block(a, p, h) {
+    W.coachBlocks = (W.coachBlocks | 0) + 1;
     const m = Math.min(1.6, hurtMul(a)); // shields soak a boosted hit only partly
     const away = new V3().subVectors(p.pos, a.pos).setY(0).normalize();
     const hp0 = new V3().lerpVectors(p.pos, a.pos, 0.3).setY(1.3);
@@ -2032,6 +2034,22 @@ export function createGame(THREE, env = {}) {
     burst(hp0, 14, 0xffd7a0, { speed: 6, size: 0.045, life: 0.25, dir: away.clone().negate(), spread: 0.8 }); impact(hp0, 0xffe0b0, 0.8);
     sfx.block(h.w || 1);
     if (p.hp <= 0) { p.hp = 0; playerDie(); }
+  }
+  /**
+   * v15 lessons (only with the 新手提示 setting): each fires once, when it first becomes useful, and the shell words it
+   * for the current input (keys / pad / touch). The first attack aimed at you also slows time for half a second so the
+   * dodge can be learned on a real swing rather than a text box. @return {void}
+   */
+  function coach() {
+    const p = player, S = story.seen, tip = id => { S['t_' + id] = true; call('tip', id); return true; };
+    if (p.state === 'dead') return;
+    const foes = enemies.filter(e => !e.dead && e.state !== 'idle' && dist2D(e.pos, p.pos) < 9);
+    if (!S.t_lock && foes.length && !p.lock) return void tip('lock');
+    if (!S.t_dodge) { const e = foes.find(e => e.state === 'attack' && e.t > 0.12 && e.t < 0.3 && dist2D(e.pos, p.pos) < 3.6); if (e) { W.slow = 0.3; W.slowT = 0.5; return void tip('dodge'); } }
+    if (!S.t_guard && W.coachHits >= 2) return void tip('guard');
+    if (!S.t_parry && (W.coachBlocks | 0) >= 2) return void tip('parry');
+    if (!S.t_heal && p.hp < p.maxHp * 0.45 && p.heals > 0 && p.state !== 'heal') return void tip('heal');
+    if (!S.t_stam && p.st <= 0) return void tip('stam');
   }
   /** Alert an idle enemy; a crawler drags its pack along with it. @param {object} e @param {boolean} cry play the alert sound */
   function wakeEnemy(e, cry) {
@@ -2643,7 +2661,7 @@ export function createGame(THREE, env = {}) {
       Object.assign(target, a.pose(e.t));
       if (e.t >= a.dur) {
         e.state = 'chase'; e.t = 0;
-        e.cd = husk ? 0.7 + rnd() * 1.3 : e.kind === 'crawler' ? 1.4 + rnd() * 1.6 : e.kind === 'warden' ? 1.1 + rnd() : e.kind === 'ringer' ? 2 : 1.8 + rnd() * 1.2;
+        e.cd = (e.novice && W.coach ? 1.4 : 0) + (husk ? 0.7 + rnd() * 1.3 : e.kind === 'crawler' ? 1.4 + rnd() * 1.6 : e.kind === 'warden' ? 1.1 + rnd() : e.kind === 'ringer' ? 2 : 1.8 + rnd() * 1.2);
         if (a === EA.pounce) e.backT = 0.7;
       }
     } else if (e.state === 'broken') {
@@ -3011,7 +3029,7 @@ export function createGame(THREE, env = {}) {
     for (const v of veils) { v.mesh.visible = v.active && !!v.boss && !v.boss.defeated; v.mesh.material.opacity = 0.28 + Math.sin(W.time * 2 + v.pos.x) * 0.06; }
     if (rubble.mesh.visible && !rubble.active) { rubble.k = (rubble.k || 0) + realDt; rubble.mesh.position.y = -rubble.k * 2.2; if (rubble.k > 2) rubble.mesh.visible = false; }
     for (const L of lanterns) L.light.intensity = 16 + Math.sin(W.time * 9 + L.pos.z) * 2 + Math.sin(W.time * 23) * 1.5;
-    updateAtmosphere(realDt); updateStory(realDt);
+    updateAtmosphere(realDt); updateStory(realDt); if (W.coach && !cine) coach();
     updateCamera(realDt, inp);
     sun.position.set(player.pos.x - 34, 30, player.pos.z + 24); sun.target.position.copy(player.pos); rim.position.set(player.pos.x + 26, 16, player.pos.z - 34); rim.target.position.copy(player.pos);
     const u = cine ? null : nearbyUse(); call('prompt', player.state === 'idle' && u ? u.text : null);

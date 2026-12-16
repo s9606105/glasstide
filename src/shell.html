@@ -157,7 +157,10 @@ body.incine #bark{display:none}
 #cine[data-mood=warm] .tint{opacity:.35;background:radial-gradient(ellipse at center,rgba(255,200,140,.35),rgba(60,30,10,.6))}
 #pause .card{max-width:860px}
 @media (max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:6.5em minmax(0,1fr) 3em}}
-@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+#coach{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);max-width:min(560px,86vw);padding:10px 16px;border-left:3px solid var(--gold);background:linear-gradient(90deg,rgba(10,12,14,.82),rgba(10,12,14,.55));font:15px/1.6 "Noto Serif TC",serif;opacity:0;transition:opacity .35s;pointer-events:none}
+#coach b{color:var(--gold);font-weight:600}#coach kbd{font-size:13px}
+body.touch #coach{bottom:auto;top:30%;font-size:14px}
+@media (prefers-reduced-motion:reduce){#toast,#coach{transition:none}}
 /* v10 phones: HUD moves to the top so thumbs and the stick never cover it; boss bar sits beside it */
 body:not(.playing) #touch{display:none!important}
 #touch .btn{-webkit-touch-callout:none;touch-action:none;text-shadow:0 1px 3px #000}
@@ -196,7 +199,7 @@ html,body{overscroll-behavior:none}
     <div id="oil"></div>
     <div id="kit"></div>
   </div>
-  <div id="prompt"></div><div id="toast"></div><div id="reticle"></div><div id="crithint">破綻！按攻擊處決</div>
+  <div id="prompt"></div><div id="toast"></div><div id="coach" role="status" aria-live="polite"></div><div id="reticle"></div><div id="crithint">破綻！按攻擊處決</div>
   <div id="nums"></div>
 </div>
 <div id="rotate"><i class="ph"></i><b>把手機轉成橫向</b><p>橫拿雙手操作比較好打：左手移動，右手攻擊和翻滾。</p><button class="ghost" id="rotateOk">直向也繼續</button></div>
@@ -279,6 +282,7 @@ html,body{overscroll-behavior:none}
     <label for="sVol">音量</label><input id="sVol" type="range" min="0" max="1" step="0.05"><output id="oVol"></output>
     <label for="sInv">上下視角反轉</label><input id="sInv" type="checkbox"><span></span>
     <label for="sHint">顯示右上角提示</label><input id="sHint" type="checkbox"><span></span>
+    <label for="sCoach">新手提示</label><input id="sCoach" type="checkbox"><span></span>
     <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
@@ -384,7 +388,7 @@ const AU = (() => {
 
 // ---------------- settings + unlocked endings (kept across new games)
 const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
-const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto' };
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
 AU.setVolume(S.vol);
@@ -406,6 +410,18 @@ const unlock = ids => { for (const id of ids || []) if (!unlocked.includes(id) &
 const toastEl = $('toast'); let toastT = 0, travelOpen = false; const SAVE_KEY = 'glasstide.save.v1';
 const ui = {
   toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; toastT = 2.6; },
+  tip(id) { // v15 lessons: worded for the input the player is using right now
+    const k = (kb, pad, tch) => '<kbd>' + (touchMode ? tch : padOn ? pad : kb) + '</kbd>';
+    const T = {
+      lock: () => `<b>鎖定</b>：按 ${k('Q', 'R3', '鎖定')}，視角會一直對著它，左右移動就是繞著它走。`,
+      dodge: () => `<b>翻滾</b>：看它舉手，在揮下來前按 ${k('Space', 'B', '翻滾')}，翻滾的瞬間不會被打中。`,
+      guard: () => `<b>格擋</b>：按住 ${k('F', 'LB', '格擋')} 舉劍，正面的攻擊只會扣一點血和耐力。`,
+      parry: () => `<b>彈反</b>：不要一直按住，在它打中你的前一瞬才按 ${k('F', 'LB', '格擋')}。成功後它會踉蹌，再按 ${k('左鍵', 'RB', '攻擊')} 處決。`,
+      heal: () => `<b>補血</b>：拉開距離後按 ${k('R', 'X', '燈油')} 喝燈油。喝的時候會停下來，別在它面前喝。`,
+      stam: () => `<b>耐力</b>（青色的條）用光就不能翻滾、攻擊或格擋。退後一步，等它回來。`,
+    };
+    if (!T[id]) return; const el = $('coach'); el.innerHTML = T[id](); el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 6500);
+  },
   death(on) { $('dead').style.display = on ? 'flex' : 'none'; },
   victory() { return; const s = game.W.stats; $('winstats').textContent = `嘗試 ${s.bossTries} 次，倒下 ${s.deaths} 次，命中 ${s.hitsLanded} 擊。潮晶 ${game.player.shards}。`; $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); },
   boss(b) { $('boss').style.display = b ? 'block' : 'none'; if (b) $('boss').querySelector('.bn').textContent = b.name; },
@@ -452,7 +468,7 @@ const ui = {
   trial(r) { keepTrial(r); renderTrials(); },
   prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? '互動' : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
 };
-const game = createGame(THREE, { ui, sfx: AU.fx });
+const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach });
 // image-based ambient light from the sky dome, so metal and cloth pick up the fog colour
 try {
   const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(game.sky.clone());
@@ -645,7 +661,7 @@ $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.h
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
   const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
   const q = $('sQ'); q.value = String(S.q); q.addEventListener('change', () => { S.q = q.value === 'auto' ? 'auto' : +q.value; applyQ(); saveSettings(); });
-  chk('sInv', 'inv'); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
+  chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
 }
 let padStartPrev = false;
 function pollPausePad() { // Start resumes while paused (the normal pad read is off then)

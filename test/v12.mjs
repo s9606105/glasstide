@@ -21,12 +21,12 @@ const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
   ok(!bad.length, 'every new enemy stands on walkable ground ' + bad.join(' '));
   const area = z => (z > -80 ? 0 : z > -172 ? 1 : 2);
   const per = [0, 1, 2].map(a => new Set(g.enemies.filter(e => area(e.home.z) === a).map(e => e.kind)));
-  ok(per.every(s => s.size >= 4), 'each area mixes at least 4 enemy kinds: ' + per.map(s => [...s].join('/')).join(' | '));
+  ok(per[0].size === 2 && per[1].size >= 4 && per[2].size >= 4, 'first area teaches on husk/sentry only; areas 2 and 3 mix 4+ kinds: ' + per.map(s => [...s].join('/')).join(' | '));
 }
 { // 潮爬子: the pack wakes together, circles at pounce range, pounces, then backs off; never all at once
   const g = mk(); skip(g); god(g);
-  const pack = g.enemies.filter(e => e.kind === 'crawler' && e.home.z > -60); only(g, pack);
-  put(g, -12, -34, Math.PI); step(g, 30);
+  const pack = g.enemies.filter(e => e.kind === 'crawler' && e.home.x < -30); only(g, pack);
+  put(g, -25, -160, -Math.PI / 2); step(g, 30);
   ok(pack.every(e => e.state !== 'idle'), 'one crawler sees you and the whole pack wakes (' + pack.map(e => e.state).join(',') + ')');
   let pounces = 0, maxSim = 0, minD = 99, circleT = 0, backSeen = false; const hp0 = g.player.hp;
   for (let i = 0; i < 60 * 12; i++) {

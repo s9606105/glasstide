@@ -122,3 +122,9 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - game.setQuality(0..2): low = fog ×0.62, no sun shadows, particles ×0.45, idle enemies sleep past 42 m; mid = fog ×0.82, particles ×0.75, 56 m; high = as before.
 - Shell: settings 畫質 自動/高/中/低 (saved). Auto starts from a device guess (desktop high; phone mid; phone with ≤3 GB or ≤4 cores low), sheds resolution when frames go over ~22 ms, then drops a tier; climbs back only after ~10 s of headroom, never above the guess. ` shows fps · resolution · tier.
 - test/v14.mjs (9 checks).
+
+## v15 — first ten minutes (onboarding)
+- 凍潮海岸 now has only 殼傀 and 哨兵. The 潮爬子 pack moved to the corridor toward 鏡庭 (-32..-39, -160); the area-1 鐘僧 moved to (-16, -132) in 沉鐘迴廊.
+- 新手提示 setting (default on, env.coach): six once-only lessons fire when each first matters — lock (first foe closing in), dodge (first swing at you, time slows to 0.3 for 0.5 s), guard (after 2 clean hits taken), parry (after 2 blocks), heal (HP < 45% with oil), stamina (empty). Worded per input (keys / pad / touch). Remembered in the save (story.seen t_*).
+- The first husk on the path (0.5, -13) is gentle while lessons are on: 60% damage, +1.4 s between swings.
+- test/v15.mjs (12 checks); dom.mjs checks the lesson card and new settings defaults. v12 layout/pack checks updated for the move.

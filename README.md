@@ -61,6 +61,7 @@ node test/v11.mjs        # 幻壁、隱藏房、捷徑、場景敘事
 node test/v12.mjs        # 潮爬子、鐘僧、潮盾兵的行為
 node test/v13.mjs        # 幻壁的線索：裂縫微光、飄風、風聲
 node test/v14.mjs        # 自動畫質：分區合併、霧距、陰影、粒子
+node test/v15.mjs        # 前十分鐘：新手提示、溫和的第一隻殼傀
 node test/dom.mjs        # 用 jsdom 跑整個網頁
 node test/touch.mjs 740 360   # 手機觸控版面
 node test/bot.mjs 1 vasku     # 簡易對戰機器人
