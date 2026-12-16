@@ -264,6 +264,7 @@ html,body{overscroll-behavior:none}
   <p class="tip">養成：在點亮的潮燈旁按 Esc →「屬性」，花潮晶加點；「裝備」換武器和燈術。武器和燈術散落在地圖上，發著海綠色的光。</p>
   <p class="tip">高等挑戰：看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影。紀錄在標題畫面的「高等挑戰」。</p>
   <p class="tip">探索：地上發著橘光的是冰上刻字和前人遺骸，靠近按互動就能讀，讀過的會暗下來。聽說有些崖壁是潮做的。</p>
+  <p class="tip">敵人：潮爬子成群繞圈再撲上來，別背對牆；鐘僧舉鈴時打它就能打斷，讓它搖響，附近的東西都會醒、也更兇；潮盾兵的盾正面打不動，繞到背後，或用重擊、蓄力把盾打開再處決。</p>
 </div></template>
 <div id="pause" class="panel"><div class="card">
   <h2>暫停</h2><p class="sub">按 Esc 或「繼續」回到遊戲</p>
@@ -828,6 +829,103 @@ function createGame(THREE, env = {}) {
       const hk = new THREE.Mesh(hookGeo, rust); hk.position.set(0, -0.2, 1.38); hk.rotation.set(0, Math.PI / 2, 0); hk.castShadow = true; weapon.add(hk);
       P(weapon, G.box, rust, 0, -0.02, 1.36, 0.06, 0.1, 0.12);
       tipA.position.set(0, -0.1, 0.9); tipB.position.set(0, -0.44, 1.32);
+    } else if (kind === 'crawler') {
+      // 潮爬子: something small that drowned and kept growing. Runs on all fours, glass claws, a ridge of shards down the back.
+      const skin = MS(0x66756d, { rough: 0.85 }), belly = MS(0x8c958a, { rough: 0.9 }), weed = MS(0x2c3a2e, { rough: 1, side: THREE.DoubleSide }),
+        eye = M(0xffd27a, { em: 0xffa23a, ei: 2.6 }), claw = M(0xc8fff6, { em: 0x3fe0d0, ei: 0.8, smooth: true });
+      P(hips, TC(0.11, 0.13, 8), skin, 0, -0.01, 0, 1, 0.16, 0.8);
+      P(spine, TC(0.13, 0.1, 8), belly, 0, 0.15, 0, 1, 0.3, 0.7);
+      P(spine, TC(0.15, 0.13, 8), skin, 0, 0.4, 0, 1, 0.26, 0.75);
+      for (let i = 0; i < 6; i++) P(spine, G.cone4, glassMat, 0, 0.12 + i * 0.08, -0.12, 0.04 + (i % 2) * 0.015, 0.16 + (i % 3) * 0.07, 0.04, -1.15, 0, 0);
+      for (let i = 0; i < 5; i++) { const a = -1.8 + i * 0.9; P(spine, G.box, weed, Math.sin(a) * 0.15, 0.18 - (i % 2) * 0.05, Math.cos(a) * 0.12, 0.04, 0.3 + (i % 3) * 0.08, 0.012, 0, a, 0); }
+      P(neck, TC(0.04, 0.05, 6), skin, 0, 0.03, 0, 1, 0.1, 1);
+      P(head, SPH, skin, 0, 0.1, 0.03, 0.1, 0.09, 0.13);
+      P(head, G.box, belly, 0, 0.04, 0.12, 0.09, 0.03, 0.08); // a lipless jaw
+      for (const [x, y, s] of [[-0.035, 0.12, 0.018], [0.035, 0.12, 0.018], [0, 0.155, 0.013]]) P(head, SPH, eye, x, y, 0.155, s, s, s * 0.7);
+      P(head, G.cone4, glassMat, 0, 0.18, -0.02, 0.03, 0.18, 0.03, -0.9, 0, 0);
+      for (const [A] of [[R], [L]]) {
+        P(A.sh, SPH, skin, 0, 0, 0, 0.055, 0.05, 0.055);
+        limb(A.sh, 0.36, 0.04, 0.03, skin, 8);
+        limb(A.fo, 0.34, 0.032, 0.026, skin, 8);
+        P(A.ha, G.box, skin, 0, -0.04, 0.01, 0.06, 0.07, 0.05);
+        for (let i = 0; i < 3; i++) P(A.ha, G.cone4, claw, (i - 1) * 0.022, -0.12, 0.03, 0.012, 0.13, 0.012, 0.35, 0, 0);
+      }
+      for (const [Lg] of [[RL], [LL]]) {
+        limb(Lg.th, 0.4, 0.055, 0.04, skin, 8);
+        limb(Lg.kn, 0.38, 0.04, 0.03, skin, 8);
+        P(Lg.kn, G.box, skin, 0, -0.4, 0.04, 0.06, 0.04, 0.16);
+      }
+      tipA.position.set(0, -0.02, 0); tipB.position.set(0, -0.3, 0.1);
+    } else if (kind === 'ringer') {
+      // 鐘僧: a rust-robed bell monk whose face is hidden under a hat cast like a bell. Rings a handbell to wake the tide.
+      const robe = MS(0x3a2a22, { rough: 1, side: THREE.DoubleSide }), robe2 = MS(0x4c3a2c, { rough: 0.95 }), rope = MS(0x7a6a4c, { rough: 0.9 }),
+        bronze = MS(0x6e5a3a, { metal: 0.75, rough: 0.38 }), skin = MS(0x7a6e62, { rough: 0.9 }), dark = M(0x0c0b0a), bead = MS(0x2a2420);
+      const bellG = M(0xffc070, { em: 0xff8a2a, ei: 0.2, clone: true }); bellG.userData.tag = 'bell';
+      P(hips, TC(0.19, 0.46, 12, true), robe, 0, -0.45, 0, 1, 0.94, 0.9);
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2; P(hips, G.box, robe, Math.sin(a) * 0.44, -0.93, Math.cos(a) * 0.4, 0.13, 0.1 + (i % 3) * 0.05, 0.015, 0, a, 0); }
+      P(hips, TC(0.2, 0.2, 12), rope, 0, 0.04, 0, 1, 0.05, 0.85);
+      P(hips, G.box, rope, 0.08, -0.2, 0.17, 0.025, 0.4, 0.02); P(hips, SPH, bronze, 0.08, -0.42, 0.17, 0.035, 0.045, 0.035);
+      P(spine, TC(0.2, 0.17, 12), robe2, 0, 0.3, 0, 1, 0.5, 0.75);
+      P(spine, TC(0.13, 0.33, 12, true), robe, 0, 0.55, 0, 1, 0.28, 0.85);
+      for (let i = 0; i < 9; i++) { const a = -0.9 + i * 0.22; P(spine, SPH, bead, Math.sin(a) * 0.19, 0.5 - Math.cos(a) * 0.17, Math.cos(a) * 0.15 + 0.02, 0.025, 0.025, 0.025); } // prayer beads
+      P(neck, TC(0.05, 0.06, 8), skin, 0, 0.03, 0, 1, 0.08, 1);
+      P(head, SPH, skin, 0, 0.1, 0.01, 0.1, 0.11, 0.11);
+      P(head, TC(0.07, 0.28, 14), bronze, 0, 0.12, 0, 1, 0.34, 1); // bell-cast hat hides the whole face
+      P(head, TC(0.29, 0.29, 14, true), bronze, 0, -0.04, 0, 1, 0.03, 1);
+      P(head, SPH, bronze, 0, 0.31, 0, 0.05, 0.05, 0.05);
+      P(head, G.box, dark, 0, 0.06, 0.25, 0.16, 0.012, 0.01); // a single dark slot where a face would be
+      for (const [A, s] of [[R, -1], [L, 1]]) {
+        P(A.sh, SPH, robe2, 0.02 * s, 0.02, 0, 0.085, 0.07, 0.085);
+        limb(A.sh, 0.32, 0.06, 0.075, robe2, 10);
+        limb(A.fo, 0.28, 0.075, 0.12, robe, 12, 0, 0, 0.02);
+        P(A.ha, G.box, skin, 0, -0.04, 0, 0.055, 0.12, 0.05);
+      }
+      // handbell: wooden grip, bronze bell, glowing tongue that heats up before each toll
+      P(weapon, TC(0.022, 0.026, 8), MS(0x3a2a1e), 0, 0, 0.1, 1, 0.26, 1, Math.PI / 2);
+      P(weapon, TC(0.07, 0.15, 12), bronze, 0, 0, 0.36, 1, 0.24, 1, -Math.PI / 2);
+      P(weapon, TC(0.155, 0.155, 12, true), bronze, 0, 0, 0.48, 1, 0.03, 1, -Math.PI / 2);
+      P(weapon, SPH, bellG, 0, 0, 0.47, 0.045, 0.045, 0.045);
+      tipA.position.set(0, 0, 0.25); tipB.position.set(0, 0, 0.5);
+    } else if (kind === 'warden') {
+      // 潮盾兵: a drowned shore-guard in barnacled iron behind a tower shield of dark sea-glass, a short boarding spear in hand.
+      const iron = MS(0x3d4246, { metal: 0.6, rough: 0.5 }), ironD = MS(0x2a2e31, { metal: 0.5, rough: 0.6 }), barn = MS(0x7a776a, { rough: 0.95 }),
+        cloth = MS(0x253033, { rough: 1, side: THREE.DoubleSide }), seaG = MS(0x2f5a55, { metal: 0.5, rough: 0.2, em: 0x0d3a34, ei: 0.8 }),
+        rim = M(0xb9fff6, { em: 0x4fe6d6, ei: 1.2 }), eye = M(0x9ffff2, { em: 0x52f0dc, ei: 2.4 }), wood = MS(0x3a2e24);
+      P(hips, TC(0.2, 0.22, 12), ironD, 0, -0.03, 0, 1, 0.22, 0.85);
+      rig.flapF = J(hips, 0, 0.03, 0.14); P(rig.flapF, G.box, cloth, 0, -0.28, 0, 0.3, 0.56, 0.02);
+      rig.flapB = J(hips, 0, 0.03, -0.15); P(rig.flapB, G.box, cloth, 0, -0.3, 0, 0.36, 0.6, 0.02);
+      P(spine, TC(0.23, 0.2, 12), ironD, 0, 0.14, 0, 1, 0.28, 0.78);
+      P(spine, TC(0.29, 0.22, 12), iron, 0, 0.42, 0, 1, 0.36, 0.72);
+      for (let i = 0; i < 7; i++) P(spine, SPH, barn, (hash(i, 3) - 0.5) * 0.4, 0.3 + hash(i, 5) * 0.3, 0.17 - hash(i, 7) * 0.05, 0.04, 0.03, 0.03);
+      P(spine, TC(0.14, 0.2, 12), ironD, 0, 0.61, 0, 1, 0.12, 0.9);
+      P(neck, TC(0.07, 0.08, 8), ironD, 0, 0.03, 0, 1, 0.08, 1);
+      P(head, TC(0.13, 0.14, 12), iron, 0, 0.14, 0.01, 1, 0.26, 1.05); // barrel helm
+      P(head, SPH, iron, 0, 0.27, 0.01, 0.13, 0.06, 0.14);
+      P(head, G.box, M(0x0b0c0d), 0, 0.15, 0.135, 0.17, 0.03, 0.02); P(head, G.box, eye, 0, 0.15, 0.142, 0.06, 0.012, 0.01);
+      for (let i = 0; i < 3; i++) P(head, G.cone4, glassMat, 0, 0.32, 0.06 - i * 0.08, 0.03, 0.16 + (i === 1 ? 0.08 : 0), 0.03, -0.4 + i * 0.1, 0, 0);
+      for (const [A, s] of [[R, -1], [L, 1]]) {
+        P(A.sh, SPH, iron, 0.04 * s, 0.03, 0, 0.15, 0.12, 0.14); P(A.sh, SPH, barn, 0.1 * s, 0.08, -0.02, 0.05, 0.035, 0.04);
+        limb(A.sh, 0.3, 0.075, 0.065, ironD);
+        P(A.fo, SPH, ironD, 0, 0, -0.01, 0.065, 0.065, 0.065);
+        limb(A.fo, 0.26, 0.072, 0.058, iron, 10);
+        P(A.ha, G.box, ironD, 0, -0.05, 0.005, 0.09, 0.11, 0.1);
+      }
+      for (const [Lg] of [[RL], [LL]]) {
+        limb(Lg.th, 0.45, 0.1, 0.075, ironD, 10);
+        limb(Lg.kn, 0.4, 0.075, 0.06, iron, 10);
+        P(Lg.kn, G.box, ironD, 0, -0.44, 0.045, 0.11, 0.08, 0.26);
+      }
+      // tower shield on the left forearm: covers chest to knee from the front
+      const sh = J(L.fo, -0.17, -0.12, 0.2); sh.rotation.x = 0.4; rig.shield = sh; // upright when the arm is in its guard stance
+      P(sh, G.box, seaG, 0, 0, 0, 0.62, 1.05, 0.05);
+      P(sh, G.box, rim, 0, 0.53, 0.0, 0.64, 0.03, 0.06); P(sh, G.box, rim, 0, -0.53, 0, 0.64, 0.03, 0.06);
+      P(sh, G.box, iron, 0, 0, 0.03, 0.06, 1.0, 0.03); P(sh, G.box, iron, 0, 0.15, 0.03, 0.56, 0.05, 0.03);
+      for (let i = 0; i < 5; i++) P(sh, SPH, barn, (hash(i, 11) - 0.5) * 0.5, (hash(i, 13) - 0.5) * 0.9, 0.035, 0.035, 0.03, 0.02);
+      // boarding spear
+      P(weapon, TC(0.02, 0.023, 8), wood, 0, 0, 0.4, 1, 1.7, 1, Math.PI / 2);
+      P(weapon, G.cone4, iron, 0, 0, 1.38, 0.05, 0.36, 0.018, Math.PI / 2, 0, Math.PI / 4);
+      P(weapon, G.box, ironD, 0, 0, 1.18, 0.1, 0.03, 0.03);
+      tipA.position.set(0, 0, 0.9); tipB.position.set(0, 0, 1.5);
     } else {
       // 碎鏡哨兵: a robed watcher whose face is a cracked mirror, crowned by a slow halo of shards.
       const robe = MS(0x1e2125, { rough: 1, side: THREE.DoubleSide }), robe2 = MS(0x2f3238, { rough: 0.95 }), metal = MS(0x5d6668, { metal: 0.6, rough: 0.45 }),
@@ -852,6 +950,7 @@ function createGame(THREE, env = {}) {
     }
     bakeJoints(root);
     rig.mats = collectMats(root);
+    rig.bellGlow = rig.mats.find(m => m.userData.tag === 'bell') || null; // the handbell tongue heats up before a toll
     return rig;
   }
   /**
@@ -1001,21 +1100,34 @@ function createGame(THREE, env = {}) {
   const pLight = new THREE.PointLight(0xffa04a, 7, 10, 1.7); pLight.position.set(0, -0.17, 0); player.rig.lantern.add(pLight);
 
   const enemies = [];
-  /** @param {'husk'|'sentry'} kind @param {object} [o] scale/hp/poise/drop/dmgMul/reach/name overrides for elites */
+  /**
+   * Small-enemy kinds. Each has its own job in a fight:
+   * husk = plain melee, sentry = keeps away and throws, crawler = pack that circles and pounces,
+   * ringer = wakes and rouses everything near it unless you interrupt the toll, warden = shield blocks the front, turns slowly.
+   */
+  const EDEF = {
+    husk: { sc: 1.08, hp: 82, poise: 24, drop: 60, name: '玻璃傀', mass: 1, sight: 11 },
+    sentry: { sc: 1.22, hp: 52, poise: 14, drop: 80, name: '碎鏡哨兵', mass: 0.8, sight: 17 },
+    crawler: { sc: 1.0, hp: 40, poise: 9, drop: 45, name: '潮爬子', mass: 0.55, sight: 14, r: 0.42, hitY: 0.7, lockY: 0.8, critY: 0.6 },
+    ringer: { sc: 1.12, hp: 66, poise: 10, drop: 130, name: '鐘僧', mass: 0.8, sight: 16 },
+    warden: { sc: 1.2, hp: 150, poise: 44, drop: 170, name: '潮盾兵', mass: 1.6, sight: 10, r: 0.55 },
+  };
+  /** @param {'husk'|'sentry'|'crawler'|'ringer'|'warden'} kind @param {object} [o] scale/hp/poise/drop/dmgMul/reach/name overrides for elites */
   function addEnemy(kind, x, z, yaw, o = {}) {
-    const husk = kind === 'husk';
+    const D = EDEF[kind];
     const rig = humanoid({ kind });
-    rig.root.scale.setScalar((husk ? 1.08 : 1.22) * (o.scale || 1));
+    rig.root.scale.setScalar(D.sc * (o.scale || 1));
     scene.add(rig.root);
-    const e = { kind, rig, home: new V3(x, 0, z), homeYaw: yaw, pos: new V3(), yaw: 0, r: 0.45, maxHp: husk ? 82 : 52, maxPoise: husk ? 24 : 14, shardsDrop: husk ? 60 : 80,
-      pose: { ...BASE }, hitSet: new Set(), impulse: new V3(), name: husk ? '玻璃傀' : '碎鏡哨兵', mass: husk ? 1 : 0.8, react: 0, jit: 0, spd: 0, walk: 0 };
+    const e = { kind, rig, home: new V3(x, 0, z), homeYaw: yaw, pos: new V3(), yaw: 0, r: D.r || 0.45, maxHp: D.hp, maxPoise: D.poise, shardsDrop: D.drop, sight: D.sight,
+      pose: { ...BASE }, hitSet: new Set(), impulse: new V3(), name: D.name, mass: D.mass, react: 0, jit: 0, spd: 0, walk: 0, orbit: hash(x, z) < 0.5 ? 1 : -1 };
+    if (D.hitY) Object.assign(e, { hitY: D.hitY, lockY: D.lockY, critY: D.critY });
     if (o.scale) { e.r *= o.scale; e.hitY = 1.2 * o.scale; e.lockY = 1.35 * o.scale; e.critY = 1.1 * o.scale; e.mass *= o.scale * o.scale; }
     if (o.hp) e.maxHp = o.hp; if (o.poise) e.maxPoise = o.poise; if (o.drop) e.shardsDrop = o.drop; if (o.name) e.name = o.name;
     e.dmgMul = o.dmgMul || 1; e.reach = o.reach || 1; e.area = areaOf(x, z);
     resetEnemy(e); enemies.push(e); return e;
   }
   function resetEnemy(e) {
-    e.pos.copy(e.home); e.yaw = e.homeYaw; e.hp = e.maxHp; e.poise = e.maxPoise; e.state = 'idle'; e.t = 0; e.atk = null; e.cd = 0.5 + rnd(); e.dead = false; e.flash = 0; e.hpShow = 0;
+    e.pos.copy(e.home); e.yaw = e.homeYaw; e.hp = e.maxHp; e.poise = e.maxPoise; e.state = 'idle'; e.t = 0; e.atk = null; e.cd = 0.5 + rnd(); e.dead = false; e.flash = 0; e.hpShow = 0; e.gp = 5; e.gpT = 0; e.rouse = 0; e.backT = 0; e.tollCd = 1.2 + rnd();
     e.rig.root.visible = true; e.impulse.set(0, 0, 0); e.rig.tumble.rotation.set(0, 0, 0); e.react = 0; e.spd = 0;
   }
   addEnemy('husk', 0.5, -13, 0); addEnemy('husk', -2.5, -27, 0.4); addEnemy('sentry', 15, -24, -1.2); addEnemy('husk', 11, -17, 2.5);
@@ -1027,6 +1139,10 @@ function createGame(THREE, env = {}) {
   // 潮心階
   addEnemy('husk', -8, -181, -0.5); addEnemy('sentry', -3, -192, -0.6); addEnemy('husk', 8, -211, 0, { scale: 1.45, hp: 260, poise: 60, drop: 450, dmgMul: 1.5, reach: 1.3, name: '鐘衛傀' });
   addEnemy('husk', 4, -221, 0.3); addEnemy('husk', 11, -226, -0.3); addEnemy('sentry', 20, -215, -1.5); addEnemy('sentry', 3, -229, 0.5);
+  // v12: three new kinds, each asking for a different answer (spread out, interrupt, get round the shield)
+  addEnemy('crawler', -12, -45, 0.4); addEnemy('crawler', -14, -47, 0.2); addEnemy('crawler', -11, -48, 0.6); addEnemy('ringer', 18, -20, -1.2);
+  addEnemy('crawler', -16, -116, 0); addEnemy('crawler', -15, -120, 0.3); addEnemy('warden', -15, -151, 0); addEnemy('ringer', -14, -175, 0);
+  addEnemy('warden', 6, -196, 0.7); addEnemy('warden', 12, -216, -0.8); addEnemy('ringer', 24, -216, -1.4); addEnemy('crawler', 5, -232, 0.3); addEnemy('crawler', 6, -234, 0);
 
   // ------------------------------------------------------------ bosses (one is "focused" at a time: `boss`)
   const bosses = [];
@@ -1271,7 +1387,14 @@ function createGame(THREE, env = {}) {
     bolt: { name: '燈火彈', desc: '從提燈射出一團燈火。威力看燈力。', ...atk({ key: 'cast', dur: 0.78, cancel: 0.52, rollCancel: 0.44, fp: 12, st: 10, events: [{ t: 0.32, fn: 'bolt' }], pose: castPose(0.32, 0.78) }) },
     blaze: { name: '燈刃', desc: '把燈火抹上武器，30 秒內攻擊力提高 20%。', ...atk({ key: 'cast', dur: 1.0, cancel: 0.8, rollCancel: 0.7, fp: 20, st: 8, events: [{ t: 0.5, fn: 'enchant' }], pose: castPose(0.5, 1.0) }) },
   };
-  // Husk / sentry
+  // Small-enemy stances: attack keyframes below are deltas on top of these, so a crouched crawler stays crouched mid-swing.
+  const ST = {
+    crawler: { hy: -0.42, hx: 1.0, sx: 0.3, nx: -1.1, llx: -1.6, lkx: 2.2, rlx: -1.6, rkx: 2.2, rax: -1.3, lax: -1.3, rfx: 0.2, lfx: 0.2 },
+    ringer: { sx: 0.12, nx: 0.08, rax: -0.55, rfx: -1.1, wx: -0.5, lax: -0.35, laz: 0.25, lfx: -1.4 },
+    warden: { hy: -0.05, sy: 0.2, lax: -0.55, laz: -0.1, lfx: -0.9, rax: -0.3, rfx: -0.6, wx: 0.5, llx: -0.3, lkx: 0.4, rlx: 0.25, rkx: 0.3 },
+  };
+  const rel = (S, F) => F.map(([t, p]) => [t, add(S, p)]);
+  // Small enemies
   const EA = {
     hook: { dur: 1.55, track: [0, 0.6], whoosh: 0.72, moves: [[0.7, 0.9, 2.5]], hits: [{ t0: 0.78, t1: 0.92, range: 2.5, arc: 80, dmg: 17, poise: 1, w: 1 }],
       pose: t => kf(t, [[0, { rax: -0.4, wx: 0.6, hx: 0.3 }], [0.65, { rax: -3.0, rfx: -0.5, wx: -0.5, sx: -0.4, hx: 0.1, lax: -2.4 }], [0.82, { rax: -0.7, rfx: 0, wx: 1.2, sx: 0.7, hx: 0.4, hy: -0.2, llx: -0.8, lkx: 0.8, rlx: 0.5, lax: -0.6 }], [1.55, { rax: -0.4, wx: 0.6, hx: 0.3 }]]) },
@@ -1281,6 +1404,24 @@ function createGame(THREE, env = {}) {
       pose: t => kf(t, [[0, { rax: -0.2, lax: -0.2 }], [0.75, { rax: -2.6, rfx: -1.0, sy: -0.5, sx: -0.2, lax: -0.8 }], [0.9, { rax: -1.2, rfx: 0, sy: 0.4, sx: 0.3, hy: -0.1 }], [1.45, { rax: -0.2, lax: -0.2 }]]) },
     swipe: { dur: 1.2, track: [0, 0.45], whoosh: 0.5, hits: [{ t0: 0.52, t1: 0.64, range: 2.2, arc: 140, dmg: 12, poise: 1, w: 1 }], moves: [[0.5, 0.6, 2]],
       pose: t => kf(t, [[0, { rax: -0.2 }], [0.45, { sy: -1, raz: -1.4, rax: -0.8 }], [0.62, { sy: 1, raz: -0.2, rax: -1.3 }], [1.2, { rax: -0.2 }]]) },
+    // 潮爬子: coil, spring, rake with both claws
+    pounce: { dur: 1.3, track: [0, 0.46], whoosh: 0.55, moves: [[0.5, 0.76, 10]], hits: [{ t0: 0.55, t1: 0.8, range: 1.5, arc: 110, dmg: 12, poise: 1, w: 1 }],
+      pose: t => kf(t, rel(ST.crawler, [[0, {}], [0.46, { hy: -0.12, hx: 0.2, nx: 0.3, llx: -0.2, rlx: -0.2, lkx: 0.3, rkx: 0.3, rax: 0.5, lax: 0.5 }], [0.62, { hy: 0.32, hx: -0.5, sx: -0.25, llx: 1.2, lkx: -1.6, rlx: 1.2, rkx: -1.6, rax: -1.3, lax: -1.3, rfx: -0.4, lfx: -0.4 }],
+        [0.82, { hy: 0.0, hx: -0.1, rax: 0.4, lax: 0.4 }], [1.3, {}]])) },
+    // 鐘僧: lift the handbell high, hold it shaking, one toll that wakes the whole area
+    toll: { dur: 2.1, track: [0, 1.3], events: [{ t: 1.25, fn: 'toll' }],
+      pose: t => kf(t, rel(ST.ringer, [[0, {}], [0.5, { rax: -1.9, rfx: 0.6, wx: 0.4, sx: -0.1, nx: -0.2 }], [0.9, { rax: -2.3, rfx: 0.5, wx: 0.8, raz: -0.25, sx: -0.18, nx: -0.3 }], [1.05, { rax: -2.35, rfx: 0.4, wx: 0.5, raz: 0.15, sx: -0.18, nx: -0.3 }],
+        [1.18, { rax: -2.4, rfx: 0.4, wx: 0.8, raz: -0.2, sx: -0.2, nx: -0.3, hy: 0.03 }], [1.32, { rax: -1.3, rfx: 0.2, wx: -0.5, raz: 0.3, sx: 0.22, hy: -0.06 }], [1.6, { rax: -1.6, rfx: 0.4, wx: 0.3, raz: -0.2 }], [2.1, {}]])) },
+    bell: { dur: 1.3, track: [0, 0.5], whoosh: 0.55, moves: [[0.55, 0.65, 1.5]], hits: [{ t0: 0.58, t1: 0.7, range: 2.0, arc: 120, dmg: 10, poise: 1, w: 1 }],
+      pose: t => kf(t, rel(ST.ringer, [[0, {}], [0.48, { sy: -0.9, raz: -1.0, rax: -0.6, rfx: 0.8 }], [0.66, { sy: 0.8, raz: 0.1, rax: -1.0, rfx: 0.6 }], [1.3, {}]])) },
+    // 潮盾兵: poke from behind the shield (the shield drops while the spear is out), shove with the shield, a slow spin if you get behind it
+    thrust: { dur: 1.55, track: [0, 0.6], whoosh: 0.72, moves: [[0.7, 0.85, 3]], open: 0.72, hits: [{ t0: 0.74, t1: 0.88, range: 3.3, arc: 36, dmg: 20, poise: 1, w: 1 }],
+      pose: t => kf(t, rel(ST.warden, [[0, {}], [0.6, { rax: 0.5, rfx: -0.9, wx: 0.5, sy: 0.25, hy: -0.06, rlx: 0.2 }], [0.78, { rax: -1.1, rfx: 0.6, wx: 0.7, sy: -0.45, sx: 0.25, llx: -0.6, lkx: 0.5, hy: -0.12, lax: 0.35, laz: 0.35 }],
+        [1.15, { rax: -1.0, rfx: 0.5, wx: 0.6, sy: -0.4, sx: 0.2, llx: -0.5, hy: -0.1, lax: 0.3, laz: 0.3 }], [1.55, {}]])) },
+    bash: { dur: 1.45, track: [0, 0.55], whoosh: 0.62, moves: [[0.6, 0.76, 3.2]], open: 9, hits: [{ t0: 0.64, t1: 0.76, range: 2.1, arc: 90, dmg: 15, poise: 1, knock: true, w: 2 }],
+      pose: t => kf(t, rel(ST.warden, [[0, {}], [0.55, { sy: 0.45, lax: 0.35, lfx: 0.2, hy: -0.08, rlx: 0.3 }], [0.7, { sy: -0.35, lax: -0.55, lfx: 0.5, sx: 0.2, llx: -0.6, lkx: 0.3, hy: -0.12 }], [1.0, { sy: -0.3, lax: -0.5, lfx: 0.45, sx: 0.15, llx: -0.5 }], [1.45, {}]])) },
+    spin: { dur: 2.0, track: [0, 0.2], whoosh: 1.0, spin: [0.85, 1.25], open: 0, hits: [{ t0: 0.95, t1: 1.25, range: 2.8, arc: 360, dmg: 17, poise: 1, w: 2 }],
+      pose: t => kf(t, rel(ST.warden, [[0, {}], [0.8, { sy: 0.9, rax: -1.2, raz: -0.9, wx: 1.0, hy: -0.15, llx: -0.4, rlx: 0.4 }], [1.2, { sy: -0.9, rax: -1.4, raz: 0.3, wx: 1.1, hy: -0.15 }], [2.0, {}]])) },
   };
   // Boss. Times are in "boss seconds"; phase 2 runs them faster.
   const BA = {
@@ -1974,6 +2115,9 @@ function createGame(THREE, env = {}) {
       if (!(f.mirror && f.tongue)) bark(f.mirror || f.tongue ? 'altar_hint1' : 'altar_hint', '', f.mirror || f.tongue ? '你身上的東西，和鐘心上的一個凹槽一模一樣。還差另一個。' : '鐘心上有兩個空著的凹槽：一個圓而平，像小鏡子；一個細長，像少了什麼會響的東西。', 'eerie');
     }
     for (const e of enemies) if (e.name === '鐘衛傀' && !e.dead && near(e.pos.x, e.pos.z, 15)) { bark('elite', '', '那個傀儡比別的高一個頭。它胸口的鐘，還在響。', 'tense'); break; }
+    // first sight of each v12 kind: one line that hints at how it fights
+    const FIRST = { crawler: ['見爬子', '石縫裡有東西在爬，不只一隻。牠們在等你轉身。'], ringer: ['見鐘僧', '一個戴銅鐘斗笠的僧侶，手裡的鈴還沒響。最好別讓它響。'], warden: ['見盾兵', '一面海玻璃大盾擋在路上。盾後的人轉身很慢。'] };
+    for (const e of enemies) { const f = FIRST[e.kind]; if (f && !e.dead && !story.seen['b_' + f[0]] && near(e.pos.x, e.pos.z, 13)) { bark(f[0], '', f[1], 'tense'); break; } }
   }
   /** Serializable progress. @return {object} */
   function saveData() {
@@ -2063,6 +2207,7 @@ function createGame(THREE, env = {}) {
       return;
     }
     // player → enemy
+    if (tg.kind === 'warden' && shieldUp(tg) && Math.abs(wrap(yawTo(tg.pos, a.pos) - tg.yaw)) < 1.15) return shieldBlock(a, tg, h);
     let dmg = Math.round(h.dmg * (a === player ? attackPower() : a.pmul || 1) * (a.chargeMul || 1));
     tg.hp -= dmg; tg.flash = 0.08; tg.hpShow = 4; W.stats.hitsLanded++; tg.react = 1; tg.jit = h.w >= 2 ? 0.16 : 0.1;
     const hp = hitPoint(a, tg);
@@ -2084,9 +2229,13 @@ function createGame(THREE, env = {}) {
     }
     tg.poise -= h.poise * (a.chargeMul || 1);
     if (tg.hp <= 0) return enemyDie(tg, a);
+    if (tg.kind === 'ringer' && tg.state === 'attack' && tg.atk === EA.toll && tg.t < 1.25) { // any hit during the raise stops the toll
+      tg.poise = 0; W.stats.interrupts = (W.stats.interrupts | 0) + 1;
+      if (!W.interruptHint) { W.interruptHint = true; call('toast', '打斷了鐘聲'); }
+    }
     tg.impulse.copy(tg.pos).sub(a.pos).setY(0).normalize().multiplyScalar((h.w >= 2 ? 6 : 3) / (tg.mass || 1));
     if (tg.poise <= 0) { tg.poise = tg.maxPoise; tg.state = 'stagger'; tg.t = 0; tg.atk = null; }
-    if (tg.state === 'idle') { tg.state = 'chase'; tg.t = 0; }
+    if (tg.state === 'idle') wakeEnemy(tg, false);
   }
   /** Is the player guarding and facing the attacker? Blocks only cover the front ~180°. @return {boolean} */
   function guardFacing(p, a) {
@@ -2110,7 +2259,7 @@ function createGame(THREE, env = {}) {
     if (a.kind === 'boss') {
       a.poise -= 36; a.poiseT = 0; a.react = 1; a.jit = 0.2;
       if (a.poise <= 0 && a.state !== 'broken' && a.state !== 'phase') { a.poise = a.maxPoise; setB('broken', a); sfx.posture(); shake(0.6); hitstop(0.2); }
-    } else if (a.kind === 'husk' || a.kind === 'sentry') {
+    } else if (EDEF[a.kind]) {
       a.state = 'parried'; a.t = 0; a.atk = null; a.poise = a.maxPoise; a.react = 1; a.jit = 0.2;
       a.impulse.copy(a.pos).sub(p.pos).setY(0).normalize().multiplyScalar(2.5 / (a.mass || 1));
       if (!W.parryHint) { W.parryHint = true; call('toast', '彈反成功！趁它踉蹌時按攻擊處決'); }
@@ -2137,6 +2286,46 @@ function createGame(THREE, env = {}) {
     burst(hp0, 14, 0xffd7a0, { speed: 6, size: 0.045, life: 0.25, dir: away.clone().negate(), spread: 0.8 }); impact(hp0, 0xffe0b0, 0.8);
     sfx.block(h.w || 1);
     if (p.hp <= 0) { p.hp = 0; playerDie(); }
+  }
+  /** Alert an idle enemy; a crawler drags its pack along with it. @param {object} e @param {boolean} cry play the alert sound */
+  function wakeEnemy(e, cry) {
+    if (e.dead || (e.state !== 'idle' && e.state !== 'return')) return;
+    e.state = 'chase'; e.t = 0; if (cry) sfx.alert();
+    if (e.kind === 'crawler') for (const o of enemies) if (o !== e && o.kind === 'crawler' && o.state === 'idle' && !o.dead && dist2D(o.pos, e.pos) < 10) { o.state = 'chase'; o.t = 0; o.cd = 0.6 + rnd(); }
+  }
+  /** 鐘僧's toll: a short shove ring, then every enemy within 15 m wakes and is roused for 8 s. @param {object} e */
+  function tollWake(e) {
+    sfx.toll(); shake(0.25); W.stats.tolls = (W.stats.tolls | 0) + 1;
+    const c = e.pos.clone(); burst(c.clone().setY(2.2), 26, 0xffc070, { speed: 5, up: 2, size: 0.08, life: 0.6 }); impact(c.clone().setY(2.2), 0xffb050, 1.6);
+    addRing(c, { r0: 0.5, speed: 9, max: 4.5, dmg: 9, col: 0xffb050 });
+    for (const o of enemies) if (o !== e && alive(o) && dist2D(o.pos, c) < 15) {
+      o.rouse = 8; if (o.state === 'idle' || o.state === 'return') { o.state = 'chase'; o.t = 0; o.cd = 0.5 + rnd(); }
+      burst(o.pos.clone().setY((o.hitY || 1.2) + 0.3), 10, 0xffa040, { speed: 2, up: 2, size: 0.07, life: 0.5 });
+    }
+    if (!W.tollHint) { W.tollHint = true; call('toast', '鐘僧搖響了鈴，附近的東西都醒了，也更兇了。下次趁它舉鈴時打斷它'); }
+  }
+  /** Shield is up except while a spear thrust is out, during the spin, and when it's broken or staggered. */
+  function shieldUp(e) { return e.state === 'idle' || e.state === 'chase' || e.state === 'return' || (e.state === 'attack' && e.t < (e.atk.open ?? 0)); }
+  /**
+   * A hit on the 潮盾兵's shield: a tenth of the damage, no flinch, and it chips the guard (heavy and charged hits chip more).
+   * Empty guard throws the shield wide and opens it for a riposte. Guard refills after 3 s without a hit.
+   */
+  function shieldBlock(a, tg, h) {
+    const heavy = h.w >= 2 || (a.chargeMul || 1) > 1.2;
+    const dmg = Math.max(1, Math.round(h.dmg * (a === player ? attackPower() : a.pmul || 1) * (a.chargeMul || 1) * 0.1));
+    tg.hp -= dmg; tg.hpShow = 4; tg.gp -= heavy ? 2.5 : 1; tg.gpT = 0; tg.jit = 0.1; W.stats.shieldHits = (W.stats.shieldHits | 0) + 1;
+    const hp0 = new V3().lerpVectors(tg.pos, a.pos, 0.4).setY(1.3);
+    hitstop(heavy ? 0.1 : 0.06); shake(heavy ? 0.3 : 0.15);
+    burst(hp0, 18, 0xbff8f2, { speed: 6, size: 0.05, life: 0.3, dir: new V3().subVectors(a.pos, tg.pos).setY(0.3).normalize(), spread: 0.8 }); impact(hp0, 0xbff8f2, 1);
+    FX.nums.push({ pos: hp0, val: dmg, t: 0, kind: '' }); sfx.block(h.w || 1);
+    if (a === player) player.impulse.copy(player.pos).sub(tg.pos).setY(0).normalize().multiplyScalar(heavy ? 1.5 : 3); // the blade bounces off
+    if (tg.hp <= 0) return enemyDie(tg, a);
+    if (tg.gp <= 0) {
+      tg.gp = 5; tg.state = 'broken'; tg.t = 0; tg.atk = null; tg.react = 1; sfx.guardBreak(); shake(0.45); hitstop(0.14);
+      burst(hp0, 26, 0x8ff5e6, { speed: 8, size: 0.08, life: 0.5 });
+      if (!W.shieldBreakHint) { W.shieldBreakHint = true; call('toast', '盾被打開了！趁它踉蹌時按攻擊處決'); }
+    } else if (!W.shieldHint) { W.shieldHint = true; call('toast', '潮盾兵的盾擋住了。繞到它背後，或用重擊、蓄力把盾打開'); }
+    if (tg.state === 'idle') wakeEnemy(tg, false);
   }
   function enemyDie(e, a) {
     e.dead = true; e.state = 'dead'; e.t = 0; e.atk = null;
@@ -2171,6 +2360,7 @@ function createGame(THREE, env = {}) {
       if (d < 1.9 && Math.abs(wrap(yawTo(e.pos, player.pos) - e.yaw)) > 2.2 && e.state !== 'attack') return e; // behind: backstab
       if (d < 2.2 && e.state === 'stagger' && e.kind === 'husk' && e.t < 0.7) return e;
       if (d < 2.6 && e.state === 'parried' && e.t < 1.3) return e; // riposte after a parry
+      if (d < 2.6 && e.state === 'broken' && e.t < 1.5) return e; // 潮盾兵 with its shield knocked aside
     }
     return null;
   }
@@ -2620,18 +2810,60 @@ function createGame(THREE, env = {}) {
     }
     e.t += dt; e.cd -= dt; e.flash -= dt; e.hpShow -= dt;
     const pd = dist2D(e.pos, player.pos), pAlive = player.state !== 'dead';
-    const husk = e.kind === 'husk';
-    let target = { ...BASE, hx: husk ? 0.35 : 0, sx: husk ? 0.2 : 0, rax: -0.4, wx: 0.6, lax: -0.1 };
+    const husk = e.kind === 'husk', S = ST[e.kind];
+    let target = S ? { ...BASE, ...S } : { ...BASE, hx: husk ? 0.35 : 0, sx: husk ? 0.2 : 0, rax: -0.4, wx: 0.6, lax: -0.1 };
     const face = (rate) => { e.yaw += wrap(yawTo(e.pos, player.pos) - e.yaw) * Math.min(1, dt * rate); };
+    const turn = (max) => { const dy = wrap(yawTo(e.pos, player.pos) - e.yaw); e.yaw += clamp(dy, -max * dt, max * dt); return dy; }; // capped turn rate: you can out-circle it
+    // roused by a 鐘僧's toll: faster, attacks more often, embers shed from the body
+    const rz = e.rouse > 0 ? 1.3 : 1;
+    if (e.rouse > 0) { e.rouse -= dt; e.cd -= dt * 0.8; if (rnd() < dt * 5) burst(e.pos.clone().setY((e.hitY || 1.2) + 0.2), 1, 0xffa040, { speed: 0.8, up: 1.5, size: 0.06, life: 0.6, g: -1 }); }
+    if (e.kind === 'warden') { e.gpT += dt; if (e.gpT > 3 && e.gp < 5) e.gp = Math.min(5, e.gp + dt * 0.6); }
     e.react = Math.max(0, e.react - dt / 0.3); e.spd = e.state === 'chase' ? e.spd : lerp(e.spd, 0, Math.min(1, dt * 10));
     if (e.state === 'idle') {
-      target.sx += Math.sin(W.time * 1.3 + e.home.x) * 0.05; target.nx = Math.sin(W.time * 0.7 + e.home.z) * 0.12; target.sz = Math.sin(W.time * 0.9 + e.home.x) * 0.06;
-      if (pAlive && pd < (husk ? 11 : 17)) { e.state = 'chase'; e.t = 0; sfx.alert(); }
+      target.sx += Math.sin(W.time * 1.3 + e.home.x) * 0.05; target.nx += Math.sin(W.time * 0.7 + e.home.z) * 0.12; target.sz = Math.sin(W.time * 0.9 + e.home.x) * 0.06;
+      if (pAlive && pd < e.sight) wakeEnemy(e, true);
     } else if (e.state === 'chase') {
       if (!pAlive || dist2D(e.pos, e.home) > 24) { e.state = 'return'; }
-      else if (husk) {
+      else if (e.kind === 'crawler') {
+        face(9);
+        const tx = (player.pos.x - e.pos.x) / (pd || 1), tz = (player.pos.z - e.pos.z) / (pd || 1);
+        let mx, mz;
+        if (e.backT > 0) { e.backT -= dt; mx = -tx * 3.4; mz = -tz * 3.4; } // skitter back out of reach after a pounce
+        else {
+          // circle at pounce distance; the pack spreads because each picks its own side and flips now and then
+          const far = pd > 7, rad = clamp((pd - 4.2) * 1.6, -3, far ? 5.2 : 3.5), tan = far ? 0 : 2.6 * e.orbit;
+          mx = tx * rad - tz * tan; mz = tz * rad + tx * tan;
+          if (rnd() < dt * 0.3) e.orbit *= -1;
+        }
+        e.pos.x += mx * dt * rz; e.pos.z += mz * dt * rz; e.spd = lerp(e.spd, Math.hypot(mx, mz) * rz, Math.min(1, dt * 10));
+        e.walk += e.spd * dt / 0.5 * Math.PI; const a = Math.sin(e.walk), k = Math.min(1, e.spd / 3);
+        Object.assign(target, { llx: target.llx + 0.5 * a * k, rlx: target.rlx - 0.5 * a * k, rax: target.rax - 0.45 * a * k, lax: target.lax + 0.45 * a * k, hy: target.hy - 0.04 * Math.abs(a) * k, sz: 0.1 * a * k });
+        if (pd < 6 && e.cd <= 0 && e.backT <= 0) {
+          e.state = 'attack'; e.t = 0; e.atk = EA.pounce; e.hitSet.clear();
+          for (const o of enemies) if (o !== e && o.kind === 'crawler' && dist2D(o.pos, e.pos) < 9) o.cd = Math.max(o.cd, 0.7); // never the whole pack at once
+        }
+      } else if (e.kind === 'ringer') {
+        face(3); e.tollCd -= dt;
+        const want = pd < 5.5 ? -1.7 : pd > 10 ? 1.6 : 0; // keeps its distance and lets the others do the work
+        e.spd = lerp(e.spd, want * rz, Math.min(1, dt * 5)); fwd(e.yaw, camF); e.pos.addScaledVector(camF, e.spd * dt);
+        target.hy += Math.sin(W.time * 5) * 0.015 * Math.min(1, Math.abs(e.spd));
+        if (pd < 2.4 && e.cd <= 0) { e.state = 'attack'; e.t = 0; e.atk = EA.bell; e.hitSet.clear(); }
+        else if (e.tollCd <= 0 && pd < 15) { e.state = 'attack'; e.t = 0; e.atk = EA.toll; e.hitSet.clear(); e.tollCd = 8 + rnd() * 3; }
+      } else if (e.kind === 'warden') {
+        const dy = turn(1.25 * rz);
+        e.spd = lerp(e.spd, pd > 2.6 && Math.abs(dy) < 1.2 ? 1.5 * rz : 0, Math.min(1, dt * 5));
+        fwd(e.yaw, camF); e.pos.addScaledVector(camF, e.spd * dt);
+        e.walk += e.spd * dt / 0.8 * Math.PI; const a = Math.sin(e.walk), k = Math.min(1, e.spd / 1.5);
+        Object.assign(target, { llx: target.llx + 0.4 * a * k, rlx: target.rlx - 0.4 * a * k, lkx: target.lkx + 0.3 * Math.max(0, Math.cos(e.walk)) * k, hy: target.hy - 0.04 * Math.abs(a) * k });
+        if (e.cd <= 0) {
+          let atk = null;
+          if (pd < 2.7 && Math.abs(dy) > 2.0) atk = EA.spin; // you got behind it: it swings round, slowly
+          else if (Math.abs(dy) < 0.5) atk = pd < 2.0 ? EA.bash : pd < 3.6 ? EA.thrust : null;
+          if (atk) { e.state = 'attack'; e.t = 0; e.atk = atk; e.hitSet.clear(); }
+        }
+      } else if (husk) {
         face(4);
-        e.spd = lerp(e.spd, pd > 1.9 ? 2.3 : 0, Math.min(1, dt * (pd > 1.9 ? 7 : 14)));
+        e.spd = lerp(e.spd, pd > 1.9 ? 2.3 * rz : 0, Math.min(1, dt * (pd > 1.9 ? 7 : 14)));
         fwd(e.yaw, camF); e.pos.addScaledVector(camF, e.spd * dt);
         e.walk += e.spd * dt / 0.72 * Math.PI; // stride-locked shamble with a dragging right leg
         const a = Math.sin(e.walk), c = Math.cos(e.walk), k = e.spd / 2.3;
@@ -2652,16 +2884,26 @@ function createGame(THREE, env = {}) {
       if (pAlive && pd < 8 && dist2D(e.pos, e.home) < 18) e.state = 'chase';
     } else if (e.state === 'attack') {
       const a = e.atk, prev = e.t - dt;
-      if (inTrack(a.track, e.t)) face(husk ? 3.2 : 4);
+      if (inTrack(a.track, e.t)) { if (e.kind === 'warden') turn(1.6); else face(husk ? 3.2 : e.kind === 'crawler' ? 8 : 4); }
+      if (a.spin && e.t > a.spin[0] && prev < a.spin[1]) e.yaw += Math.PI / (a.spin[1] - a.spin[0]) * (Math.min(e.t, a.spin[1]) - Math.max(prev, a.spin[0]));
       for (const [t0, t1, s] of a.moves || []) if (e.t > t0 && prev < t1) { fwd(e.yaw, camF); e.pos.addScaledVector(camF, s * (Math.min(e.t, t1) - Math.max(prev, t0))); }
       if ((a.whoosh && prev < a.whoosh && e.t >= a.whoosh) || (a.whoosh2 && prev < a.whoosh2 && e.t >= a.whoosh2)) sfx.swing(0.8);
+      for (const ev of a.events || []) if (prev < ev.t && e.t >= ev.t && ev.fn === 'toll') tollWake(e);
       for (const ev of a.events || []) if (prev < ev.t && e.t >= ev.t && ev.fn === 'shoot') {
         const from = e.pos.clone().setY(2.1), aim = player.pos.clone().setY(1.1).add(player.impulse.clone().multiplyScalar(0));
         addShot(from, aim.sub(from).normalize()); sfx.throw();
       }
       runHits(e, a, prev, e.t, [player]);
       Object.assign(target, a.pose(e.t));
-      if (e.t >= a.dur) { e.state = 'chase'; e.t = 0; e.cd = husk ? 0.7 + rnd() * 1.3 : 1.8 + rnd() * 1.2; }
+      if (e.t >= a.dur) {
+        e.state = 'chase'; e.t = 0;
+        e.cd = husk ? 0.7 + rnd() * 1.3 : e.kind === 'crawler' ? 1.4 + rnd() * 1.6 : e.kind === 'warden' ? 1.1 + rnd() : e.kind === 'ringer' ? 2 : 1.8 + rnd() * 1.2;
+        if (a === EA.pounce) e.backT = 0.7;
+      }
+    } else if (e.state === 'broken') {
+      // shield knocked aside: arms wide, wide open for a riposte
+      Object.assign(target, kf(e.t, [[0, { sx: -0.5, nx: -0.4, lax: 0.6, laz: 1.0, lfx: -0.2, rax: 0.6, raz: -0.4, hy: -0.1, llx: 0.3 }], [1.5, { sx: -0.3, lax: 0.3, laz: 0.6, rax: 0.3, hy: -0.15, lkx: 0.4, rkx: 0.4 }], [1.9, {}]]));
+      if (e.t > 1.9) { e.state = 'chase'; e.t = 0; e.cd = 0.4; }
     } else if (e.state === 'stagger') {
       Object.assign(target, { sx: -0.4, nx: -0.4, rax: 0.4, lax: 0.4, hy: -0.1 });
       if (e.t > 1.0) { e.state = 'chase'; e.t = 0; e.cd = 0.4; }
@@ -2975,7 +3217,9 @@ function createGame(THREE, env = {}) {
     applyHuman(player.rig, player.pose);
     player.rig.root.position.copy(player.pos); player.rig.root.rotation.y = player.yaw;
     secondary(player.rig, dt, Math.hypot(player.vel.x, player.vel.z) + (player.state === 'roll' ? 4 : 0), player.acc, W.time);
-    for (const e of enemies) { if (e.sleep) continue; if (!e.dead) applyHuman(e.rig, e.pose); e.rig.root.position.copy(e.pos); e.rig.root.rotation.y = e.yaw; flashMats(e.rig.mats, e.flash > 0); secondary(e.rig, dt, Math.abs(e.spd), 0, W.time); }
+    for (const e of enemies) {
+      if (e.rig.bellGlow) e.rig.bellGlow.emissiveIntensity = e.state === 'attack' && e.atk === EA.toll && e.t < 1.4 ? 0.3 + 3.5 * Math.min(1, e.t / 1.2) * (0.75 + 0.25 * Math.sin(W.time * 40)) : 0.25;
+      if (e.sleep) continue; if (!e.dead) applyHuman(e.rig, e.pose); e.rig.root.position.copy(e.pos); e.rig.root.rotation.y = e.yaw; flashMats(e.rig.mats, e.flash > 0); secondary(e.rig, dt, Math.abs(e.spd), 0, W.time); }
     for (const b of bosses) flashMats(b.rig.mats, b.flash > 0);
     // hit-stop shiver: the struck body trembles while time is frozen (sells mass without moving the sim)
     for (const e of [player, ...enemies, ...bosses]) {
