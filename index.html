@@ -129,6 +129,7 @@ body:not(.playing) #hud,body:not(.playing) #escHint{display:none}
 .tabs button[aria-selected=false]{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3);box-shadow:none}
 .set{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:14px 12px;align-items:center;max-width:520px;margin:0 auto;font-size:15px}
 .set input[type=range]{width:100%;accent-color:var(--gold)}.set output{color:var(--gold);font-variant-numeric:tabular-nums}
+.set .snote{grid-column:1/-1;margin:-6px 0 2px;font-size:13px;color:var(--mute);line-height:1.5}
 .set select{background:#141619;color:var(--ink,#ddd);border:1px solid #3a3f44;border-radius:6px;padding:4px 6px;font:inherit}
 .set input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
 .ends{display:grid;gap:10px}
@@ -283,6 +284,8 @@ html,body{overscroll-behavior:none}
     <label for="sInv">上下視角反轉</label><input id="sInv" type="checkbox"><span></span>
     <label for="sHint">顯示右上角提示</label><input id="sHint" type="checkbox"><span></span>
     <label for="sCoach">新手提示</label><input id="sCoach" type="checkbox"><span></span>
+    <label for="sAssist">輔助模式</label><input id="sAssist" type="checkbox"><span></span>
+    <p class="snote">輔助模式：受到的傷害減半，彈反時機放寬。開著打贏強化殘影，只算通過，不留最快時間和最低等級紀錄。</p>
     <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
@@ -1297,7 +1300,7 @@ function createGame(THREE, env = {}) {
   }
 
   // ------------------------------------------------------------ global feel state
-  const W = { time: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, flash: 0, over: null, coach: !!env.coach, coachHits: 0, stats: { deaths: 0, bossTries: 0, hitsLanded: 0, dmgTaken: 0 } };
+  const W = { time: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, flash: 0, over: null, coach: !!env.coach, assist: !!env.assist, coachHits: 0, stats: { deaths: 0, bossTries: 0, hitsLanded: 0, dmgTaken: 0 } };
   function hitstop(s) { W.freeze = Math.max(W.freeze, s); }
   function shake(a) { W.shake = Math.min(1, W.shake + a); }
 
@@ -1945,7 +1948,7 @@ function createGame(THREE, env = {}) {
     const T = { ...TRIAL, ...(TRIAL_BOSS[b.id] || {}) };
     b.trial = T; b.maxHp = Math.round(b.baseHp * T.hp); b.maxPoise = Math.round(b.basePoise * T.poise); b.dmgMul = T.dmg; W.hazMul = T.dmg;
     b.defeated = false; resetBoss(b); V.active = true;
-    story.trial = { id, t0: W.time, lv: levelOf(player.attrs), time: 0 };
+    story.trial = { id, t0: W.time, lv: levelOf(player.attrs), time: 0, assist: W.assist };
     player.pos.copy(V.pos).addScaledVector(V.dir, 3.2); player.yaw = yawTo(player.pos, b.pos); cam.yaw = player.yaw; cam.pitch = 0.3; setP('idle');
     player.hp = player.maxHp; player.st = player.maxSt; player.fp = player.maxFp; player.heals = player.maxHeals; player.lock = null;
     story.area = areaOf(player.pos.x, player.pos.z); atmo.k = [0, 0, 0]; atmo.k[story.area] = 1;
@@ -1958,6 +1961,10 @@ function createGame(THREE, env = {}) {
     b.trial = null; b.dmgMul = null; W.hazMul = null; b.maxHp = b.baseHp || b.maxHp; b.maxPoise = b.basePoise || b.maxPoise;
     b.defeated = true; resetBoss(b); for (const v of veils) if (v.boss === b) v.active = false;
     if (!won || !T) return;
+    if (T.assist) { // a win with 輔助模式 on at any point is a win, not a record
+      call('trial', { id: b.id, name: b.name, time: T.time, level: T.lv, assist: true });
+      call('toast', '強化殘影散了：' + fmtTime(T.time) + '（輔助模式，不計紀錄）'); save(); return;
+    }
     const R = (story.trials = story.trials || {}), r = R[b.id] || { n: 0, best: Infinity, lv: Infinity }, first = !r.n;
     r.n++; r.best = Math.min(r.best, T.time); r.lv = Math.min(r.lv, T.lv); R[b.id] = r;
     call('trial', { id: b.id, name: b.name, time: T.time, level: T.lv, first, best: r.best, lowest: r.lv });
@@ -2229,7 +2236,7 @@ function createGame(THREE, env = {}) {
   function damage(a, tg, h) {
     if (tg.kind === 'player') {
       if (guardFacing(tg, a)) {
-        if (a.kind !== 'fx' && W.time - tg.guardPressT <= tg.parryWin) return parry(a, tg);
+        if (a.kind !== 'fx' && W.time - tg.guardPressT <= tg.parryWin * (W.assist ? 1.6 : 1)) return parry(a, tg);
         return block(a, tg, h);
       }
       const dmg = Math.round(h.dmg * hurtMul(a));
@@ -2309,7 +2316,8 @@ function createGame(THREE, env = {}) {
   }
   /** Guarded hit: chip damage + stamina drain; empty stamina breaks the guard. */
   /** Extra damage multiplier for hits on the player: elite mobs and 強化殘影 bosses (and their hazards). */
-  const hurtMul = a => (a.dmgMul || 1) * (a.kind === 'fx' ? W.hazMul || 1 : 1) * (a.novice && W.coach ? 0.6 : 1);
+  // 輔助模式 halves what reaches the player (guard stamina drain included, since block() scales by this too)
+  const hurtMul = a => (a.dmgMul || 1) * (a.kind === 'fx' ? W.hazMul || 1 : 1) * (a.novice && W.coach ? 0.6 : 1) * (W.assist ? 0.5 : 1);
   function block(a, p, h) {
     W.coachBlocks = (W.coachBlocks | 0) + 1;
     const m = Math.min(1.6, hurtMul(a)); // shields soak a boosted hit only partly
@@ -3324,6 +3332,7 @@ function createGame(THREE, env = {}) {
     for (const v of veils) { v.mesh.visible = v.active && !!v.boss && !v.boss.defeated; v.mesh.material.opacity = 0.28 + Math.sin(W.time * 2 + v.pos.x) * 0.06; }
     if (rubble.mesh.visible && !rubble.active) { rubble.k = (rubble.k || 0) + realDt; rubble.mesh.position.y = -rubble.k * 2.2; if (rubble.k > 2) rubble.mesh.visible = false; }
     for (const L of lanterns) L.light.intensity = 16 + Math.sin(W.time * 9 + L.pos.z) * 2 + Math.sin(W.time * 23) * 1.5;
+    if (story.trial && W.assist) story.trial.assist = true;
     updateAtmosphere(realDt); updateStory(realDt); if (W.coach && !cine) coach();
     updateCamera(realDt, inp);
     sun.position.set(player.pos.x - 34, 30, player.pos.z + 24); sun.target.position.copy(player.pos); rim.position.set(player.pos.x + 26, 16, player.pos.z - 34); rim.target.position.copy(player.pos);
@@ -3462,7 +3471,7 @@ const AU = (() => {
 
 // ---------------- settings + unlocked endings (kept across new games)
 const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
-const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true };
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true, assist: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
 AU.setVolume(S.vol);
@@ -3476,7 +3485,7 @@ const ENDS = [
 let unlocked = []; try { unlocked = JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch {}
 // 強化殘影 records live beside the ending gallery, kept across new games: best time and lowest level per boss
 let trialRec = {}; try { trialRec = JSON.parse(localStorage.getItem(TRIAL_KEY) || '{}') || {}; } catch {}
-const keepTrial = r => { const o = trialRec[r.id] || { n: 0, best: 1e9, lv: 1e9 }; o.n++; o.best = Math.min(o.best, r.time); o.lv = Math.min(o.lv, r.level); trialRec[r.id] = o; try { localStorage.setItem(TRIAL_KEY, JSON.stringify(trialRec)); } catch {} };
+const keepTrial = r => { if (r.assist) return; const o = trialRec[r.id] || { n: 0, best: 1e9, lv: 1e9 }; o.n++; o.best = Math.min(o.best, r.time); o.lv = Math.min(o.lv, r.level); trialRec[r.id] = o; try { localStorage.setItem(TRIAL_KEY, JSON.stringify(trialRec)); } catch {} };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const unlock = ids => { for (const id of ids || []) if (!unlocked.includes(id) && ENDS.some(e => e.id === id)) unlocked.push(id); try { localStorage.setItem(END_KEY, JSON.stringify(unlocked)); } catch {} };
 
@@ -3542,7 +3551,7 @@ const ui = {
   trial(r) { keepTrial(r); renderTrials(); },
   prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? '互動' : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
 };
-const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach });
+const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });
 // image-based ambient light from the sky dome, so metal and cloth pick up the fog colour
 try {
   const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(game.sky.clone());
@@ -3735,7 +3744,7 @@ $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.h
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
   const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
   const q = $('sQ'); q.value = String(S.q); q.addEventListener('change', () => { S.q = q.value === 'auto' ? 'auto' : +q.value; applyQ(); saveSettings(); });
-  chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
+  chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sAssist', 'assist', () => (game.W.assist = S.assist)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
 }
 let padStartPrev = false;
 function pollPausePad() { // Start resumes while paused (the normal pad read is off then)

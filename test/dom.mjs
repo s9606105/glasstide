@@ -9,7 +9,7 @@ w.HTMLCanvasElement.prototype.requestPointerLock = ()=>Promise.reject(new Error(
 w.navigator.getGamepads = () => [];
 class FakeRenderer { constructor(){ this.shadowMap={}; } setPixelRatio(){} setSize(){} render(){} }
 const THREE = { ...THREE0, WebGLRenderer: FakeRenderer };
-const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/m,'').replace('const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach });', 'const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach }); window.__t = { game, ui };');
+const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/m,'').replace('const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });', 'const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist }); window.__t = { game, ui };');
 const g = {}; for (const k of ['document','addEventListener','innerWidth','innerHeight','navigator','devicePixelRatio','performance','setTimeout','requestAnimationFrame']) g[k]= typeof w[k]==='function' && k!=='requestAnimationFrame' && k!=='setTimeout' ? w[k].bind(w) : w[k];
 const preset = process.argv[2]; if (preset) w.localStorage.setItem('glasstide.save.v1', fs.readFileSync(preset,'utf8'));
 if (process.env.ENDS) w.localStorage.setItem('glasstide.endings', process.env.ENDS);
@@ -89,7 +89,7 @@ tick(60*22); const sv=w.localStorage.getItem('glasstide.save.v1'); ok(!!sv && JS
 key('keydown','Escape'); key('keyup','Escape'); tick(2); w.localStorage.removeItem('glasstide.save.v1'); try { $('toTitle').click(); } catch(e) {} ok(!!w.localStorage.getItem('glasstide.save.v1'), 'return to title saves first');
 { const { ui } = w.__t; ui.tip('parry'); const c = $('coach');
   ok(c.style.opacity == 1 && /彈反/.test(c.textContent) && c.querySelector('kbd').textContent === 'F', 'lesson card worded for keyboard: ' + c.textContent.slice(0, 30));
-  ok($('sCoach') && $('sCoach').checked && $('sQ') && $('sQ').value === 'auto', 'settings: 新手提示 on and 畫質 自動 by default'); }
+  ok($('sCoach') && $('sCoach').checked && $('sQ') && $('sQ').value === 'auto' && $('sAssist') && !$('sAssist').checked, 'settings: 新手提示 on, 輔助模式 off, 畫質 自動 by default'); }
 console.log(checks.join('\n'));
 console.log('errors', errors.length? errors.slice(0,3).join('\n---\n') : 'none');
 console.log('hp text', w.document.getElementById('oil').textContent, '|', w.document.getElementById('shards').textContent, '| toast:', w.document.getElementById('toast').textContent);

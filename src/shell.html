@@ -129,6 +129,7 @@ body:not(.playing) #hud,body:not(.playing) #escHint{display:none}
 .tabs button[aria-selected=false]{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3);box-shadow:none}
 .set{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:14px 12px;align-items:center;max-width:520px;margin:0 auto;font-size:15px}
 .set input[type=range]{width:100%;accent-color:var(--gold)}.set output{color:var(--gold);font-variant-numeric:tabular-nums}
+.set .snote{grid-column:1/-1;margin:-6px 0 2px;font-size:13px;color:var(--mute);line-height:1.5}
 .set select{background:#141619;color:var(--ink,#ddd);border:1px solid #3a3f44;border-radius:6px;padding:4px 6px;font:inherit}
 .set input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
 .ends{display:grid;gap:10px}
@@ -283,6 +284,8 @@ html,body{overscroll-behavior:none}
     <label for="sInv">上下視角反轉</label><input id="sInv" type="checkbox"><span></span>
     <label for="sHint">顯示右上角提示</label><input id="sHint" type="checkbox"><span></span>
     <label for="sCoach">新手提示</label><input id="sCoach" type="checkbox"><span></span>
+    <label for="sAssist">輔助模式</label><input id="sAssist" type="checkbox"><span></span>
+    <p class="snote">輔助模式：受到的傷害減半，彈反時機放寬。開著打贏強化殘影，只算通過，不留最快時間和最低等級紀錄。</p>
     <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
@@ -388,7 +391,7 @@ const AU = (() => {
 
 // ---------------- settings + unlocked endings (kept across new games)
 const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
-const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true };
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto', coach: true, assist: false };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
 AU.setVolume(S.vol);
@@ -402,7 +405,7 @@ const ENDS = [
 let unlocked = []; try { unlocked = JSON.parse(localStorage.getItem(END_KEY) || '[]'); } catch {}
 // 強化殘影 records live beside the ending gallery, kept across new games: best time and lowest level per boss
 let trialRec = {}; try { trialRec = JSON.parse(localStorage.getItem(TRIAL_KEY) || '{}') || {}; } catch {}
-const keepTrial = r => { const o = trialRec[r.id] || { n: 0, best: 1e9, lv: 1e9 }; o.n++; o.best = Math.min(o.best, r.time); o.lv = Math.min(o.lv, r.level); trialRec[r.id] = o; try { localStorage.setItem(TRIAL_KEY, JSON.stringify(trialRec)); } catch {} };
+const keepTrial = r => { if (r.assist) return; const o = trialRec[r.id] || { n: 0, best: 1e9, lv: 1e9 }; o.n++; o.best = Math.min(o.best, r.time); o.lv = Math.min(o.lv, r.level); trialRec[r.id] = o; try { localStorage.setItem(TRIAL_KEY, JSON.stringify(trialRec)); } catch {} };
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const unlock = ids => { for (const id of ids || []) if (!unlocked.includes(id) && ENDS.some(e => e.id === id)) unlocked.push(id); try { localStorage.setItem(END_KEY, JSON.stringify(unlocked)); } catch {} };
 
@@ -468,7 +471,7 @@ const ui = {
   trial(r) { keepTrial(r); renderTrials(); },
   prompt(t) { const p = $('prompt'); if (t) { p.innerHTML = '<kbd>' + (touchMode ? '互動' : padOn ? 'A' : 'E') + '</kbd>'; p.append(t); p.style.display = 'block'; } else p.style.display = 'none'; },
 };
-const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach });
+const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });
 // image-based ambient light from the sky dome, so metal and cloth pick up the fog colour
 try {
   const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene(); es.add(game.sky.clone());
@@ -661,7 +664,7 @@ $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.h
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
   const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
   const q = $('sQ'); q.value = String(S.q); q.addEventListener('change', () => { S.q = q.value === 'auto' ? 'auto' : +q.value; applyQ(); saveSettings(); });
-  chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
+  chk('sInv', 'inv'); chk('sCoach', 'coach', () => (game.W.coach = S.coach)); chk('sAssist', 'assist', () => (game.W.assist = S.assist)); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
 }
 let padStartPrev = false;
 function pollPausePad() { // Start resumes while paused (the normal pad read is off then)

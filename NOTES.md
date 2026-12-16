@@ -128,3 +128,8 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - 新手提示 setting (default on, env.coach): six once-only lessons fire when each first matters — lock (first foe closing in), dodge (first swing at you, time slows to 0.3 for 0.5 s), guard (after 2 clean hits taken), parry (after 2 blocks), heal (HP < 45% with oil), stamina (empty). Worded per input (keys / pad / touch). Remembered in the save (story.seen t_*).
 - The first husk on the path (0.5, -13) is gentle while lessons are on: 60% damage, +1.4 s between swings.
 - test/v15.mjs (12 checks); dom.mjs checks the lesson card and new settings defaults. v12 layout/pack checks updated for the move.
+
+## v16 — 輔助模式 (assist)
+- Setting 輔助模式 (off by default, env.assist / W.assist, switchable any time): damage reaching the player ×0.5 (guard stamina drain too, via hurtMul), parry window ×1.6 (200 → 320 ms).
+- 強化殘影 won with assist on at any moment during the fight: toast says 不計紀錄, the shell's keepTrial skips it, story.trials is untouched. Endings and everything else count normally.
+- test/v16.mjs (5 checks); dom.mjs checks the default.

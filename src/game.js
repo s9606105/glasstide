@@ -1002,7 +1002,7 @@ export function createGame(THREE, env = {}) {
   }
 
   // ------------------------------------------------------------ global feel state
-  const W = { time: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, flash: 0, over: null, coach: !!env.coach, coachHits: 0, stats: { deaths: 0, bossTries: 0, hitsLanded: 0, dmgTaken: 0 } };
+  const W = { time: 0, freeze: 0, slow: 1, slowT: 0, shake: 0, flash: 0, over: null, coach: !!env.coach, assist: !!env.assist, coachHits: 0, stats: { deaths: 0, bossTries: 0, hitsLanded: 0, dmgTaken: 0 } };
   function hitstop(s) { W.freeze = Math.max(W.freeze, s); }
   function shake(a) { W.shake = Math.min(1, W.shake + a); }
 
@@ -1650,7 +1650,7 @@ export function createGame(THREE, env = {}) {
     const T = { ...TRIAL, ...(TRIAL_BOSS[b.id] || {}) };
     b.trial = T; b.maxHp = Math.round(b.baseHp * T.hp); b.maxPoise = Math.round(b.basePoise * T.poise); b.dmgMul = T.dmg; W.hazMul = T.dmg;
     b.defeated = false; resetBoss(b); V.active = true;
-    story.trial = { id, t0: W.time, lv: levelOf(player.attrs), time: 0 };
+    story.trial = { id, t0: W.time, lv: levelOf(player.attrs), time: 0, assist: W.assist };
     player.pos.copy(V.pos).addScaledVector(V.dir, 3.2); player.yaw = yawTo(player.pos, b.pos); cam.yaw = player.yaw; cam.pitch = 0.3; setP('idle');
     player.hp = player.maxHp; player.st = player.maxSt; player.fp = player.maxFp; player.heals = player.maxHeals; player.lock = null;
     story.area = areaOf(player.pos.x, player.pos.z); atmo.k = [0, 0, 0]; atmo.k[story.area] = 1;
@@ -1663,6 +1663,10 @@ export function createGame(THREE, env = {}) {
     b.trial = null; b.dmgMul = null; W.hazMul = null; b.maxHp = b.baseHp || b.maxHp; b.maxPoise = b.basePoise || b.maxPoise;
     b.defeated = true; resetBoss(b); for (const v of veils) if (v.boss === b) v.active = false;
     if (!won || !T) return;
+    if (T.assist) { // a win with 輔助模式 on at any point is a win, not a record
+      call('trial', { id: b.id, name: b.name, time: T.time, level: T.lv, assist: true });
+      call('toast', '強化殘影散了：' + fmtTime(T.time) + '（輔助模式，不計紀錄）'); save(); return;
+    }
     const R = (story.trials = story.trials || {}), r = R[b.id] || { n: 0, best: Infinity, lv: Infinity }, first = !r.n;
     r.n++; r.best = Math.min(r.best, T.time); r.lv = Math.min(r.lv, T.lv); R[b.id] = r;
     call('trial', { id: b.id, name: b.name, time: T.time, level: T.lv, first, best: r.best, lowest: r.lv });
@@ -1934,7 +1938,7 @@ export function createGame(THREE, env = {}) {
   function damage(a, tg, h) {
     if (tg.kind === 'player') {
       if (guardFacing(tg, a)) {
-        if (a.kind !== 'fx' && W.time - tg.guardPressT <= tg.parryWin) return parry(a, tg);
+        if (a.kind !== 'fx' && W.time - tg.guardPressT <= tg.parryWin * (W.assist ? 1.6 : 1)) return parry(a, tg);
         return block(a, tg, h);
       }
       const dmg = Math.round(h.dmg * hurtMul(a));
@@ -2014,7 +2018,8 @@ export function createGame(THREE, env = {}) {
   }
   /** Guarded hit: chip damage + stamina drain; empty stamina breaks the guard. */
   /** Extra damage multiplier for hits on the player: elite mobs and 強化殘影 bosses (and their hazards). */
-  const hurtMul = a => (a.dmgMul || 1) * (a.kind === 'fx' ? W.hazMul || 1 : 1) * (a.novice && W.coach ? 0.6 : 1);
+  // 輔助模式 halves what reaches the player (guard stamina drain included, since block() scales by this too)
+  const hurtMul = a => (a.dmgMul || 1) * (a.kind === 'fx' ? W.hazMul || 1 : 1) * (a.novice && W.coach ? 0.6 : 1) * (W.assist ? 0.5 : 1);
   function block(a, p, h) {
     W.coachBlocks = (W.coachBlocks | 0) + 1;
     const m = Math.min(1.6, hurtMul(a)); // shields soak a boosted hit only partly
@@ -3029,6 +3034,7 @@ export function createGame(THREE, env = {}) {
     for (const v of veils) { v.mesh.visible = v.active && !!v.boss && !v.boss.defeated; v.mesh.material.opacity = 0.28 + Math.sin(W.time * 2 + v.pos.x) * 0.06; }
     if (rubble.mesh.visible && !rubble.active) { rubble.k = (rubble.k || 0) + realDt; rubble.mesh.position.y = -rubble.k * 2.2; if (rubble.k > 2) rubble.mesh.visible = false; }
     for (const L of lanterns) L.light.intensity = 16 + Math.sin(W.time * 9 + L.pos.z) * 2 + Math.sin(W.time * 23) * 1.5;
+    if (story.trial && W.assist) story.trial.assist = true;
     updateAtmosphere(realDt); updateStory(realDt); if (W.coach && !cine) coach();
     updateCamera(realDt, inp);
     sun.position.set(player.pos.x - 34, 30, player.pos.z + 24); sun.target.position.copy(player.pos); rim.position.set(player.pos.x + 26, 16, player.pos.z - 34); rim.target.position.copy(player.pos);

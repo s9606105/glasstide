@@ -12,7 +12,7 @@ const THREE = { ...THREE0, WebGLRenderer: FakeRenderer };
 // v10 phone checks. args: width height (default 740×360 landscape phone)
 const W = +process.argv[2] || 740, H = +process.argv[3] || 360;
 w.matchMedia = q => ({ matches: /coarse/.test(q), addEventListener() {} });
-const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/m,'').replace('const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach });', 'const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach }); window.__t = { game, ui };');
+const code = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/m,'').replace('const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist });', 'const game = createGame(THREE, { ui, sfx: AU.fx, coach: S.coach, assist: S.assist }); window.__t = { game, ui };');
 const fn = new Function('THREE','window','document','addEventListener','innerWidth','innerHeight','navigator','devicePixelRatio','performance','requestAnimationFrame','getComputedStyle','localStorage', code);
 try { fn(THREE, w, w.document, w.addEventListener.bind(w), W, H, w.navigator, 3, { now: ()=>Date.now() }, w.requestAnimationFrame, w.getComputedStyle, w.localStorage); } catch(e){ errors.push('init:'+e.stack); }
 let now=Date.now(); const tick=n=>{ for(let i=0;i<n;i++){ const f=rafs; rafs=[]; now+=16; f.forEach(cb=>{ try{cb(now)}catch(e){errors.push(e.stack)} }); } };
