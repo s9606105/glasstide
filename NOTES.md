@@ -116,3 +116,9 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - Each 幻壁 now leaks three quiet tells on its main-path face, no markers or text: a hairline crack that slowly breathes teal light (brighter within ~8 m), sea-air motes drifting out of the gap within 18 m, and a soft draft sound (AU.fx.draft) every 3–5 s within 5 m.
 - Tells stop when the wall breaks (cracks are children of the wall mesh). Motes save/restore the seeded rnd so runs stay deterministic.
 - test/v13.mjs: 18 checks (side, faint far / bright near, draft only near, stops when broken).
+
+## v14 — auto graphics quality (Ting, Dec 17: "讓他們自動去偵測調整畫質")
+- Static decor is merged per material per 40 m cell (115 chunks instead of ~10 world-sized meshes) so the GPU and the shadow pass skip what is off-screen or past the fog.
+- game.setQuality(0..2): low = fog ×0.62, no sun shadows, particles ×0.45, idle enemies sleep past 42 m; mid = fog ×0.82, particles ×0.75, 56 m; high = as before.
+- Shell: settings 畫質 自動/高/中/低 (saved). Auto starts from a device guess (desktop high; phone mid; phone with ≤3 GB or ≤4 cores low), sheds resolution when frames go over ~22 ms, then drops a tier; climbs back only after ~10 s of headroom, never above the guess. ` shows fps · resolution · tier.
+- test/v14.mjs (9 checks).

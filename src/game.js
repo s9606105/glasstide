@@ -133,16 +133,39 @@ export function createGame(THREE, env = {}) {
   // Decoration
   const decor = new THREE.Group(); scene.add(decor);
   const _tcd = {}; const TCd = (rt, rb) => _tcd[rt + '_' + rb] ||= new THREE.CylinderGeometry(rt, rb, 1, 6);
-  /** Merge every static decor mesh into one mesh per material: ~1000 draw calls → ~10. Time: O(vertices) once at load. */
+  /**
+   * Merge static decor into one mesh per material per 40 m cell: ~1000 draw calls → ~150, and each cell can be frustum- and
+   * distance-culled (one world-sized mesh never can, so the shadow pass used to redraw the whole coast every frame).
+   * @param {THREE.Group} group decor root @return {void} Time: O(vertices) once at load.
+   */
+  const chunks = []; const CELL = 40;
   function mergeStatic(group) {
     group.updateMatrixWorld(true);
-    const by = new Map();
-    group.traverse(o => { if (o.isMesh) { const k = o.material.uuid + (o.castShadow ? 's' : ''); if (!by.has(k)) by.set(k, { mat: o.material, cast: o.castShadow, list: [] }); by.get(k).list.push(o); } });
+    const by = new Map(), _p = new V3();
+    for (const top of group.children) { // cell by the prop's own origin so a tree or tower never splits across cells
+      top.getWorldPosition(_p); const cx = Math.floor(_p.x / CELL), cz = Math.floor(_p.z / CELL);
+      top.traverse(o => { if (o.isMesh) { const k = cx + ',' + cz + '|' + o.material.uuid + (o.castShadow ? 's' : ''); if (!by.has(k)) by.set(k, { mat: o.material, cast: o.castShadow, list: [] }); by.get(k).list.push(o); } });
+    }
     for (const b of by.values()) {
       const merged = mergeGeos(b.list.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return g.applyMatrix4(o.matrixWorld); }));
-      const m = new THREE.Mesh(merged, b.mat); m.castShadow = b.cast; m.receiveShadow = true; scene.add(m);
+      merged.computeBoundingSphere();
+      const m = new THREE.Mesh(merged, b.mat); m.castShadow = b.cast; m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
+      chunks.push({ m, c: merged.boundingSphere.center.clone(), r: merged.boundingSphere.radius });
     }
     scene.remove(group);
+  }
+  // quality tiers (0 low, 1 mid, 2 high): the shell picks one from the device and frame time; headless stays on high
+  const Q = { lvl: 2, fogMul: 1, part: 1, enemyFar: 70 };
+  /** @param {number} l 0..2 @return {number} the level applied */
+  function setQuality(l) {
+    l = clamp(l | 0, 0, 2); Q.lvl = l; Q.fogMul = [0.62, 0.82, 1][l]; Q.part = [0.45, 0.75, 1][l]; Q.enemyFar = [42, 56, 70][l];
+    sun.castShadow = l > 0; return l;
+  }
+  let chunkT = 0;
+  function cullChunks(dt) { // fog hides everything past fog.far anyway, so skip drawing it (and casting its shadow)
+    if ((chunkT -= dt) > 0) return; chunkT = 0.2;
+    const cp = cam.obj.position, far = scene.fog.far + 6;
+    for (const k of chunks) k.m.visible = Math.hypot(k.c.x - cp.x, k.c.z - cp.z) - k.r < far;
   }
   const glassMat = M(0x4f8f8a, { rough: 0.2, metal: 0.1, em: 0x0e2a28, op: 0.82 });
   const saltMat = M(0x8f9592), rustMat = M(0x6a3a24, { rough: 0.75, metal: 0.35 }), bronze = M(0x3c5f52, { rough: 0.5, metal: 0.55 }), stone = M(0x55565b), darkStone = M(0x2e2d31);
@@ -891,6 +914,7 @@ export function createGame(THREE, env = {}) {
   let partIdx = 0;
   /** @param {THREE.Vector3} p @param {number} n count @param {number} col hex @param {object} o speed/up/size/life/g */
   function burst(p, n, col, o = {}) {
+    if (Q.part < 1 && n > 2) n = Math.max(2, Math.round(n * Q.part));
     for (let i = 0; i < n; i++) {
       const q = FX.parts[partIdx]; const idx = partIdx; partIdx = (partIdx + 1) % NP;
       const sp = (o.speed ?? 5) * (0.4 + rnd() * 0.8), a = rnd() * TAU, b = (rnd() - 0.3) * (o.flat ? 0.3 : 1.4);
@@ -1787,7 +1811,7 @@ export function createGame(THREE, env = {}) {
     const num = key => ATM.reduce((s, A, i) => s + A[key] * atmo.k[i], 0);
     scene.fog.color.copy(blend('fog')); if (story.tint > 0) scene.fog.color.lerp(_c2.setHex(0x5f8f94), Math.min(1, story.tint));
     scene.background.copy(scene.fog.color); sky.material.uniforms.mid.value.copy(scene.fog.color);
-    scene.fog.near = num('near'); scene.fog.far = num('far');
+    scene.fog.near = num('near') * Q.fogMul; scene.fog.far = num('far') * Q.fogMul; cullChunks(dt);
     sun.color.copy(blend('sun')); sun.intensity = num('si'); hemi.color.copy(blend('hemi'));
     sky.material.uniforms.low.value.copy(blend('low')); sky.material.uniforms.top.value.copy(blend('top'));
     if (story.tint > 0) story.tint = Math.min(1, story.tint + dt * 0.25);
@@ -2922,7 +2946,7 @@ export function createGame(THREE, env = {}) {
     if (dt > 0) {
       updatePlayer(dt, inp);
       // far-away idle enemies sleep (hidden, not simulated) so three areas cost about one area per frame
-      for (const e of enemies) { const far = dist2D(e.pos, player.pos) > 70 && e.state === 'idle'; if (far) e.rig.root.visible = false; else if (!e.dead && !e.rig.root.visible) e.rig.root.visible = true; e.sleep = far; if (!far && !cine) updateEnemy(e, dt); }
+      for (const e of enemies) { const far = dist2D(e.pos, player.pos) > Q.enemyFar && e.state === 'idle'; if (far) e.rig.root.visible = false; else if (!e.dead && !e.rig.root.visible) e.rig.root.visible = true; e.sleep = far; if (!far && !cine) updateEnemy(e, dt); }
       for (const b of bosses) if ((b.state !== 'dormant' || dist2D(b.pos, player.pos) < 80) && (!cine || b.state === 'intro' || b.state === 'dead' || b.state === 'dormant')) b.upd(b, dt);
       updateFX(dt);
       // collisions
@@ -2997,7 +3021,7 @@ export function createGame(THREE, env = {}) {
 
   // ------------------------------------------------------------ public API
   return {
-    THREE, scene, camera: cam.obj, cam, sun, sky, player, enemies, W, FX, gate, gate2, walls, breakWall, loreSpots, loreCount, landmarks, HIDDEN, HROOM, veil, pickups, lanterns, walkSD, groundH, update, BA, PA, EA,
+    THREE, scene, camera: cam.obj, cam, sun, sky, setQuality, Q, chunks, player, enemies, W, FX, gate, gate2, walls, breakWall, loreSpots, loreCount, landmarks, HIDDEN, HROOM, veil, pickups, lanterns, walkSD, groundH, update, BA, PA, EA,
     hud() {
       const lt = player.lock && alive(player.lock) ? player.lock : null;
       return {

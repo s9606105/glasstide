@@ -1,0 +1,22 @@
+// v14: quality tiers + chunked static scenery (auto graphics for phones) — game side.
+import * as THREE from '/tmp/soulsdeps/node_modules/three/build/three.module.js';
+import { createGame } from '../src/game.js';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const g = createGame(THREE, { headless: true, ui: { toast() {}, bark() {} } }); g.W.noSave = true;
+const step = n => { for (let i = 0; i < n; i++) g.update(1 / 60, {}); };
+const vis = () => g.chunks.filter(k => k.m.visible).length;
+step(30);
+ok(g.chunks.length > 60 && g.chunks.length < 260, 'static scenery split into ' + g.chunks.length + ' cullable chunks');
+const hi = { fog: g.scene.fog.far, vis: vis() };
+ok(hi.vis < g.chunks.length, 'far chunks are skipped on high (' + hi.vis + '/' + g.chunks.length + ')');
+ok(g.sun.castShadow && g.Q.enemyFar === 70, 'high: shadows on, enemies wake at 70 m');
+g.setQuality(0); step(30);
+ok(g.scene.fog.far < hi.fog * 0.7, 'low: fog pulled in (' + hi.fog.toFixed(0) + ' → ' + g.scene.fog.far.toFixed(0) + ')');
+ok(vis() < hi.vis, 'low: fewer chunks drawn (' + vis() + ')');
+ok(!g.sun.castShadow && g.Q.enemyFar < 50, 'low: no shadows, enemies sleep sooner');
+const far = g.enemies.find(e => { const d = Math.hypot(e.pos.x - g.player.pos.x, e.pos.z - g.player.pos.z); return d > 45 && d < 65; });
+ok(!far || !far.rig.root.visible, 'low: an idle enemy ' + (far ? Math.round(Math.hypot(far.pos.x - g.player.pos.x, far.pos.z - g.player.pos.z)) + ' m away is hidden' : '(none in band)'));
+g.setQuality(2); step(30);
+ok(Math.abs(g.scene.fog.far - hi.fog) < 1 && g.sun.castShadow && vis() === hi.vis, 'back to high restores fog, shadows and chunks');
+ok(g.setQuality(7) === 2 && g.setQuality(-3) === 0, 'level is clamped to 0..2'); g.setQuality(2);
+console.log(fails ? fails + ' FAIL' : 'ALL PASS'); process.exit(fails ? 1 : 0);

@@ -129,6 +129,7 @@ body:not(.playing) #hud,body:not(.playing) #escHint{display:none}
 .tabs button[aria-selected=false]{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.3);box-shadow:none}
 .set{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:14px 12px;align-items:center;max-width:520px;margin:0 auto;font-size:15px}
 .set input[type=range]{width:100%;accent-color:var(--gold)}.set output{color:var(--gold);font-variant-numeric:tabular-nums}
+.set select{background:#141619;color:var(--ink,#ddd);border:1px solid #3a3f44;border-radius:6px;padding:4px 6px;font:inherit}
 .set input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
 .ends{display:grid;gap:10px}
 .end{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 14px;padding:12px 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
@@ -278,6 +279,7 @@ html,body{overscroll-behavior:none}
     <label for="sVol">音量</label><input id="sVol" type="range" min="0" max="1" step="0.05"><output id="oVol"></output>
     <label for="sInv">上下視角反轉</label><input id="sInv" type="checkbox"><span></span>
     <label for="sHint">顯示右上角提示</label><input id="sHint" type="checkbox"><span></span>
+    <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
 </div></div>
@@ -422,16 +424,39 @@ function createGame(THREE, env = {}) {
   // Decoration
   const decor = new THREE.Group(); scene.add(decor);
   const _tcd = {}; const TCd = (rt, rb) => _tcd[rt + '_' + rb] ||= new THREE.CylinderGeometry(rt, rb, 1, 6);
-  /** Merge every static decor mesh into one mesh per material: ~1000 draw calls → ~10. Time: O(vertices) once at load. */
+  /**
+   * Merge static decor into one mesh per material per 40 m cell: ~1000 draw calls → ~150, and each cell can be frustum- and
+   * distance-culled (one world-sized mesh never can, so the shadow pass used to redraw the whole coast every frame).
+   * @param {THREE.Group} group decor root @return {void} Time: O(vertices) once at load.
+   */
+  const chunks = []; const CELL = 40;
   function mergeStatic(group) {
     group.updateMatrixWorld(true);
-    const by = new Map();
-    group.traverse(o => { if (o.isMesh) { const k = o.material.uuid + (o.castShadow ? 's' : ''); if (!by.has(k)) by.set(k, { mat: o.material, cast: o.castShadow, list: [] }); by.get(k).list.push(o); } });
+    const by = new Map(), _p = new V3();
+    for (const top of group.children) { // cell by the prop's own origin so a tree or tower never splits across cells
+      top.getWorldPosition(_p); const cx = Math.floor(_p.x / CELL), cz = Math.floor(_p.z / CELL);
+      top.traverse(o => { if (o.isMesh) { const k = cx + ',' + cz + '|' + o.material.uuid + (o.castShadow ? 's' : ''); if (!by.has(k)) by.set(k, { mat: o.material, cast: o.castShadow, list: [] }); by.get(k).list.push(o); } });
+    }
     for (const b of by.values()) {
       const merged = mergeGeos(b.list.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return g.applyMatrix4(o.matrixWorld); }));
-      const m = new THREE.Mesh(merged, b.mat); m.castShadow = b.cast; m.receiveShadow = true; scene.add(m);
+      merged.computeBoundingSphere();
+      const m = new THREE.Mesh(merged, b.mat); m.castShadow = b.cast; m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
+      chunks.push({ m, c: merged.boundingSphere.center.clone(), r: merged.boundingSphere.radius });
     }
     scene.remove(group);
+  }
+  // quality tiers (0 low, 1 mid, 2 high): the shell picks one from the device and frame time; headless stays on high
+  const Q = { lvl: 2, fogMul: 1, part: 1, enemyFar: 70 };
+  /** @param {number} l 0..2 @return {number} the level applied */
+  function setQuality(l) {
+    l = clamp(l | 0, 0, 2); Q.lvl = l; Q.fogMul = [0.62, 0.82, 1][l]; Q.part = [0.45, 0.75, 1][l]; Q.enemyFar = [42, 56, 70][l];
+    sun.castShadow = l > 0; return l;
+  }
+  let chunkT = 0;
+  function cullChunks(dt) { // fog hides everything past fog.far anyway, so skip drawing it (and casting its shadow)
+    if ((chunkT -= dt) > 0) return; chunkT = 0.2;
+    const cp = cam.obj.position, far = scene.fog.far + 6;
+    for (const k of chunks) k.m.visible = Math.hypot(k.c.x - cp.x, k.c.z - cp.z) - k.r < far;
   }
   const glassMat = M(0x4f8f8a, { rough: 0.2, metal: 0.1, em: 0x0e2a28, op: 0.82 });
   const saltMat = M(0x8f9592), rustMat = M(0x6a3a24, { rough: 0.75, metal: 0.35 }), bronze = M(0x3c5f52, { rough: 0.5, metal: 0.55 }), stone = M(0x55565b), darkStone = M(0x2e2d31);
@@ -1180,6 +1205,7 @@ function createGame(THREE, env = {}) {
   let partIdx = 0;
   /** @param {THREE.Vector3} p @param {number} n count @param {number} col hex @param {object} o speed/up/size/life/g */
   function burst(p, n, col, o = {}) {
+    if (Q.part < 1 && n > 2) n = Math.max(2, Math.round(n * Q.part));
     for (let i = 0; i < n; i++) {
       const q = FX.parts[partIdx]; const idx = partIdx; partIdx = (partIdx + 1) % NP;
       const sp = (o.speed ?? 5) * (0.4 + rnd() * 0.8), a = rnd() * TAU, b = (rnd() - 0.3) * (o.flat ? 0.3 : 1.4);
@@ -2076,7 +2102,7 @@ function createGame(THREE, env = {}) {
     const num = key => ATM.reduce((s, A, i) => s + A[key] * atmo.k[i], 0);
     scene.fog.color.copy(blend('fog')); if (story.tint > 0) scene.fog.color.lerp(_c2.setHex(0x5f8f94), Math.min(1, story.tint));
     scene.background.copy(scene.fog.color); sky.material.uniforms.mid.value.copy(scene.fog.color);
-    scene.fog.near = num('near'); scene.fog.far = num('far');
+    scene.fog.near = num('near') * Q.fogMul; scene.fog.far = num('far') * Q.fogMul; cullChunks(dt);
     sun.color.copy(blend('sun')); sun.intensity = num('si'); hemi.color.copy(blend('hemi'));
     sky.material.uniforms.low.value.copy(blend('low')); sky.material.uniforms.top.value.copy(blend('top'));
     if (story.tint > 0) story.tint = Math.min(1, story.tint + dt * 0.25);
@@ -3211,7 +3237,7 @@ function createGame(THREE, env = {}) {
     if (dt > 0) {
       updatePlayer(dt, inp);
       // far-away idle enemies sleep (hidden, not simulated) so three areas cost about one area per frame
-      for (const e of enemies) { const far = dist2D(e.pos, player.pos) > 70 && e.state === 'idle'; if (far) e.rig.root.visible = false; else if (!e.dead && !e.rig.root.visible) e.rig.root.visible = true; e.sleep = far; if (!far && !cine) updateEnemy(e, dt); }
+      for (const e of enemies) { const far = dist2D(e.pos, player.pos) > Q.enemyFar && e.state === 'idle'; if (far) e.rig.root.visible = false; else if (!e.dead && !e.rig.root.visible) e.rig.root.visible = true; e.sleep = far; if (!far && !cine) updateEnemy(e, dt); }
       for (const b of bosses) if ((b.state !== 'dormant' || dist2D(b.pos, player.pos) < 80) && (!cine || b.state === 'intro' || b.state === 'dead' || b.state === 'dormant')) b.upd(b, dt);
       updateFX(dt);
       // collisions
@@ -3286,7 +3312,7 @@ function createGame(THREE, env = {}) {
 
   // ------------------------------------------------------------ public API
   return {
-    THREE, scene, camera: cam.obj, cam, sun, sky, player, enemies, W, FX, gate, gate2, walls, breakWall, loreSpots, loreCount, landmarks, HIDDEN, HROOM, veil, pickups, lanterns, walkSD, groundH, update, BA, PA, EA,
+    THREE, scene, camera: cam.obj, cam, sun, sky, setQuality, Q, chunks, player, enemies, W, FX, gate, gate2, walls, breakWall, loreSpots, loreCount, landmarks, HIDDEN, HROOM, veil, pickups, lanterns, walkSD, groundH, update, BA, PA, EA,
     hud() {
       const lt = player.lock && alive(player.lock) ? player.lock : null;
       return {
@@ -3335,8 +3361,10 @@ if (COARSE) renderer.shadowMap.autoUpdate = false;
 let shadowFrame = 0;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
 // adaptive resolution: keeps frame time steady on weaker GPUs (input latency matters more than pixels)
-const PERF = { dpr: Math.min(devicePixelRatio || 1, COARSE ? 1.25 : 1.75), max: Math.min(devicePixelRatio || 1, COARSE ? 1.6 : 1.75), acc: 0, n: 0, shadowsOff: false, fps: 0 };
-renderer.setPixelRatio(PERF.dpr);
+const PERF = { dpr: 1, max: 1, min: 1, acc: 0, n: 0, fps: 0, tier: 2, guess: 2, cool: 0, good: 0, auto: true };
+// first guess from the device; auto mode then moves it by measured frame time (resolution first, then the tier)
+const QNAME = ['低', '中', '高'];
+PERF.guess = !COARSE ? 2 : ((navigator.deviceMemory || 4) <= 3 || (navigator.hardwareConcurrency || 4) <= 4 ? 0 : 1);
 
 // ---------------- audio: everything synthesized at runtime (original sounds, no samples)
 const AU = (() => {
@@ -3412,7 +3440,7 @@ const AU = (() => {
 
 // ---------------- settings + unlocked endings (kept across new games)
 const SET_KEY = 'glasstide.settings', END_KEY = 'glasstide.endings', TRIAL_KEY = 'glasstide.trials';
-const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true };
+const S = { sens: 1, pad: 1, vol: 1, inv: false, hint: true, q: 'auto' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(SET_KEY) || '{}')); } catch {}
 const saveSettings = () => { try { localStorage.setItem(SET_KEY, JSON.stringify(S)); } catch {} };
 AU.setVolume(S.vol);
@@ -3672,6 +3700,7 @@ $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.h
   const bind = (id, key, fmt, apply) => { const i = $(id), o = $('o' + id.slice(1)); i.value = S[key]; const show = () => (o.textContent = fmt(+i.value)); show(); i.addEventListener('input', () => { S[key] = +i.value; show(); apply && apply(); saveSettings(); }); };
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
   const chk = (id, key, apply) => { const i = $(id); i.checked = S[key]; i.addEventListener('change', () => { S[key] = i.checked; apply && apply(); saveSettings(); }); };
+  const q = $('sQ'); q.value = String(S.q); q.addEventListener('change', () => { S.q = q.value === 'auto' ? 'auto' : +q.value; applyQ(); saveSettings(); });
   chk('sInv', 'inv'); chk('sHint', 'hint', () => ($('escHint').style.display = S.hint ? '' : 'none')); $('escHint').style.display = S.hint ? '' : 'none';
 }
 let padStartPrev = false;
@@ -3684,18 +3713,34 @@ $('toTitle').addEventListener('click', () => { try { localStorage.setItem(SAVE_K
 
 // ---------------- loop
 function resize() { renderer.setSize(innerWidth, innerHeight, false); game.setAspect(innerWidth / innerHeight); }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); resize(); applyQ();
 let last = performance.now(), titleT = 0;
 function perfTick(ms) {
   PERF.acc += ms; PERF.n++;
   if (PERF.n < 45) return;
   const avg = PERF.acc / PERF.n; PERF.fps = Math.round(1000 / avg); PERF.acc = PERF.n = 0;
-  if (fpsEl.style.display !== 'none') fpsEl.textContent = PERF.fps + ' fps · ' + PERF.dpr.toFixed(2) + 'x';
-  if (avg > 22) {
-    if (PERF.dpr > 0.75) { PERF.dpr = Math.max(0.75, PERF.dpr - 0.25); renderer.setPixelRatio(PERF.dpr); resize(); }
-    else if (!PERF.shadowsOff) { PERF.shadowsOff = true; game.sun.castShadow = false; }
-  } else if (avg < 14 && PERF.dpr < PERF.max) { PERF.dpr = Math.min(PERF.max, PERF.dpr + 0.25); renderer.setPixelRatio(PERF.dpr); resize(); }
+  if (fpsEl.style.display !== 'none') fpsEl.textContent = PERF.fps + ' fps · ' + PERF.dpr.toFixed(2) + 'x · ' + QNAME[PERF.tier] + (PERF.auto ? ' auto' : '');
+  PERF.cool = Math.max(0, PERF.cool - avg * 45 / 1000);
+  if (avg > 22) { // under ~45 fps: shed pixels, then (auto only) drop a tier
+    PERF.good = 0;
+    if (PERF.dpr > PERF.min) { PERF.dpr = Math.max(PERF.min, PERF.dpr - 0.25); renderer.setPixelRatio(PERF.dpr); resize(); }
+    else if (PERF.auto && PERF.tier > 0) { setTier(PERF.tier - 1); PERF.cool = 20; }
+  } else if (avg < 14) {
+    if (PERF.dpr < PERF.max) { PERF.dpr = Math.min(PERF.max, PERF.dpr + 0.25); renderer.setPixelRatio(PERF.dpr); resize(); }
+    // climb back a tier only after ~10 s of headroom and never above the device guess, so it doesn't flip-flop
+    else if (PERF.auto && PERF.tier < PERF.guess && avg < 12 && !PERF.cool && ++PERF.good >= 12) { PERF.good = 0; setTier(PERF.tier + 1); }
+  } else PERF.good = 0;
 }
+/** Apply a quality tier: pixel ratio range, shadow filter, fog reach, particle density. @param {number} t 0..2 */
+function setTier(t) {
+  PERF.tier = game.setQuality(t); const dp = devicePixelRatio || 1;
+  PERF.max = Math.min(dp, [1, COARSE ? 1.35 : 1.5, COARSE ? 1.6 : 1.75][t]); PERF.min = [0.6, 0.75, 0.85][t];
+  PERF.dpr = Math.min(PERF.max, Math.max(PERF.min, PERF.dpr > 1.01 && PERF.dpr <= PERF.max ? PERF.dpr : PERF.max));
+  renderer.shadowMap.type = t === 2 && !COARSE ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; renderer.shadowMap.needsUpdate = true;
+  renderer.setPixelRatio(PERF.dpr); resize(); PERF.acc = PERF.n = 0;
+  const o = $('oQ'); if (o) o.textContent = PERF.auto ? QNAME[t] : '';
+}
+function applyQ() { PERF.auto = S.q === 'auto'; setTier(PERF.auto ? PERF.guess : S.q); }
 const fpsEl = document.createElement('div'); fpsEl.id = 'fps'; fpsEl.style.display = 'none'; document.body.append(fpsEl);
 addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.repeat) fpsEl.style.display = fpsEl.style.display === 'none' ? 'block' : 'none'; });
 let prevNow = 0;
