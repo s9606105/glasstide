@@ -83,6 +83,11 @@ export function createGame(THREE, env = {}) {
   /** Which area a point belongs to (for titles, atmosphere and spawns). @return {number} 0|1|2 */
   const areaOf = (x, z) => (z > -103 ? 0 : z > -172 ? 1 : 2);
   const SHORT = [[-16, -44, -16, -6, 2.6], [-16, -6, -3, -1, 2.6]];
+  // v11: three small rooms hidden behind illusory walls (one per area), and a second one-way shortcut
+  // from the lower stair back up to the oil-bottle room beside the cloister.
+  const HIDDEN = [[5, -8, 16, -9, 1.8], [-20, -124, -32, -126, 1.8], [3, -222, -9, -224, 1.8]];
+  const HROOM = [[19, -9, 3.5], [-35, -127, 3.5], [-12, -225, 3.5]];
+  const SHORT2 = [[-1, -136, 3, -150, 2.4], [3, -150, 3, -189, 2.4]];
   function sdSeg(px, pz, ax, az, bx, bz, r) {
     const dx = bx - ax, dz = bz - az, t = clamp(((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz), 0, 1);
     return Math.hypot(px - ax - dx * t, pz - az - dz * t) - r;
@@ -92,6 +97,9 @@ export function createGame(THREE, env = {}) {
     let d = 1e9;
     for (const s of SEGS) d = Math.min(d, sdSeg(x, z, ...s));
     for (const s of SHORT) d = Math.min(d, sdSeg(x, z, ...s));
+    for (const s of SHORT2) d = Math.min(d, sdSeg(x, z, ...s));
+    for (const s of HIDDEN) d = Math.min(d, sdSeg(x, z, ...s));
+    for (const c of HROOM) d = Math.min(d, Math.hypot(x - c[0], z - c[1]) - c[2]);
     for (const c of CIRC) d = Math.min(d, Math.hypot(x - c[0], z - c[1]) - c[2]);
     return d;
   }
@@ -215,6 +223,24 @@ export function createGame(THREE, env = {}) {
   // 潮心鐘 hangs over the last area; fog-free so it reads as a silhouette in the sky from the whole coast
   const skyBell = J(scene, 8, 62, -300); skyBell.rotation.set(0.22, 0, 0.3);
   { const m = bell(skyBell, 30, new THREE.MeshStandardMaterial({ color: 0x3d4d4b, emissive: 0x1a2423, roughness: 0.6, flatShading: true, fog: false })); m.castShadow = false; skyBell.userData.noRaster = true; }
+  // v11 landmarks: fog-free silhouettes so each area has something to steer by
+  const landmarks = [];
+  {
+    const sil = new THREE.MeshStandardMaterial({ color: 0x2b3335, emissive: 0x111818, roughness: 0.8, flatShading: true, fog: false });
+    // 舊燈塔: a dead lighthouse on the east cliffs of the shore, one window still faintly lit
+    const lh = J(scene, 52, 0, -78); lh.userData.noRaster = true;
+    P(lh, new THREE.CylinderGeometry(2.2, 3.4, 30, 8), sil, 0, 15, 0); P(lh, G.cyl, sil, 0, 30.4, 0, 3.4, 0.8, 3.4);
+    P(lh, new THREE.CylinderGeometry(1.6, 2, 4, 8, 1, true), sil, 0, 32.8, 0, 1, 1, 1, 0.18, 0, 0.1);
+    P(lh, G.cone, sil, 0.6, 36, 0.3, 2.2, 3, 2.2, 0.45, 0, 0.3);
+    const win = new THREE.MeshBasicMaterial({ color: 0xffa24a, fog: false, transparent: true, opacity: 0.8 });
+    P(lh, G.box, win, 0, 33, 1.75, 0.9, 1.4, 0.1); P(lh, G.box, win, -1.1, 21, 2.5, 0.4, 0.9, 0.1);
+    lh.traverse(m => { m.castShadow = false; m.receiveShadow = false; });
+    landmarks.push({ id: 'lighthouse', name: '舊燈塔', group: lh, win });
+    // 沉鐘: a bell the size of a house, half sunk in the cliffs west of the cloister
+    const sb = J(scene, -84, -7, -128); sb.rotation.set(0.55, 0.4, -0.35); sb.userData.noRaster = true;
+    const m = bell(sb, 24, sil); m.castShadow = false;
+    landmarks.push({ id: 'sunkbell', name: '沉鐘', group: sb });
+  }
 
   // ------------------------------------------------------------ interactables
   const lanterns = [
@@ -249,6 +275,81 @@ export function createGame(THREE, env = {}) {
     for (let i = 0; i < 9; i++) P(g, G.dode, i % 3 ? stone : darkStone, -4 + i, 0.6 + (i % 2) * 0.9, (rnd() - 0.5) * 0.8, 1.1 + rnd() * 0.5, 1.2 + rnd() * 1.4, 1, rnd(), rnd(), rnd());
     const sh = J(g, 0, 2.2, 0.4); sh.rotation.set(1.4, 0, 0.2); bell(sh, 3.2, bronze);
   }
+  // v11 illusory walls (幻壁): look like the cliff face, shatter when struck, hide a small room each
+  const wallMat = M(0x676c6a), wallMat2 = M(0x3f5551);
+  const walls = [[6.7, -8.2], [-20.9, -124.2], [2.2, -222.2]].map(([x, z], i) => {
+    const w = { id: 'w' + i, pos: new V3(x, 0, z), hx: 0.5, hz: 2.5, active: true, k: 0 };
+    const g = J(scene, x, 0, z); w.mesh = g;
+    // hash, not rnd(): keeps the seeded random stream (boss choices, decor) identical to earlier versions
+    const q = k => hash(i * 7.31 + k, z + k * 3.7);
+    for (let j = 0; j < 7; j++) P(g, G.dode, j % 3 ? wallMat : wallMat2, (q(j) - 0.5) * 0.5, 0.8 + (j % 3) * 1.6, -2.2 + (j % 4) * 1.45, 1 + q(j + 9) * 0.4, 1.2 + q(j + 17) * 0.8, 1.1 + q(j + 23) * 0.4, q(j + 31) * 3, q(j + 37) * 3, q(j + 41) * 3);
+    return w;
+  });
+  /** Break a 幻壁: fx, sound, save. @param {object} w */
+  function breakWall(w) {
+    if (!w.active) return;
+    w.active = false; w.k = 0;
+    const c = w.pos.clone().setY(1.6);
+    burst(c, 40, 0x9fd8d0, { speed: 7, size: 0.1, life: 0.7 }); impact(c, 0xcff6ef, 1.6); shake(0.35); sfx.illusion();
+    call('toast', '牆是假的。後面藏著一條路'); save();
+  }
+  /** Player swings that reach a 幻壁 break it. Time: O(walls × hits) */
+  function hitWalls(p, def, t0, t1) {
+    if (!def.hits) return;
+    for (const w of walls) {
+      if (!w.active) continue;
+      for (const h of def.hits) {
+        if (t1 < h.t0 || t0 > h.t1) continue;
+        const dx = Math.max(Math.abs(p.pos.x - w.pos.x) - w.hx, 0), dz = Math.max(Math.abs(p.pos.z - w.pos.z) - w.hz, 0);
+        if (Math.hypot(dx, dz) > h.range * (p.reach || 1) + 0.3) continue;
+        const cx = clamp(p.pos.x, w.pos.x - w.hx, w.pos.x + w.hx), cz = clamp(p.pos.z, w.pos.z - w.hz, w.pos.z + w.hz);
+        if (h.arc < 360 && Math.hypot(cx - p.pos.x, cz - p.pos.z) > 0.3 && Math.abs(wrap(Math.atan2(cx - p.pos.x, cz - p.pos.z) - p.yaw)) > h.arc * Math.PI / 360 + 0.35) continue;
+        breakWall(w); break;
+      }
+    }
+  }
+  // v11 second shortcut: iron gate on the hidden passage, opens only from the stair side (south)
+  const gate2 = { pos: new V3(3, 0, -176), hx: 2.7, hz: 0.45, open: false, k: 0 };
+  {
+    const g = J(scene, gate2.pos.x, 0, gate2.pos.z);
+    P(g, G.box, darkStone, -2.8, 2.2, 0, 0.7, 4.4, 1); P(g, G.box, darkStone, 2.8, 2.2, 0, 0.7, 4.4, 1);
+    const door = J(g, 0, 0, 0);
+    for (let i = -2; i <= 2; i++) P(door, G.box, rustMat, i * 1.0, 1.8, 0, 0.18, 3.6, 0.18);
+    P(door, G.box, rustMat, 0, 3.4, 0, 5, 0.2, 0.2); P(door, G.box, rustMat, 0, 0.8, 0, 5, 0.2, 0.2);
+    gate2.door = door;
+  }
+  // v11 lore placed in the world: messages scratched into the ice and the remains of lamplighters who came before
+  const LORE = [
+    ['tide', 'mark', 2, -15, '海不是死了，是睡著了。所以這裡的浪，都停在半空中。', 'eerie'],
+    ['echoA', 'mark', 3.8, -11.5, '這面崖壁的回聲不對……砍一刀試試？', 'eerie'],
+    ['remA', 'rem', 17.8, -9, '抱著空燈的遺骸。旁邊刻著：「最後一瓶油，留給走得比我遠的人。別學我，太早停下來。」', 'sad'],
+    ['shell', 'mark', -13.5, -61, '鳴殼原本是一口鐘。被敲壞以後，它就一直痛著響。', 'sad'],
+    ['cloister', 'mark', -18.5, -110, '迴廊的鐘以前一天響三次：漲潮、退潮，還有有人回家的時候。', 'touch'],
+    ['echoB', 'mark', -18, -129, '潮做的牆，一碰就碎。迴廊裡不只一面。', 'eerie'],
+    ['remB', 'rem', -36.2, -127, '鐘匠的遺骸。工具袋裡夾著字條：「鐘不是用來叫醒誰的，是讓人知道時間還在走。」', 'touch'],
+    ['mirror', 'mark', -29, -158.5, '鏡庭裡的那位，只是怕被忘記。她照出來的，都是你自己。', 'eerie'],
+    ['tomb', 'mark', 16, -213, '歐德林替每個淹死的人插一把劍。劍不夠了，他就把自己的也插了下去。', 'sad'],
+    ['echoC', 'mark', 5, -218.5, '最後一段路旁，有個點燈人不想被找到。', 'eerie'],
+    ['remC', 'rem', -13.2, -225, '面朝潮心鐘的遺骸。刻字只寫了一半：「赫爾，我們不怪你，我們只是」', 'sad'],
+    ['door', 'mark', 3, -181, '這扇門只從潮心階這一側開。走過的人，替後來的人開。', 'touch'],
+    ['bell', 'mark', 6, -236, '第一個燈芯人敲響了鐘，海就睡了。從那天起，他再也沒睡過。', 'sad'],
+  ];
+  const runeMat = M(0xffd9a0, { em: 0xff9a3a, ei: 1.6, clone: true }), runeRead = M(0x8a7a66, { em: 0x3a2a1a, ei: 0.6 }), bone = M(0xb7ad98);
+  const loreSpots = LORE.map(([id, kind, x, z, text, mood]) => {
+    const s = { id, kind, pos: new V3(x, 0, z), text, mood, who: kind === 'rem' ? '點燈人的遺骸' : '冰上的刻字' };
+    const g = J(scene, x, 0.02, z); s.mesh = g;
+    if (kind === 'rem') {
+      P(g, G.sph, rag, 0, 0.18, 0, 0.55, 0.28, 0.45); P(g, G.sph, bone, 0.32, 0.35, 0.1, 0.16, 0.15, 0.17);
+      P(g, G.box, rustMat, -0.45, 0.22, 0.2, 0.16, 0.34, 0.16, 0, 0, 0.9); P(g, G.box, deadWood, 0.1, 0.1, -0.35, 0.05, 0.05, 0.7, 0, 0.6, 0);
+      s.glow = P(g, G.oct, runeMat, -0.45, 0.42, 0.2, 0.07, 0.1, 0.07);
+    } else {
+      s.glow = P(g, G.cyl6, runeMat, 0, 0, 0, 0.55, 0.02, 0.55);
+      for (let j = 0; j < 3; j++) P(g, G.box, darkStone, -0.25 + j * 0.25, 0.02, (j - 1) * 0.08, 0.06, 0.02, 0.42, 0, j * 0.7, 0);
+    }
+    g.traverse(m => { m.castShadow = false; });
+    return s;
+  });
+  const loreCount = () => loreSpots.filter(s => story.seen['r_' + s.id]).length;
   /** Mist walls. dir = the way the player walks through; each one belongs to a boss. */
   const veils = [];
   function addVeil(x, z, dir, w) {
@@ -272,6 +373,9 @@ export function createGame(THREE, env = {}) {
     { id: 'sp_blaze', name: '燈術「燈刃」', desc: '武器帶火 30 秒（Esc → 裝備）', pos: new V3(-16, 0, -136), gear: true },
     { id: 'w_spear', name: '鏡槍', desc: '新武器，需要靈巧 12（Esc → 裝備）', pos: new V3(-13, 0, -157), gear: true },
     { id: 'w_maul', name: '沉鐘槌', desc: '新武器，需要鐵骨 14（Esc → 裝備）', pos: new V3(-13, 0, -172), gear: true },
+    { id: 'oil3', name: '燈油瓶', desc: '補血次數上限 +1', pos: new V3(20.6, 0, -9.6) },
+    { id: 'vital2', name: '鐘匠的燈芯', desc: '生命上限 +20', pos: new V3(-33.6, 0, -127.6) },
+    { id: 'shards3', name: '一大袋潮晶', desc: '潮晶 +1500', pos: new V3(-10.6, 0, -225.6) },
   ];
   for (const p of pickups) {
     const g = J(scene, p.pos.x, 0.5, p.pos.z);
@@ -1346,6 +1450,9 @@ export function createGame(THREE, env = {}) {
    *  lamplighter, so ×2.5 HP and ×2.2 damage keep the fight about as long and as deadly as a level-1 first meeting,
    *  while the speed-up, more delays/branches and one extra move per boss keep it a test of reading, not of numbers. */
   const TRIAL = { hp: 1.5, dmg: 1.9, poise: 1.1, spd: 1, rec: 1.3, think: 1.3, mix: 1.3 };
+  /** Per-boss echo overrides. 赫爾 already has the densest moveset (fire rings + the echo-only pyre), so the global
+   *  boost made his echo unwinnable (level-90 bot 0/80); these values give the bot ~4/64 wins and often leave him under 30%. */
+  const TRIAL_BOSS = { hel: { hp: 1.15, dmg: 1.4, mix: 1.1, think: 1.1 } };
   /** Echo speed: wind-ups stay almost readable (×spd), recoveries after the last hit and the pause between attacks
    *  are much shorter (×rec, ×think), so punish windows shrink and strings come back to back. */
   const atkEnd = a => a._end ?? (a._end = Math.max(0, ...(a.hits || []).map(h => h.t1), ...(a.events || []).map(e => e.t + 0.25)));
@@ -1364,7 +1471,8 @@ export function createGame(THREE, env = {}) {
     if (!b || !b.defeated || !trialsOpen() || W.over || story.trial || story.echo || bosses.some(x => x.active && !x.defeated)) return false;
     const V = veils.find(v => v.boss === b); if (!V) return false;
     b.baseHp = b.baseHp || b.maxHp; b.basePoise = b.basePoise || b.maxPoise;
-    b.trial = TRIAL; b.maxHp = Math.round(b.baseHp * TRIAL.hp); b.maxPoise = Math.round(b.basePoise * TRIAL.poise); b.dmgMul = TRIAL.dmg; W.hazMul = TRIAL.dmg;
+    const T = { ...TRIAL, ...(TRIAL_BOSS[b.id] || {}) };
+    b.trial = T; b.maxHp = Math.round(b.baseHp * T.hp); b.maxPoise = Math.round(b.basePoise * T.poise); b.dmgMul = T.dmg; W.hazMul = T.dmg;
     b.defeated = false; resetBoss(b); V.active = true;
     story.trial = { id, t0: W.time, lv: levelOf(player.attrs), time: 0 };
     player.pos.copy(V.pos).addScaledVector(V.dir, 3.2); player.yaw = yawTo(player.pos, b.pos); cam.yaw = player.yaw; cam.pitch = 0.3; setP('idle');
@@ -1582,7 +1690,7 @@ export function createGame(THREE, env = {}) {
   /** Serializable progress. @return {object} */
   function saveData() {
     return { v: 1, at: Date.now(), lit: lanterns.filter(l => l.lit).map(l => l.id), rest: player.rest.id, defeated: bosses.filter(b => b.defeated || b.trial || (b === hel && story.echo)).map(b => b.id), trials: { ...story.trials }, surrenders: story.surrenders | 0,
-      taken: pickups.filter(p => p.taken).map(p => p.id), gate: gate.open, pl: { attrs: { ...player.attrs }, wpn: player.wpn, spell: player.spell }, shards: player.shards, dropped: player.dropped ? { x: player.dropped.pos.x, z: player.dropped.pos.z, n: player.dropped.n } : null,
+      taken: pickups.filter(p => p.taken).map(p => p.id), gate: gate.open, gate2: gate2.open, walls: walls.filter(w => !w.active).map(w => w.id), pl: { attrs: { ...player.attrs }, wpn: player.wpn, spell: player.spell }, shards: player.shards, dropped: player.dropped ? { x: player.dropped.pos.x, z: player.dropped.pos.z, n: player.dropped.n } : null,
       seen: Object.keys(story.seen), flags: { ...story.flags }, talk: { ...story.talk }, endings: story.endings.slice(), altar: bellAltar.ready, stats: { ...W.stats } };
   }
   function save() { story.saveT = 0; if (!W.noSave) call('save', saveData()); }
@@ -1599,9 +1707,10 @@ export function createGame(THREE, env = {}) {
     player.bonusHp = 0; player.owned = ['blade']; player.spells = [];
     for (const p of pickups) { p.taken = d.taken.includes(p.id); p.mesh.visible = !p.taken; if (p.taken) applyPickup(p.id, false); }
     recalc(true); equip(player.owned.includes(pl.wpn) ? pl.wpn : 'blade'); player.spell = player.spells[pl.spell] ? pl.spell : 0;
-    gate.open = !!d.gate; gate.k = gate.open ? 1 : 0; player.shards = d.shards | 0;
+    gate.open = !!d.gate; gate.k = gate.open ? 1 : 0; gate2.open = !!d.gate2; gate2.k = gate2.open ? 1 : 0;
+    for (const w of walls) { w.active = !(d.walls || []).includes(w.id); w.k = w.active ? 0 : 1; w.mesh.visible = w.active; w.mesh.scale.setScalar(1); w.mesh.position.y = 0; } player.shards = d.shards | 0;
     player.dropped = d.dropped ? { pos: new V3(d.dropped.x, 0, d.dropped.z), n: d.dropped.n } : null;
-    story.seen = Object.fromEntries((d.seen || []).map(k => [k, true])); story.flags = d.flags || {}; story.talk = d.talk || {}; story.endings = d.endings || []; story.surrenders = d.surrenders | 0; story.echo = false; story.trial = null; story.trials = d.trials && typeof d.trials === 'object' ? d.trials : {};
+    story.seen = Object.fromEntries((d.seen || []).map(k => [k, true])); for (const s of loreSpots) s.glow.material = story.seen['r_' + s.id] ? runeRead : runeMat; story.flags = d.flags || {}; story.talk = d.talk || {}; story.endings = d.endings || []; story.surrenders = d.surrenders | 0; story.echo = false; story.trial = null; story.trials = d.trials && typeof d.trials === 'object' ? d.trials : {};
     bellAltar.ready = hel.defeated; Object.assign(W.stats, d.stats || {});
     player.hp = player.maxHp; respawn(); story.area = areaOf(player.pos.x, player.pos.z); atmo.k = [0, 0, 0]; atmo.k[story.area] = 1;
     return true;
@@ -1857,6 +1966,8 @@ export function createGame(THREE, env = {}) {
     for (const L of lanterns) { const dl = dist2D(player.pos, L.pos); if (dl < 2.4 && dl <= dn) return L.lit ? { type: 'rest', L, text: '休息（' + L.name + '）' } : { type: 'light', L, text: '點亮潮燈' }; }
     if (dn < 2.3) return { type: 'talk', text: '交談（' + npc.name + '）' };
     for (const p of pickups) if (!p.taken && dist2D(player.pos, p.pos) < 1.8) return { type: 'pick', p, text: '拾取' };
+    for (const s of loreSpots) if (dist2D(player.pos, s.pos) < 1.7) return { type: 'read', s, text: s.kind === 'rem' ? '查看遺骸' : '閱讀刻字' };
+    if (!gate2.open && Math.abs(player.pos.x - gate2.pos.x) < 2.7 && Math.abs(player.pos.z - gate2.pos.z) < 1.8) return { type: 'gate2', text: player.pos.z < gate2.pos.z ? '推開鐵柵' : '從這一側打不開' };
     if (!gate.open && Math.abs(player.pos.x - gate.pos.x) < 3 && Math.abs(player.pos.z - gate.pos.z) < 1.8) return { type: 'gate', text: player.pos.z < gate.pos.z ? '推開鐵柵' : '從這一側打不開' };
     for (const v of veils) {
       if (!v.active || !v.boss || v.boss.defeated) continue;
@@ -1884,6 +1995,12 @@ export function createGame(THREE, env = {}) {
       if (LORE[p.id]) bark('lore_' + p.id, ...LORE[p.id]);
     } else if (u.type === 'gate') {
       if (player.pos.z < gate.pos.z) { gate.open = true; sfx.gate(); call('toast', '捷徑已開啟，通往岸邊潮燈'); save(); } else call('toast', '從這一側打不開');
+    } else if (u.type === 'gate2') {
+      if (player.pos.z < gate2.pos.z) { gate2.open = true; sfx.gate(); call('toast', '捷徑已開啟，通往沉鐘迴廊'); save(); } else call('toast', '從這一側打不開');
+    } else if (u.type === 'read') {
+      const s = u.s, first = !story.seen['r_' + s.id]; story.seen['r_' + s.id] = true;
+      bark(null, s.who, s.text, s.mood); s.glow.material = runeRead; sfx.read();
+      if (first) { call('toast', '拾得的記憶 ' + loreCount() + '／' + loreSpots.length); save(); }
     } else if (u.type === 'veil') { setP('veil'); player.veil = u.v; player.yaw = Math.atan2(u.v.dir.x, u.v.dir.z); }
   }
   // ------------------------------------------------------------ progression
@@ -1986,12 +2103,12 @@ export function createGame(THREE, env = {}) {
   }
   /** Item effects. @param {string} id @param {boolean} fresh true when picked now (refills), false when restored from a save */
   function applyPickup(id, fresh) {
-    if (id === 'oil' || id === 'oil2') { player.maxHeals++; if (fresh) player.heals++; }
+    if (id === 'oil' || id === 'oil2' || id === 'oil3') { player.maxHeals++; if (fresh) player.heals++; }
     else if (id === 'whet' || id === 'whet2') player.dmgMul = +(player.dmgMul + 0.15).toFixed(2);
-    else if (id === 'vital') { player.bonusHp += 20; recalc(); if (fresh) player.hp = Math.min(player.maxHp, player.hp + 20); }
+    else if (id === 'vital' || id === 'vital2') { player.bonusHp += 20; recalc(); if (fresh) player.hp = Math.min(player.maxHp, player.hp + 20); }
     else if (id.startsWith('w_')) { const w = id.slice(2); if (!player.owned.includes(w)) player.owned.push(w); }
     else if (id.startsWith('sp_')) { const sp = id.slice(3); if (!player.spells.includes(sp)) player.spells.push(sp); }
-    else if (fresh) player.shards += id === 'shards2' ? 800 : 400;
+    else if (fresh) player.shards += id === 'shards3' ? 1500 : id === 'shards2' ? 800 : 400;
   }
   /** @param {object} L lantern @param {boolean} [byChoice] true when the player sat down (offers fast travel), false on respawn */
   function restAt(L, byChoice) {
@@ -2123,6 +2240,7 @@ export function createGame(THREE, env = {}) {
       if (a.whoosh && prev < a.whoosh && p.t >= a.whoosh) sfx.swing(a.sw || (st === 'heavy' ? 2 : a.key === 'l2' || a.key === 'l3' ? 1.3 : 1));
       if (st === 'heavy' && prev < 0.1 && p.t >= 0.1) { shake(0.12); sfx.land(); }
       runHits(p, a, prev, p.t, [...enemies.filter(alive), ...(boss.active ? [boss] : [])]);
+      hitWalls(p, a, prev, p.t);
       if (st === 'crit') critStep(prev);
       target = { ...BASE, ...a.pose(p.t) };
       if (p.t >= a.dur) { setP('idle'); p.chain = st === 'attack' ? p.chain : 0; p.crit = null; }
@@ -2471,6 +2589,8 @@ export function createGame(THREE, env = {}) {
     }
     _blk.length = 0;
     if (!gate.open) _blk.push(gate);
+    if (!gate2.open) _blk.push(gate2);
+    for (const w of walls) if (w.active) _blk.push(w);
     if (rubble.active) _blk.push(rubble);
     for (const v of veils) if (v.active && v.boss && !v.boss.defeated && !(e === player && player.state === 'veil')) _blk.push(v);
     for (const B of _blk) {
@@ -2600,6 +2720,10 @@ export function createGame(THREE, env = {}) {
     for (const p of pickups) if (!p.taken) { p.mesh.rotation.y += realDt * 2; p.mesh.position.y = 0.6 + Math.sin(W.time * 3 + p.pos.x) * 0.12; }
     dropMarker.rotation.y += realDt * 3;
     gate.k = lerp(gate.k, gate.open ? 1 : 0, Math.min(1, realDt * 3)); gate.door.position.y = gate.k * 3.6;
+    gate2.k = lerp(gate2.k, gate2.open ? 1 : 0, Math.min(1, realDt * 3)); gate2.door.position.y = gate2.k * 3.6;
+    for (const w of walls) if (!w.active && w.mesh.visible) { w.k += realDt; w.mesh.scale.setScalar(Math.max(0.01, 1 - w.k * 1.6)); w.mesh.position.y = -w.k * 2; if (w.k > 0.6) w.mesh.visible = false; }
+    runeMat.emissiveIntensity = 1.3 + Math.sin(W.time * 2.2) * 0.5;
+    if (landmarks[0]) landmarks[0].win.opacity = 0.55 + Math.sin(W.time * 0.7) * 0.25 + Math.sin(W.time * 3.1) * 0.05;
     for (const v of veils) { v.mesh.visible = v.active && !!v.boss && !v.boss.defeated; v.mesh.material.opacity = 0.28 + Math.sin(W.time * 2 + v.pos.x) * 0.06; }
     if (rubble.mesh.visible && !rubble.active) { rubble.k = (rubble.k || 0) + realDt; rubble.mesh.position.y = -rubble.k * 2.2; if (rubble.k > 2) rubble.mesh.visible = false; }
     for (const L of lanterns) L.light.intensity = 16 + Math.sin(W.time * 9 + L.pos.z) * 2 + Math.sin(W.time * 23) * 1.5;
@@ -2613,7 +2737,7 @@ export function createGame(THREE, env = {}) {
 
   // ------------------------------------------------------------ public API
   return {
-    THREE, scene, camera: cam.obj, cam, sun, sky, player, enemies, W, FX, gate, veil, pickups, lanterns, walkSD, groundH, update, BA, PA, EA,
+    THREE, scene, camera: cam.obj, cam, sun, sky, player, enemies, W, FX, gate, gate2, walls, breakWall, loreSpots, loreCount, landmarks, HIDDEN, HROOM, veil, pickups, lanterns, walkSD, groundH, update, BA, PA, EA,
     hud() {
       const lt = player.lock && alive(player.lock) ? player.lock : null;
       return {
@@ -2641,7 +2765,7 @@ export function createGame(THREE, env = {}) {
       };
     },
     levelUp, recalc, equip, setSpell, get canLevel() { return canLevel(); }, WEAPONS, SPELLS, ATTRS, levelCost, statHp, statSt, statFp, attackPower,
-    get cine() { return cine; }, startTrial, endTrial, trialList, TRIAL, get trialsOpen() { return trialsOpen(); }, cineNext, cineSkip: skipCine, save: saveData, load, travel, choose, afterEnding, playCine, areaOf, surrender, get canSurrender() { return canSurrender(); }, SURRENDER_P, ENDINGS,
+    get cine() { return cine; }, startTrial, endTrial, trialList, TRIAL, TRIAL_BOSS, get trialsOpen() { return trialsOpen(); }, cineNext, cineSkip: skipCine, save: saveData, load, travel, choose, afterEnding, playCine, areaOf, surrender, get canSurrender() { return canSurrender(); }, SURRENDER_P, ENDINGS,
     debug: { setP, startBoss, respawn, resetBoss, bossDie, findCritTarget, talkNpc, finalChoice, bossIntro },
   };
   function findCritTargetSafe() { try { return player.state === 'idle' || player.state === 'attack' ? findCritTarget() : null; } catch { return null; } }

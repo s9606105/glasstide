@@ -142,7 +142,7 @@ const winBoss = (g, b, L) => { g.debug.bossDie(b); step(g, 200); if (g.cine) g.c
   g.player.pos.set(14, 0, -23.2); g.player.state = 'idle'; step(g, 2); if (g.cine) g.cineSkip(); step(g, 1, { events: ['use'] }); step(g, 2);
   ok(L.barks.some(b => /湯/.test(b.text)), 'pickup lore line plays: ' + (L.barks.at(-1) && L.barks.at(-1).text));
   g.story.seen.intro_vasku = true; g.debug.startBoss(g.vasku); step(g, 5); g.player.hp = 0; g.debug.respawn ? null : null;
-  for (let i = 0; i < 600 && !L.barks.some(b => /鐘殼/.test(b.text) && b.who); i++) { g.update(dt, {}); if (g.player.state === 'dead' && i % 60 === 59) g.update(dt, { events: ['use'] }); }
+  for (let i = 0; i < 1800 && !L.barks.some(b => /鐘殼/.test(b.text) && b.who); i++) { g.update(dt, {}); if (g.player.state === 'dead' && i % 60 === 59) g.update(dt, { events: ['use'] }); }
   ok(L.barks.some(b => b.who === '守燈人 珂菈' && /鐘殼/.test(b.text)), '珂菈 gives a tip after the first death to Vasku');
   const n = L.barks.length; g.save(); ok(g.save().seen.includes('b_tip_vasku'), 'tip remembered in save');
 }

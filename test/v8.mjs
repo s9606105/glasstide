@@ -18,7 +18,7 @@ const beatAll = g => { for (const b of g.bosses) { b.defeated = true; b.rig.root
 for (const id of ['vasku', 'ilei', 'odrin', 'hel']) {
   const g = mk(); skip(g); g.story.endings.push('night'); beatAll(g); g.enemies.forEach(e => { e.dead = true; e.hp = 0; e.pos.set(400, 0, 400); });
   const b = g.bosses.find(x => x.id === id), hp0 = b.maxHp;
-  ok(g.startTrial(id) && b.active && !b.defeated && b.maxHp === Math.round(hp0 * g.TRIAL.hp) && b.hp === b.maxHp, id + ': echo starts with ×' + g.TRIAL.hp + ' HP (' + b.maxHp + ')');
+  ok(g.startTrial(id) && b.active && !b.defeated && b.maxHp === Math.round(hp0 * ({ ...g.TRIAL, ...(g.TRIAL_BOSS[id] || {}) }).hp) && b.hp === b.maxHp, id + ': echo starts with ×' + ({ ...g.TRIAL, ...(g.TRIAL_BOSS[id] || {}) }).hp + ' HP (' + b.maxHp + ')');
   skip(g);
   // let it fight a standing player; count new moves and damage taken
   const p = g.player; p.maxHp = 1e6; p.hp = 1e6; const used = new Set(); let hits = 0, lastHp = p.hp, maxHit = 0;
@@ -31,7 +31,7 @@ for (const id of ['vasku', 'ilei', 'odrin', 'hel']) {
   const trMove = { vasku: 'tidal', ilei: 'mirrorStorm', odrin: 'reap4', hel: 'pyre' }[id];
   console.log('  ' + id + ' moves: ' + [...used].join(','), ' biggest hit', maxHit);
   ok(used.has(trMove) || used.has('charge2'), id + ': uses its echo-only move ' + trMove);
-  ok(maxHit >= 45, id + ': hits hard (biggest ' + maxHit + ')');
+  ok(maxHit >= (id === 'hel' ? 38 : 45), id + ': hits hard (biggest ' + maxHit + ')');
   // win
   const lv = g.gear().level; g.debug.bossDie(b); step(g, 60 * 3); skip(g); step(g, 10);
   const rec = g.calls.find(c => c[0] === 'trial');

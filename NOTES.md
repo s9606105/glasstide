@@ -93,3 +93,12 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - Short screens (≤460 px tall): smaller cutscene text and letterbox, 3-column title menu, scrollable title.
 - Performance on phones: no MSAA, start at DPR 1.25 (max 1.6, adaptive scaler still runs), PCF (not soft) shadows refreshed every other frame. Scene is ~1000 meshes / 168k triangles / ~1000 shadow casters — the main remaining phone cost.
 - test/touch.mjs (args W H): checks layout at 740×360, 667×375, 844×390, 390×844 portrait, 1024×768 tablet. Not run on a real phone.
+
+## v11 (Dec 17): exploration and stories in the world
+- 3 illusory walls (幻壁), one per area: they look like cliff rubble, block movement, shatter when a weapon swing reaches them, and hide a small room with a pickup (燈油瓶 +1 heal, 鐘匠的燈芯 +20 HP, 潮晶 +1500) and a lamplighter's remains. Broken walls are saved.
+- Second one-way shortcut: iron gate on a hidden passage from the lower stair (潮心階) back to the oil-bottle room by the cloister lantern; opens only from the stair side; saved.
+- 13 lore spots (messages in the ice, remains of earlier lamplighters) placed along the route: press use to read, the rune dims once read, toast counts 拾得的記憶 n/13, stored in story.seen (r_<id>). Three of them hint at the walls.
+- Landmarks: a dead lighthouse on the shore's east cliffs (one window still flickers) and a house-sized sunken bell west of the cloister; fog-free silhouettes like the sky bell.
+- Echo tuning: 赫爾's echo was unwinnable for the level-90 bot (0/80). Per-boss override TRIAL_BOSS.hel = HP ×1.15, dmg ×1.4, mix/think ×1.1 → bot 4/64, often leaves him under 30% (other echoes ~2/16). Owner wants echoes to take "a while" for most players.
+- Walls use hash() not rnd() so they don't shift the seeded stream; walkSD changes still move decor rolls, so test/story.mjs death-tip wait was lengthened to 30 s.
+- test/v11.mjs: layout sanity, each wall blocks then breaks and opens its room, lore read/count/save, gate2 one-way + walk-through, old saves load, hidden pickups.

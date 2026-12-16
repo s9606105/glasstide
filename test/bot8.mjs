@@ -3,7 +3,7 @@ import * as THREE from '/tmp/soulsdeps/node_modules/three/build/three.module.js'
 import { createGame } from '../src/game.js';
 const seed = +process.argv[2] || 1, bossId = process.argv[3] || 'vasku', pre = process.argv[4] || 'l90', tries = +process.argv[5] || 3;
 const g = createGame(THREE, { headless: true, seed, ui: {} }); g.W.noSave = true;
-if (process.argv[6]) Object.assign(g.TRIAL, JSON.parse(process.argv[6]));
+if (process.argv[6]) Object.assign(g.TRIAL_BOSS[bossId] || g.TRIAL, JSON.parse(process.argv[6])); // per-boss override wins when present
 const dt = 1 / 60, P = g.player, B = g[bossId];
 const LV = { l60: { vig: 35, end: 20, str: 10, dex: 34, lamp: 10 }, l90: { vig: 45, end: 24, str: 10, dex: 50, lamp: 10 }, l99: { vig: 50, end: 25, str: 10, dex: 53, lamp: 10 } }[pre];
 while (g.cine) { g.cineSkip(); g.update(dt, {}); }

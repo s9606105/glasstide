@@ -56,14 +56,16 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;background:rad
 #crithint{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);color:var(--gold);font:700 15px "Noto Sans TC";display:none;text-shadow:0 2px 6px #000}
 .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
 #title{background:linear-gradient(180deg,rgba(13,22,32,.2),rgba(13,22,32,.88) 70%)}
-#title h1{font:900 clamp(44px,9vw,96px)/1.05 "Noto Serif TC",serif;margin:0;letter-spacing:.14em;color:#f3fbf8;text-shadow:0 0 30px rgba(111,224,208,.5)}
-#title .en{font:600 clamp(14px,2vw,18px) "Noto Serif TC",serif;letter-spacing:.6em;color:var(--sea);margin:8px 0 18px}
-#title p{max-width:560px;color:#cfdedd;margin:0 0 18px}
+/* title: content box centres itself with margin:auto, so a short window scrolls instead of clipping the top */
+#title.screen{justify-content:flex-start;overflow-y:auto;padding:clamp(12px,3vh,32px) 20px}
+#title .tbox{margin:auto;display:flex;flex-direction:column;align-items:center;width:min(640px,100%)}
+#title h1{font:900 clamp(40px,min(9vw,11vh),92px)/1.12 "Noto Serif TC",serif;margin:0;padding-left:.14em;letter-spacing:.14em;color:#f3fbf8;text-shadow:0 0 30px rgba(111,224,208,.5)}
+#title .en{font:600 clamp(13px,min(2vw,2.2vh),18px) "Noto Serif TC",serif;letter-spacing:.6em;padding-left:.6em;color:var(--sea);margin:4px 0 clamp(12px,2.6vh,22px)}
+#title .lede{max-width:33em;color:#cfdedd;margin:0 0 clamp(14px,3vh,26px);font-size:clamp(14px,1.9vh,16px);line-height:1.8;word-break:keep-all;line-break:strict;text-wrap:balance}
+#title .lede span{display:block}
 button{font:700 17px "Noto Sans TC";color:#1a1208;background:var(--gold);border:0;padding:12px 34px;min-height:44px;cursor:pointer;box-shadow:0 0 24px rgba(255,154,46,.5)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.35);box-shadow:none}
-.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;font-size:14px;color:#cfdedd;margin:18px auto 0;max-width:560px;text-align:left}
-.keys b{color:var(--gold);font-weight:700;display:inline-block;min-width:7.5em}
 #dead,#win{display:none;background:rgba(5,8,12,.55)}
 #dead h2,#win h2{font:900 clamp(40px,8vw,84px) "Noto Serif TC",serif;letter-spacing:.3em;margin:0}
 #dead h2{color:#ff8a3d;text-shadow:0 0 40px rgba(255,90,20,.6)}#win h2{color:#bffff4;text-shadow:0 0 40px rgba(111,224,208,.8)}
@@ -100,10 +102,16 @@ body.incine #hud,body.incine #touch{display:none!important}
 #win h2{font-size:clamp(30px,6vw,64px)!important;letter-spacing:.16em!important}
 #endseen{font-size:14px;color:var(--mute)!important}
 #title .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-#title .saveinfo{font-size:13px;color:var(--mute);margin-top:10px;min-height:1.2em}
-#title .menu{display:grid;gap:10px;width:min(320px,86vw);margin:0 auto}
-#title .menu button{width:100%}
-#endcount{margin:14px 0 0;font:600 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.08em;cursor:pointer}
+#title .menu{display:grid;gap:clamp(6px,1.2vh,10px);width:min(340px,88vw);margin:0 auto}
+#title .menu button{width:100%;padding:clamp(8px,1.3vh,12px) 16px}
+#title .menu .sub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:inherit}
+#title .menu .sub button{font-size:15px;font-weight:600;min-height:40px}
+#title .tinfo{margin-top:clamp(12px,2.6vh,22px);padding:10px 16px;width:min(440px,92vw);display:grid;gap:5px;border:1px solid rgba(255,255,255,.1);background:rgba(6,10,14,.5);border-radius:4px}
+#title .tinfo:has(.saveinfo:empty){gap:0}
+#title .saveinfo{font-size:13px;color:#b9c8c6;line-height:1.6}
+#title .thint{margin-top:clamp(10px,2vh,16px);font-size:12.5px;color:var(--mute);word-break:keep-all}
+body:not(.playing) #hud,body:not(.playing) #escHint{display:none}
+#endcount{margin:0;font:600 15px "Noto Serif TC",serif;color:var(--gold);letter-spacing:.08em;cursor:pointer}
 #endcount span{color:var(--mute);font:13px "Noto Sans TC";letter-spacing:0;margin-left:8px}
 .panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,12,.82);z-index:8;padding:clamp(12px,3vw,32px)}
 .panel .card{width:min(860px,96vw);max-height:92vh;overflow:auto;background:rgba(10,18,26,.94);border:1px solid rgba(255,210,122,.3);padding:clamp(16px,3vw,28px);text-align:left}
@@ -148,7 +156,6 @@ body.incine #bark{display:none}
 #cine[data-mood=warm] .tint{opacity:.35;background:radial-gradient(ellipse at center,rgba(255,200,140,.35),rgba(60,30,10,.6))}
 #pause .card{max-width:860px}
 @media (max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:6.5em minmax(0,1fr) 3em}}
-@media (max-width:640px){.keys{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 /* v10 phones: HUD moves to the top so thumbs and the stick never cover it; boss bar sits beside it */
 body:not(.playing) #touch{display:none!important}
@@ -163,9 +170,11 @@ body.touch #toast{top:18%;font-size:16px}
 body.touch #bark{bottom:auto;top:24%}
 body.touch #travel{right:auto;left:50%;top:50%;transform:translate(-50%,-50%);max-height:80vh;overflow:auto}
 @media (max-height:460px){#cine .txt{font-size:15px}#cine .lb{height:8vh}#cine .cbox{bottom:calc(8vh + 8px)}#cine .ct{font-size:28px}#area{font-size:22px}
-  .panel .card{max-height:96vh;padding:12px 16px}#choice .opts button{padding:9px 14px;font-size:15px}#choice h2{margin-bottom:10px;font-size:20px}#title p{font-size:14px;margin-bottom:10px}#title h1{font-size:44px}button{padding:9px 22px}}
+  .panel .card{max-height:96vh;padding:12px 16px}#choice .opts button{padding:9px 14px;font-size:15px}#choice h2{margin-bottom:10px;font-size:20px}button{padding:9px 22px}}
 html,body{overscroll-behavior:none}
-@media (max-height:460px){#title.screen{justify-content:flex-start;overflow-y:auto;padding:12px 18px}#title .en{margin:2px 0 8px}#title .menu{grid-template-columns:repeat(3,minmax(0,1fr));width:min(640px,94vw);gap:8px}#title .menu button{font-size:15px;padding:8px 10px}}
+@media (max-height:460px){#title.screen{padding:10px 18px}#title h1{font-size:40px}#title .en{margin:0 0 8px}#title .lede{font-size:13.5px;line-height:1.6;margin-bottom:10px}
+  #title .menu{grid-template-columns:repeat(2,minmax(0,1fr));width:min(640px,94vw);gap:8px}#title .menu button{font-size:15px;padding:7px 10px;min-height:40px}
+  #cont[style*="none"]+#start{grid-column:1/-1}#title .menu .sub{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}#title .tinfo{margin-top:8px;padding:6px 12px}#title .thint{display:none}}
 #rotate{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(5,8,12,.92);text-align:center;padding:24px}
 #rotate b{font:900 24px "Noto Serif TC",serif;letter-spacing:.1em;color:var(--gold)}#rotate p{color:#cfdedd;margin:0;max-width:22em}
 #rotate .ph{width:46px;height:78px;border:3px solid var(--sea);border-radius:9px;animation:rot 2.4s ease-in-out infinite}
@@ -194,18 +203,14 @@ html,body{overscroll-behavior:none}
   <div id="stick"><i></i></div>
 </div>
 <div id="title" class="screen">
+  <div class="tbox">
   <h1>玻璃潮</h1>
   <div class="en">GLASSTIDE</div>
-  <p>那一夜，潮心鐘敲了最後一聲，整片海凍成了玻璃。你是最後一個提燈的燈芯人。穿過三個區域，決定要不要驚動那些守墓的、照鏡的人，最後在鐘下做出你的選擇。</p>
-  <div class="menu"><button id="cont" style="display:none">繼續旅程</button><button id="start">點燈出發</button><button id="charBtn" class="ghost" style="display:none">角色</button><button id="galBtn" class="ghost">結局收藏</button><button id="trialBtn" class="ghost" style="display:none">高等挑戰</button><button id="helpBtn" class="ghost">操作說明</button></div>
-  <div class="saveinfo" id="saveinfo"></div>
-  <div id="endcount" role="button" tabindex="0"></div>
-  <div class="keys" hidden>
-    <div><b>WASD</b>移動（Shift 衝刺）</div><div><b>滑鼠</b>轉視角（點畫面鎖定游標）</div>
-    <div><b>左鍵 / J</b>輕攻擊（連按三段）</div><div><b>右鍵 / K 長按</b>蓄力重擊</div>
-    <div><b>空白鍵</b>翻滾（原地按＝後跳）</div><div><b>Q / 中鍵 / L</b>鎖定目標，Tab 切換</div>
-    <div><b>F 長按 / 滑鼠側鍵</b>格擋；擋下前一瞬間按下＝彈反</div><div><b>R</b>喝燈油補血</div><div><b>C</b>武器戰技（用燈光）</div><div><b>G</b>燈術，<b>Z</b> 切換燈術</div><div><b>E</b>互動、休息、交談、拾取</div><div><b>劇情中</b>E／空白鍵下一句，Esc 跳過</div>
-    <div><b>手把</b>RB 輕攻、RT 重擊、LB 格擋（抓時機＝彈反）、LT 戰技、Y 燈術、十字鍵右 切換燈術、B 翻滾（長按衝刺）、R3 鎖定、X 補血、A 互動</div><div><b>升級</b>在點亮的潮燈旁按 Esc →「屬性」用潮晶加點</div><div><b>高等挑戰</b>看過任一結局後，在潮燈休息或鐘下祭壇，挑戰 Boss 的強化殘影</div><div><b>Esc</b>暫停</div>
+  <p class="lede"><span>那一夜，潮心鐘敲響最後一聲，整片海凍成了玻璃。</span><span>你是最後一個提燈的燈芯人。穿過三個區域，決定要驚動誰、放過誰，最後在鐘下做出選擇。</span></p>
+  <div class="menu"><button id="cont" style="display:none">繼續旅程</button><button id="start">點燈出發</button>
+    <div class="sub"><button id="charBtn" class="ghost" style="display:none">角色</button><button id="galBtn" class="ghost">結局收藏</button><button id="trialBtn" class="ghost" style="display:none">高等挑戰</button><button id="helpBtn" class="ghost">操作說明</button></div></div>
+  <div class="tinfo"><div class="saveinfo" id="saveinfo"></div><div id="endcount" role="button" tabindex="0"></div></div>
+  <div class="thint">鍵盤滑鼠、手把、手機觸控都能玩　·　遊戲中按 Esc 看按鍵</div>
   </div>
 </div>
 <div id="dead" class="screen"><h2>燈芯熄滅</h2><p>潮晶留在了倒下的地方。回到潮燈旁，再試一次。</p></div>
@@ -229,7 +234,7 @@ html,body{overscroll-behavior:none}
     <dt>補血</dt><dd><kbd>R</kbd> 喝燈油</dd>
     <dt>戰技</dt><dd><kbd>C</kbd>，每把武器不同，用掉燈光</dd>
     <dt>燈術</dt><dd><kbd>G</kbd> 施放，<kbd>Z</kbd> 切換</dd>
-    <dt>互動</dt><dd><kbd>E</kbd> 休息、點燈、交談、拾取、開門</dd>
+    <dt>互動</dt><dd><kbd>E</kbd> 休息、點燈、交談、拾取、開門、讀刻字</dd>
     <dt>劇情</dt><dd><kbd>E</kbd>／<kbd>Space</kbd>／點畫面＝下一句，<kbd>Esc</kbd>＝跳過</dd>
     <dt>暫停</dt><dd><kbd>Esc</kbd>／<kbd>P</kbd>　顯示 FPS：<kbd>`</kbd></dd>
   </dl></div>
@@ -255,10 +260,10 @@ html,body{overscroll-behavior:none}
     <dt>按鈕</dt><dd>右下：攻擊、重擊（長按蓄力）、翻滾、格擋（長按，抓時機＝彈反）、鎖定、燈油、互動、戰技、燈術、換術</dd>
     <dt>選單</dt><dd>右上「選單」＝暫停、屬性、裝備、設定</dd>
   </dl></div>
-  <p class="tip">手機：左半邊拖曳移動，右半邊拖曳轉視角，右下角是攻擊、翻滾、格擋等按鈕。</p>
   <p class="tip">小提醒：翻滾比硬擋更能救命；Boss 起手越慢，越要晚一點滾。武器上閃一下光＝牠在憋，等第二次閃光再滾。潮燈旁休息會補滿燈油和燈光，但敵人也會回來。</p>
   <p class="tip">養成：在點亮的潮燈旁按 Esc →「屬性」，花潮晶加點；「裝備」換武器和燈術。武器和燈術散落在地圖上，發著海綠色的光。</p>
   <p class="tip">高等挑戰：看過任一個結局後，在點亮的潮燈休息、或到鐘下祭壇，就能挑戰打倒過的 Boss 的強化殘影。紀錄在標題畫面的「高等挑戰」。</p>
+  <p class="tip">探索：地上發著橘光的是冰上刻字和前人遺骸，靠近按互動就能讀，讀過的會暗下來。聽說有些崖壁是潮做的。</p>
 </div></template>
 <div id="pause" class="panel"><div class="card">
   <h2>暫停</h2><p class="sub">按 Esc 或「繼續」回到遊戲</p>
@@ -346,6 +351,8 @@ const AU = (() => {
     crit: () => { if (ac) { thump(50, 0.9, 0.6); bellTone(220, 0.08, 1.2); } }, posture: () => { if (ac) { bellTone(330, 0.12, 0.8); click(1500, 0.3, 0.1); } },
     // a boss holding a swing: a thin glass shimmer, then a sharper glint right before it lets go
     glint: k => { if (!ac) return; if (k) { click(6000, 0.22, 0.05); bellTone(1320, 0.05, 0.25); } else bellTone(1760, 0.035, 0.5); },
+    illusion: () => { if (ac) { click(2400, 0.35, 0.5); bellTone(330, 0.06, 1.2); bellTone(495, 0.04, 1.0); } }, // a 幻壁 dissolving
+    read: () => { if (ac) bellTone(587, 0.03, 1.4); }, // reading a message in the ice / a lamplighter's remains
     flareCue: () => { if (ac) { bellTone(440, 0.05, 0.6); bellTone(660, 0.035, 0.6); } }, // 赫爾's lantern swelling before the blast
     cast: k => { if (!ac) return; if (k === 'art') { thump(120, 0.3, 0.25); whoosh(0.8); } else chime([659, 988, 1319], 0.05); },
     levelUp: () => { if (ac) { chime([392, 523, 659, 784, 1046], 0.07); bellTone(262, 0.06, 1.4); } },
@@ -686,7 +693,7 @@ if (saved && saved.v === 1) {
   $('cont').style.display = ''; $('start').className = 'ghost'; $('start').textContent = '新的旅程';
   const AN = ['凍潮海岸', '沉鐘迴廊', '潮心階'], lit = saved.lit || [];
   const pl = saved.pl || {}, at = pl.attrs || {}, lv = Math.max(1, game.ATTRS.reduce((s, a) => s + (Number.isFinite(at[a.id]) ? at[a.id] : 10), 0) - 49), wn = (game.WEAPONS[pl.wpn] || game.WEAPONS.blade).name;
-  $('saveinfo').textContent = `存檔：${AN[Math.min(2, lit.length - 1)] || AN[0]}，等級 ${lv}，${wn}，打倒 ${saved.defeated.length} 隻 Boss` + (saved.endings && saved.endings.length ? `，看過 ${saved.endings.length} 個結局` : '');
+  $('saveinfo').textContent = `上次停在${AN[Math.min(2, lit.length - 1)] || AN[0]}　·　等級 ${lv}　·　${wn}　·　打倒 ${saved.defeated.length} 隻 Boss`;
   // 角色: read-only look at the saved character (levelling happens at a lantern in game)
   $('charBtn').style.display = '';
   const body = $('charBody'), owned = new Set(['blade', ...(game.WEAPONS[pl.wpn] ? [pl.wpn] : [])]), spells = [];
