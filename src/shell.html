@@ -353,6 +353,7 @@ const AU = (() => {
     // a boss holding a swing: a thin glass shimmer, then a sharper glint right before it lets go
     glint: k => { if (!ac) return; if (k) { click(6000, 0.22, 0.05); bellTone(1320, 0.05, 0.25); } else bellTone(1760, 0.035, 0.5); },
     illusion: () => { if (ac) { click(2400, 0.35, 0.5); bellTone(330, 0.06, 1.2); bellTone(495, 0.04, 1.0); } }, // a 幻壁 dissolving
+    draft: (v = 1) => { if (!ac) return; const t = ac.currentTime, n = noise(1.4), f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 7; f.frequency.setValueAtTime(620, t); f.frequency.linearRampToValueAtTime(880, t + 1.2); n.connect(f); env(f, t, 0.45, 0.05 + 0.07 * v, 0.8); n.start(t); n.stop(t + 1.4); }, // air leaking through a 幻壁
     read: () => { if (ac) bellTone(587, 0.03, 1.4); }, // reading a message in the ice / a lamplighter's remains
     flareCue: () => { if (ac) { bellTone(440, 0.05, 0.6); bellTone(660, 0.035, 0.6); } }, // 赫爾's lantern swelling before the blast
     cast: k => { if (!ac) return; if (k === 'art') { thump(120, 0.3, 0.25); whoosh(0.8); } else chime([659, 988, 1319], 0.05); },

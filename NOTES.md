@@ -111,3 +111,8 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - 潮盾兵 warden (3, areas 2–3): tower shield blocks hits from the front ±66° whenever the shield is up (idle/chase, thrust wind-up, bash). Blocked hit = 10% dmg, no flinch, blade bounces; guard 5 pts (light −1, heavy/charged −2.5), refills after 3 s. Empty guard → `broken` 1.9 s → riposte. Turn rate capped at 1.25 rad/s so you can sprint round it; if you're behind it within 2.7 m it does a slow 360° spin (`EA.spin`).
 - First sight of each kind gets one atmospheric line; first toll / interrupt / block / guard break get a how-to toast. New help tip in the pause menu.
 - Tests: `test/v12.mjs` (pack wake, circling, pounce rate, parry, toll + rouse, interrupt, shield chip, heavy chip, guard break + riposte, back has no shield, out-circling, rouse speed). Enemy count 23 → 36.
+
+## v13 — illusory wall tells (Ting, Dec 17: "留一點線索")
+- Each 幻壁 now leaks three quiet tells on its main-path face, no markers or text: a hairline crack that slowly breathes teal light (brighter within ~8 m), sea-air motes drifting out of the gap within 18 m, and a soft draft sound (AU.fx.draft) every 3–5 s within 5 m.
+- Tells stop when the wall breaks (cracks are children of the wall mesh). Motes save/restore the seeded rnd so runs stay deterministic.
+- test/v13.mjs: 18 checks (side, faint far / bright near, draft only near, stops when broken).

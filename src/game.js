@@ -277,12 +277,23 @@ export function createGame(THREE, env = {}) {
   }
   // v11 illusory walls (幻壁): look like the cliff face, shatter when struck, hide a small room each
   const wallMat = M(0x676c6a), wallMat2 = M(0x3f5551);
-  const walls = [[6.7, -8.2], [-20.9, -124.2], [2.2, -222.2]].map(([x, z], i) => {
-    const w = { id: 'w' + i, pos: new V3(x, 0, z), hx: 0.5, hz: 2.5, active: true, k: 0 };
+  // side = which x-side faces the main path (+1: you stand at larger x). Each wall leaks three quiet tells on that side:
+  // a hairline crack that breathes with light, sea air drifting out of it, and a faint draft sound up close. No markers, no text.
+  const walls = [[6.7, -8.2, -1], [-20.9, -124.2, 1], [2.2, -222.2, 1]].map(([x, z, side], i) => {
+    const w = { id: 'w' + i, pos: new V3(x, 0, z), hx: 0.5, hz: 2.5, active: true, k: 0, side, draftT: 0 };
     const g = J(scene, x, 0, z); w.mesh = g;
     // hash, not rnd(): keeps the seeded random stream (boss choices, decor) identical to earlier versions
     const q = k => hash(i * 7.31 + k, z + k * 3.7);
     for (let j = 0; j < 7; j++) P(g, G.dode, j % 3 ? wallMat : wallMat2, (q(j) - 0.5) * 0.5, 0.8 + (j % 3) * 1.6, -2.2 + (j % 4) * 1.45, 1 + q(j + 9) * 0.4, 1.2 + q(j + 17) * 0.8, 1.1 + q(j + 23) * 0.4, q(j + 31) * 3, q(j + 37) * 3, q(j + 41) * 3);
+    w.crackM = M(0xbff8f2, { em: 0x5fe6d6, ei: 0.4, clone: true });
+    const cx = side * 0.95, cz0 = (q(51) - 0.5) * 1.2; let cy = 0.25, cz = cz0;
+    for (let j = 0; j < 7; j++) { // zigzag hairline up the face, one short branch
+      const ny = cy + 0.32 + q(60 + j) * 0.12, nz = cz + (j % 2 ? 1 : -1) * (0.08 + q(70 + j) * 0.14), len = Math.hypot(ny - cy, nz - cz);
+      const m = P(g, G.box, w.crackM, cx, (cy + ny) / 2, (cz + nz) / 2, 0.03, len, 0.025, Math.atan2(nz - cz, ny - cy), 0, 0); m.castShadow = false;
+      if (j === 3) { const b = P(g, G.box, w.crackM, cx, ny + 0.12, nz + 0.15, 0.025, 0.36, 0.02, 0.9, 0, 0); b.castShadow = false; }
+      cy = ny; cz = nz;
+    }
+    w.crackAt = new V3(x + cx, 0, z + cz0);
     return w;
   });
   /** Break a 幻壁: fx, sound, save. @param {object} w */
@@ -2964,6 +2975,12 @@ export function createGame(THREE, env = {}) {
     dropMarker.rotation.y += realDt * 3;
     gate.k = lerp(gate.k, gate.open ? 1 : 0, Math.min(1, realDt * 3)); gate.door.position.y = gate.k * 3.6;
     gate2.k = lerp(gate2.k, gate2.open ? 1 : 0, Math.min(1, realDt * 3)); gate2.door.position.y = gate2.k * 3.6;
+    for (const w of walls) if (w.active) { // tells: breathing crack light, drifting motes, a draft you can hear close by
+      const d = dist2D(player.pos, w.pos), near = clamp(1 - (d - 2) / 6, 0, 1);
+      w.crackM.emissiveIntensity = 0.3 + 0.25 * Math.sin(W.time * 1.7 + w.pos.z) + 0.9 * near;
+      if (d < 18 && Math.random() < realDt * 2.2) { const s0 = seed; burst(new V3(w.crackAt.x, 0.4 + Math.random() * 2.2, w.crackAt.z + (Math.random() - 0.5) * 1.4), 1, 0xcff6ef, { speed: 0.5, up: 0.25, size: 0.05, life: 1.6, g: -0.3, dir: new V3(w.side * 0.7, 0.15, 0), spread: 0.4 }); seed = s0; } // cosmetic: leave the seeded stream untouched
+      w.draftT -= realDt; if (d < 5 && w.draftT <= 0) { sfx.draft(near); w.draftT = 3 + Math.random() * 2; }
+    }
     for (const w of walls) if (!w.active && w.mesh.visible) { w.k += realDt; w.mesh.scale.setScalar(Math.max(0.01, 1 - w.k * 1.6)); w.mesh.position.y = -w.k * 2; if (w.k > 0.6) w.mesh.visible = false; }
     runeMat.emissiveIntensity = 1.3 + Math.sin(W.time * 2.2) * 0.5;
     if (landmarks[0]) landmarks[0].win.opacity = 0.55 + Math.sin(W.time * 0.7) * 0.25 + Math.sin(W.time * 3.1) * 0.05;
