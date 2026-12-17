@@ -487,7 +487,29 @@
 "取消了。": "Cancelled.",
 "{0} 保留給暫停、視角或劇情，換一個鍵。": "{0} is reserved (pause, camera, story). Pick another.",
 "Start 保留給暫停，換一個鍵。": "Start is reserved for pause. Pick another.",
-"全部恢復成預設按鍵。": "All keys back to default."
+"全部恢復成預設按鍵。": "All keys back to default.",
+"機關與地形": "Traps & terrain",
+"其他": "Other",
+"某處": "somewhere",
+"離{0}約 {1} 公尺": "~{1} m from {0}",
+"{0}的戰場": "at {0}'s arena",
+"{0}旁": "by {0}",
+"第 {0} 次倒在{1}面前。": "{1} got you again (#{0}).",
+"倒在{0}面前。": "{0} got you.",
+"倒在{0}。這附近第 {1} 次了。": "Fell {0}. #{1} around here.",
+"倒在{0}。": "Fell {0}.",
+"被{0}打倒，在{1}。這附近第 {2} 次了。": "{0} got you, {1}. #{2} around here.",
+"被{0}打倒，在{1}。": "{0} got you, {1}.",
+"死亡紀錄：倒下 {0} 次": "Deaths: {0}",
+"清除紀錄": "Clear",
+"還沒有倒下過。": "No deaths yet.",
+"總共倒下 <b>{0}</b> 次，其中 Boss 戰 <b>{1}</b> 次。": "<b>{0}</b> deaths, <b>{1}</b> in boss fights.",
+"區域": "Areas",
+"最常打倒你的": "Killed you most",
+"最常倒下的地方": "Where you fall most",
+"最近一次：": "Last: ",
+"再按一次清除": "Tap again to clear",
+"死亡紀錄 {0} 次": "{0} deaths logged"
 },
 "html": {
 "燈芯人<small id=\"shards\">潮晶 0</small>": "Wickbearer<small id=\"shards\">Shards 0</small>",
@@ -609,6 +631,10 @@
 "自訂按鍵": "Rebind Keys",
 "點一格，再按想用的鍵或滑鼠鍵。手把那一欄，按手把上的鍵。Esc 取消，Delete 清除。": "Tap a box, then press a key or mouse button (pad column: a pad button). Esc cancels, Delete clears.",
 "全部恢復預設": "Reset all",
-"完成": "Done"
+"完成": "Done",
+"死亡紀錄": "Deaths",
+"看倒在哪裡、被誰打倒": "Where and to what",
+"只記在這個瀏覽器，開新遊戲也會留著。備份碼會一起帶走。": "Kept in this browser, even across new games. The backup code carries it.",
+"清除紀錄": "Clear"
 }
 }

@@ -164,3 +164,10 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - Default change: lock-on is Q / middle click (L removed, two inputs per action).
 - Touch players don't see the button (no keys to bind).
 - test/v20.mjs: 42 checks (capture, conflicts, reserved keys, mouse and fake-gamepad binding, reload, gameplay input after rebinding, lessons, cleanup of broken settings, reset, pause flow, English).
+
+## v21 — death record
+- game.js tells the page on every death: area, cause (boss id, enemy kind, 'hazard' for boss-less traps, 'other') and a place key: nearest lantern ('l.shore') or boss arena ('b.vasku'), or 'l.shore@40' when farther than 18 m / 30 m (distance rounded to 10 m). Exposed labels: deathLabel(), placeLabel().
+- The page keeps lifetime tallies in `glasstide.stats` (kept across new games, carried by the backup code): total, boss-fight deaths, per area, per cause, per place, last death. No server.
+- Death screen adds one line: who and where, and from the second time at a spot, how many times there.
+- Title link "死亡紀錄：倒下 N 次" (hidden until the first death) and Pause → Settings → 死亡紀錄 open the panel: totals, areas, top 5 causes, top 3 places, last death; clearing takes two taps. Backup preview mentions the count.
+- test/v21.mjs: 33 checks (real husk and boss kills headless, far-place rounding, labels, page tallies and lines, panel from title and pause, reload, backup round trip, two-tap clear, bad stored value, English).

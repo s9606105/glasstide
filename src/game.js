@@ -1941,6 +1941,7 @@ export function createGame(THREE, env = {}) {
   /** Apply damage + all feedback (hit-stop, shake, sparks, numbers, stagger). @param {object} a @param {object} tg @param {object} h */
   function damage(a, tg, h) {
     if (tg.kind === 'player') {
+      W.hurtBy = a; // v21: who/what landed the last blow, for the death record
       if (guardFacing(tg, a)) {
         if (a.kind !== 'fx' && W.time - tg.guardPressT <= tg.parryWin * (W.assist ? 1.6 : 1)) return parry(a, tg);
         return block(a, tg, h);
@@ -2372,6 +2373,7 @@ export function createGame(THREE, env = {}) {
   function playerDie() {
     setP('dead'); player.lock = null; W.stats.deaths++;
     const fb = bosses.find(b => b.active && !b.defeated), n = W.stats.deaths;
+    call('died', deathInfo(fb));
     if (fb === hel) story.helDeaths = (story.helDeaths | 0) + 1;
     if (fb === hel && story.helDeaths >= 2 && story.seen['b_tip_hel'] && !story.seen['b_surr']) story.pendBark = ['surr', npc.name, '赫爾很強，對吧。……真的打不過的話，也可以把燈放下（Esc 暫停裡）。他不一定收，可是試試看也不丟臉。', 'warm'];
     else if (fb && DEATH_TIPS[fb.id] && !story.seen['b_tip_' + fb.id]) story.pendBark = ['tip_' + fb.id, npc.name, DEATH_TIPS[fb.id], 'warm'];
@@ -2382,6 +2384,32 @@ export function createGame(THREE, env = {}) {
     if (player.dropped) player.dropped = null;
     if (player.shards > 0) { player.dropped = { pos: player.pos.clone(), n: player.shards }; player.shards = 0; }
     sfx.death();
+  }
+  /**
+   * v21 death record: area, what killed you (boss id, enemy kind, 'hazard' or 'other') and a place key. Places are the
+   * lanterns and boss arenas; farther than `near` it becomes 'id@metres' rounded to 10 m. The shell keeps the tallies.
+   * @param {object} [fb] boss being fought @return {{area:number, by:string, place:string, trial:boolean}}
+   */
+  function deathInfo(fb) {
+    const s = W.hurtBy; W.hurtBy = null;
+    const by = !s ? 'other' : s.kind === 'boss' ? s.id : s.kind === 'fx' ? (fb ? fb.id : 'hazard') : EDEF[s.kind] ? s.kind : 'other';
+    let best = null, bd = 1e9;
+    for (const P of places()) { const d = dist2D(P.pos, player.pos); if (d < bd) { bd = d; best = P; } }
+    const place = best.id + (bd <= best.near ? '' : '@' + Math.max(10, Math.round(bd / 10) * 10));
+    return { area: areaOf(player.pos.x, player.pos.z), by, place, trial: !!story.trial };
+  }
+  const places = () => lanterns.map(l => ({ id: 'l.' + l.id, name: l.name, pos: l.pos, near: 18 })).concat(bosses.map(b => ({ id: 'b.' + b.id, name: b.name, pos: b.home, near: 30 })));
+  /** Display name for a death cause key. @param {string} k @return {string} */
+  function deathLabel(k) {
+    const b = bosses.find(x => x.id === k); if (b) return b.name;
+    if (EDEF[k]) return EDEF[k].name;
+    return k === 'hazard' ? '機關與地形' : '其他';
+  }
+  /** Display text for a place key from deathInfo. @param {string} k @return {string} */
+  function placeLabel(k) {
+    const [id, m] = String(k).split('@'), P = places().find(x => x.id === id); if (!P) return '某處';
+    if (m) return `離${P.name}約 ${m} 公尺`;
+    return id[0] === 'b' ? `${P.name}的戰場` : `${P.name}旁`;
   }
   function respawn() {
     const L = player.rest; player.pos.copy(L.pos).add(new V3(-1.2, 0, -1.6)); player.yaw = Math.PI; setP('idle');
@@ -3077,7 +3105,7 @@ export function createGame(THREE, env = {}) {
       };
     },
     levelUp, recalc, equip, setSpell, get canLevel() { return canLevel(); }, WEAPONS, SPELLS, ATTRS, levelCost, statHp, statSt, statFp, attackPower,
-    get cine() { return cine; }, startTrial, endTrial, trialList, TRIAL, TRIAL_BOSS, get trialsOpen() { return trialsOpen(); }, cineNext, cineSkip: skipCine, save: saveData, load, travel, choose, afterEnding, playCine, areaOf, surrender, get canSurrender() { return canSurrender(); }, SURRENDER_P, ENDINGS,
+    get cine() { return cine; }, startTrial, endTrial, trialList, TRIAL, TRIAL_BOSS, get trialsOpen() { return trialsOpen(); }, cineNext, cineSkip: skipCine, deathLabel, placeLabel, save: saveData, load, travel, choose, afterEnding, playCine, areaOf, surrender, get canSurrender() { return canSurrender(); }, SURRENDER_P, ENDINGS,
     debug: { setP, startBoss, respawn, resetBoss, bossDie, findCritTarget, talkNpc, finalChoice, bossIntro },
   };
   function findCritTargetSafe() { try { return player.state === 'idle' || player.state === 'attack' ? findCritTarget() : null; } catch { return null; } }

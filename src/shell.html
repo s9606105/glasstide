@@ -122,6 +122,7 @@ body:not(.playing) #hud,body:not(.playing) #escHint{display:none}
 .panel h2{font:900 clamp(24px,3.4vw,34px) "Noto Serif TC",serif;letter-spacing:.14em;margin:0 0 4px;text-align:center}
 .panel .sub{color:var(--mute);font-size:14px;text-align:center;margin:0 0 16px}
 .panel .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+#title .tlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px}#statP .card{max-width:520px}#statBody .shead{margin:0 0 6px}#statBody .srow{position:relative;display:flex;justify-content:space-between;gap:10px;padding:5px 8px;margin:3px 0;font-size:14px;border-radius:3px;overflow:hidden}#statBody .srow i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,138,61,.16);z-index:-1}#statBody .srow{isolation:isolate}#statBody .srow b{color:#ffb27a}#dead .dat{color:#e8c7a8;font-size:15px;margin-top:4px;min-height:1.2em}
 #keysP .card{max-width:640px}.keys{display:grid;grid-template-columns:minmax(6em,1.3fr) repeat(3,minmax(0,1fr));gap:6px 8px;align-items:center}.keys .kh{font-size:12px;color:var(--mute)}.keys .kn{font-size:14px}.keys .kx{font-size:12px;color:var(--mute);text-align:center}.keys .kb{padding:6px 4px;min-height:34px;font:600 13px "Noto Sans TC",sans-serif;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#e6efec;border-radius:4px}.keys .kb.none{color:#ff9f8a;border-style:dashed}.keys .kb:focus-visible{outline:2px solid var(--gold)}#keysP .bmsg{min-height:1.3em;margin:6px 0 0;font-size:13px;color:var(--mute)}#keysP .bmsg.err{color:#ff9f8a}#keysP .bmsg.good{color:#9fe3cf}.ckb .rebind{margin:-4px 0 8px}body.touch .ckb .rebind{display:none}#bakP .card{max-width:620px}#bakP h3{font:600 16px "Noto Serif TC",serif;color:var(--gold);margin:16px 0 6px;letter-spacing:.08em}#bakP textarea{width:100%;box-sizing:border-box;min-height:4.6em;resize:vertical;background:rgba(0,0,0,.35);color:#e6efec;border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}#bakP .acts{margin-top:10px}#bakP .bmsg{min-height:1.3em;margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.5}#bakP .bmsg.err{color:#ff9f8a}#bakP .bmsg.good{color:#9fe3cf}#title .tlink,.set .tlink{background:none;border:0;padding:2px 0;min-height:0;color:#9fd3c9;font:13px "Noto Sans TC",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
 .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
 .ctl h3{font:700 15px "Noto Serif TC",serif;color:var(--sea);letter-spacing:.1em;margin:0 0 6px;border-bottom:1px solid rgba(111,224,208,.25);padding-bottom:4px}
@@ -220,11 +221,11 @@ html,body{overscroll-behavior:none}
   <p class="lede"><span>那一夜，潮心鐘敲響最後一聲，整片海凍成了玻璃。</span><span>你是最後一個提燈的燈芯人。穿過三個區域，決定要驚動誰、放過誰，最後在鐘下做出選擇。</span></p>
   <div class="menu"><button id="cont" style="display:none">繼續旅程</button><button id="start">點燈出發</button>
     <div class="sub"><button id="charBtn" class="ghost" style="display:none">角色</button><button id="galBtn" class="ghost">結局收藏</button><button id="trialBtn" class="ghost" style="display:none">高等挑戰</button><button id="helpBtn" class="ghost">操作說明</button></div></div>
-  <div class="tinfo"><div class="saveinfo" id="saveinfo"></div><div id="endcount" role="button" tabindex="0"></div><button id="bakBtn" class="tlink">存檔備份碼（換手機、清瀏覽器前先備份）</button></div>
+  <div class="tinfo"><div class="saveinfo" id="saveinfo"></div><div id="endcount" role="button" tabindex="0"></div><div class="tlinks"><button id="statBtn" class="tlink" hidden></button><button id="bakBtn" class="tlink">存檔備份碼（換手機、清瀏覽器前先備份）</button></div></div>
   <div class="thint">鍵盤滑鼠、手把、手機觸控都能玩　·　遊戲中按 Esc 看按鍵</div>
   </div>
 </div>
-<div id="dead" class="screen"><h2>燈芯熄滅</h2><p>潮晶留在了倒下的地方。回到潮燈旁，再試一次。</p></div>
+<div id="dead" class="screen"><h2>燈芯熄滅</h2><p>潮晶留在了倒下的地方。回到潮燈旁，再試一次。</p><p id="deadAt" class="dat"></p></div>
 <div id="win" class="screen"><h2 id="endT">鐘聲止息</h2><p id="winstats"></p><p id="endseen"></p><button id="again">回到潮燈</button></div>
 <div id="choice" class="screen"><h2></h2><div class="opts"></div></div>
 <div id="cine"><i class="tint"></i><i class="lb t"></i><i class="lb b"></i><div class="ct"></div><div class="cbox"><div class="who"></div><div class="txt"></div></div><div class="hint">E／空白鍵／點畫面：下一句　·　Esc：跳過</div><button id="skip" class="ghost">跳過 ›</button></div>
@@ -265,6 +266,7 @@ html,body{overscroll-behavior:none}
     <label for="sQ">畫質</label><select id="sQ"><option value="auto">自動</option><option value="2">高</option><option value="1">中</option><option value="0">低</option></select><output id="oQ"></output>
     <label for="sLang">語言 Language</label><select id="sLang"><option value="auto">自動（跟瀏覽器）</option><option value="zh">中文</option><option value="en">English</option></select><span></span>
     <label>存檔備份</label><button id="bakBtn2" class="tlink">匯出或匯入備份碼</button><span></span>
+    <label>死亡紀錄</label><button id="statBtn2" class="tlink">看倒在哪裡、被誰打倒</button><span></span>
   </div></div>
   <div class="acts"><button id="resume">繼續</button><button id="surr" class="ghost" hidden>向赫爾投降</button><button id="toTitle" class="ghost">存檔並回到標題</button></div>
 </div></div>
@@ -272,6 +274,7 @@ html,body{overscroll-behavior:none}
 <div id="charP" class="panel"><div class="card"><h2>角色</h2><p class="sub">存檔裡的燈芯人。加點和換裝要在遊戲裡的潮燈旁進行</p><div id="charBody"></div><div class="acts"><button class="close">返回</button></div></div></div>
 <div id="trialP" class="panel"><div class="card"><h2>高等挑戰：強化殘影</h2><p class="sub" id="trialSub"></p><div class="ends" id="trials"></div><div class="acts"><button class="close">返回</button></div></div></div>
 <div id="keysP" class="panel"><div class="card"><h2>自訂按鍵</h2><p class="sub">點一格，再按想用的鍵或滑鼠鍵。手把那一欄，按手把上的鍵。Esc 取消，Delete 清除。</p><div id="keysBody" class="keys"></div><p id="keysWarn" class="bmsg err"></p><p id="keysMsg" class="bmsg"></p><div class="acts"><button id="keysReset" class="ghost">全部恢復預設</button><button class="close">完成</button></div></div></div>
+<div id="statP" class="panel"><div class="card"><h2>死亡紀錄</h2><p class="sub">只記在這個瀏覽器，開新遊戲也會留著。備份碼會一起帶走。</p><div id="statBody"></div><div class="acts"><button id="statClr" class="ghost">清除紀錄</button><button class="close">返回</button></div></div></div>
 <div id="bakP" class="panel"><div class="card"><h2>存檔備份碼</h2><p class="sub">存檔只放在這個瀏覽器裡。把備份碼存到別處，換手機或清掉瀏覽器資料後貼回來就能還原。</p>
   <h3>匯出</h3><textarea id="bakOut" readonly rows="3" aria-label="你的備份碼"></textarea><div class="acts"><button id="bakCopy">複製備份碼</button></div><p id="bakOutMsg" class="bmsg"></p>
   <h3>匯入</h3><textarea id="bakIn" rows="3" placeholder="把備份碼貼在這裡" aria-label="要還原的備份碼"></textarea><p id="bakMsg" class="bmsg"></p>
@@ -425,6 +428,7 @@ const ui = {
     if (!T[id]) return; const el = $('coach'); el.innerHTML = T[id](); el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 6500);
   },
   death(on) { $('dead').style.display = on ? 'flex' : 'none'; },
+  died(d) { const k = recordDeath(d); $('deadAt').textContent = deathLine(d, k); },
   victory() { return; const s = game.W.stats; $('winstats').textContent = `嘗試 ${s.bossTries} 次，倒下 ${s.deaths} 次，命中 ${s.hitsLanded} 擊。潮晶 ${game.player.shards}。`; $('win').style.display = 'flex'; document.exitPointerLock && document.exitPointerLock(); },
   boss(b) { $('boss').style.display = b ? 'block' : 'none'; if (b) $('boss').querySelector('.bn').textContent = b.name; },
   cine(c) {
@@ -510,8 +514,8 @@ const push = e => { if (running && !paused) events.push(e); };
 const mouseHeld = new Set();
 addEventListener('keydown', e => {
   if (running && game.cine) { if (e.code === 'Escape') { game.cineSkip(); return; } if (e.code === 'Enter' && !e.repeat) { push('use'); return; } }
-  if (e.code === 'Escape' && ['keysP', 'bakP'].some(id => $(id).style.display === 'flex')) { for (const id of ['keysP', 'bakP']) $(id).style.display = 'none'; return; }
-  if (!running && e.code === 'Escape') { for (const id of ['help', 'gallery', 'charP', 'trialP']) $(id).style.display = 'none'; return; }
+  if (e.code === 'Escape' && ['keysP', 'bakP', 'statP'].some(id => $(id).style.display === 'flex')) { for (const id of ['keysP', 'bakP', 'statP']) $(id).style.display = 'none'; return; }
+  if (!running && e.code === 'Escape') { for (const id of ['help', 'gallery', 'charP', 'trialP', 'statP']) $(id).style.display = 'none'; return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (running && $('choice').style.display !== 'flex') setPause(!paused); return; }
   if (keys.has(e.code)) return; keys.add(e.code);
   const a = KBA[e.code]; if (a) padOn = false; /* lessons name the input used last */ if (a === 'heavy') push('heavyDown'); else if (PRESS.has(a)) push(a);
@@ -899,7 +903,50 @@ $('endcount').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key 
 $('helpBtn').addEventListener('click', () => openPanel('help'));
 $('charBtn').addEventListener('click', () => openPanel('charP'));
 $('trialBtn').addEventListener('click', () => openPanel('trialP'));
-for (const p of ['help', 'gallery', 'charP', 'trialP', 'bakP']) $(p).querySelector('.close').addEventListener('click', () => ($(p).style.display = 'none'));
+// v21 death record: kept in this browser across new games (and carried by the backup code, which packs glasstide.*)
+const STAT_KEY = 'glasstide.stats';
+const blankStats = () => ({ v: 1, n: 0, boss: 0, area: [0, 0, 0], by: {}, at: {}, last: null });
+let stats = blankStats();
+try { const o = JSON.parse(localStorage.getItem(STAT_KEY) || 'null'); if (o && o.v === 1 && Number.isFinite(o.n)) stats = Object.assign(blankStats(), o); } catch {}
+const saveStats = () => { try { localStorage.setItem(STAT_KEY, JSON.stringify(stats)); } catch {} };
+function recordDeath(d) {
+  stats.n++; if (game.bosses.some(b => b.id === d.by)) stats.boss++;
+  if (d.area >= 0 && d.area < 3) stats.area[d.area]++;
+  stats.by[d.by] = (stats.by[d.by] || 0) + 1; stats.at[d.place] = (stats.at[d.place] || 0) + 1;
+  const ks = Object.keys(stats.at); if (ks.length > 60) { ks.sort((a, b) => stats.at[a] - stats.at[b]); for (const k of ks.slice(0, ks.length - 60)) if (k !== d.place) delete stats.at[k]; }
+  stats.last = { by: d.by, place: d.place, area: d.area, t: Date.now() }; saveStats(); renderStatLink();
+  return stats.at[d.place];
+}
+// one line under 燈芯熄滅: who and where; from the second time at a spot, how many times there
+function deathLine(d, k) {
+  const who = game.deathLabel(d.by), at = game.placeLabel(d.place);
+  if (game.bosses.some(b => b.id === d.by)) return k >= 2 ? `第 ${k} 次倒在${who}面前。` : `倒在${who}面前。`;
+  if (d.by === 'other' || d.by === 'hazard') return k >= 2 ? `倒在${at}。這附近第 ${k} 次了。` : `倒在${at}。`;
+  return k >= 2 ? `被${who}打倒，在${at}。這附近第 ${k} 次了。` : `被${who}打倒，在${at}。`;
+}
+const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+function renderStatLink() { const b = $('statBtn'); b.hidden = !stats.n; b.textContent = `死亡紀錄：倒下 ${stats.n} 次`; }
+function renderStats() {
+  const box = $('statBody'); box.innerHTML = ''; statClear = false; $('statClr').textContent = I18('清除紀錄');
+  if (!stats.n) { box.append(el('p', 'gearnote', '還沒有倒下過。')); return; }
+  const head = el('p', 'shead'); head.innerHTML = `總共倒下 <b>${stats.n}</b> 次，其中 Boss 戰 <b>${stats.boss}</b> 次。`; box.append(head);
+  const sec = (title, rows) => { if (!rows.length) return; box.append(el('div', 'wsub', title)); const max = Math.max(...rows.map(r => r[1]), 1);
+    for (const [name, v] of rows) { const r = el('div', 'srow'); const bar = el('i'); bar.style.width = Math.round(v / max * 100) + '%'; r.append(el('span', '', name), el('b', '', v), bar); box.append(r); } };
+  sec(I18('區域'), game.AREAS.map((a, i) => [a, stats.area[i] || 0]));
+  sec(I18('最常打倒你的'), top(stats.by, 5).map(([k, v]) => [game.deathLabel(k), v]));
+  sec(I18('最常倒下的地方'), top(stats.at, 3).map(([k, v]) => [game.placeLabel(k), v]));
+  if (stats.last) box.append(el('p', 'gearnote', I18('最近一次：') + deathLine(stats.last, 0)));
+}
+let statClear = false;
+const openStats = () => { renderStats(); $('statP').style.display = 'flex'; $('statP').querySelector('.close').focus(); };
+$('statBtn').addEventListener('click', openStats); $('statBtn2').addEventListener('click', openStats);
+$('statClr').addEventListener('click', () => {
+  if (!stats.n) return;
+  if (!statClear) { statClear = true; $('statClr').textContent = I18('再按一次清除'); return; }
+  stats = blankStats(); saveStats(); renderStatLink(); renderStats();
+});
+renderStatLink();
+for (const p of ['help', 'gallery', 'charP', 'trialP', 'bakP', 'statP']) $(p).querySelector('.close').addEventListener('click', () => ($(p).style.display = 'none'));
 // v19 save backup code: every glasstide.* key in this browser, packed as GLASSTIDE-<version>-<checksum>-<base64url>.
 // A bad code is reported and changes nothing; a good one asks for a second tap before it replaces this browser's save.
 const BAK_VER = 1, BAK_KEY = /^glasstide\.[a-z0-9.]{1,40}$/;
@@ -937,6 +984,7 @@ function describeBackup(r) {
   const parts = [];
   if (r.data[SAVE_KEY]) { const sv = JSON.parse(r.data[SAVE_KEY]); parts.push(`打倒 ${(sv.defeated || []).length} 隻 Boss、點亮 ${(sv.lit || []).length} 盞潮燈`); } else parts.push('沒有旅程存檔');
   try { parts.push(`結局 ${JSON.parse(r.data[END_KEY] || '[]').length} 個`); } catch {}
+  try { const st = JSON.parse(r.data['glasstide.stats'] || 'null'); if (st && st.n) parts.push(`死亡紀錄 ${st.n} 次`); } catch {}
   const d = r.at ? new Date(r.at) : null;
   return (d ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} 的備份：` : '備份內容：') + parts.join('，');
 }
