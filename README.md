@@ -1,85 +1,107 @@
-# 玻璃潮 GLASSTIDE
+# GLASSTIDE 玻璃潮
 
-一款在瀏覽器裡直接玩的原創魂系動作遊戲。打開網頁就能玩，不用安裝。
+An original soulslike you play in the browser. Nothing to install: open the page and play.
 
-**立即遊玩：** https://s9606105.github.io/glasstide/
+**Play:** https://s9606105.github.io/glasstide/
 
-## 這是什麼
-- 三個區域：凍潮海岸、沉鐘迴廊、潮心階，一路點亮潮燈前進。
-- 四隻 Boss：必打的鳴殼 瓦斯庫、可選的鏡裔 伊蕾與葬潮騎士 歐德林、最終的初燈 赫爾。
-- 五個結局，取決於你打了哪些可選 Boss、最後的選擇，以及一些隱藏條件。標題畫面會顯示已解開的結局和線索。
-- 劇情過場可隨時跳過。
-- 潮燈加點（五種屬性，上限 99），四把武器各有戰技，兩種燈術。
-- 通關任一結局後解鎖「強化殘影」高等挑戰，標題畫面記錄通關次數、最快時間和最低等級。
-- 地圖上藏著幻壁、隱藏房間、單向捷徑，地上的刻字和前人遺骸會說出這片海的故事。
-- 五種小怪各有打法：玻璃傀、碎鏡哨兵，加上會成群繞圈撲咬的潮爬子、搖鈴叫醒整區敵人的鐘僧、正面打不動的潮盾兵。
-- 存檔自動存在你自己瀏覽器的 localStorage，換瀏覽器或清除網站資料就會重來。標題畫面的「存檔備份碼」可以先匯出，之後貼回來還原。
-- 死亡紀錄：記下你倒在哪個區域、哪裡、被誰打倒，標題畫面和暫停選單都能看。
-- 中文／English：預設跟著瀏覽器語言，標題右上角或設定裡可以切換（English version available: tap "English" on the title screen）。
+![The shore at the first lantern](docs/shore.png)
 
-## 原創聲明
-這是一部原創作品。遊戲名稱、世界觀、角色、Boss、地圖、道具、介面、文字和音效都是原創的；只借用魂系類型常見的玩法（耐力、翻滾無敵、架勢、鎖定、篝火式休息點、跑屍）。
-所有模型都在程式碼裡生成，所有音效都用 WebAudio 即時合成，沒有附帶任何第三方的模型、貼圖、音效或字型。執行時從 jsDelivr 載入 three.js r170（MIT）。
-
-## 操作
-### 電腦（鍵盤滑鼠）
-| 動作 | 按鍵 |
+| | |
 |---|---|
-| 移動 | W A S D，按住 Shift 衝刺 |
-| 視角 | 滑鼠（點畫面鎖定游標），或方向鍵 |
-| 輕攻擊 | 滑鼠左鍵／J，連按三段 |
-| 重擊 | 滑鼠右鍵／K，長按蓄力 |
-| 翻滾 | Space，原地按＝後跳 |
-| 格擋／彈反 | 長按 F 或滑鼠側鍵；被打中前一瞬間按 F＝彈反 |
-| 鎖定 | Q／滑鼠中鍵，Tab 換目標 |
-| 補血 | R |
-| 戰技 | C |
-| 燈術 | G 施放，Z 切換 |
-| 互動 | E（休息、點燈、交談、拾取、開門、讀刻字） |
-| 暫停與按鍵說明 | Esc／P；` 顯示 FPS |
+| ![Vasku, the Tolling Shell](docs/boss.png) | ![Odrin, Knight of the Drowned](docs/odrin.png) |
 
-以上是預設按鍵。Esc → 操作 →「自訂按鍵」可以改鍵盤、滑鼠和手把的按鍵，說明頁和新手提示會跟著顯示你設的鍵。
+<sub>Pictures come from the project's test renderer (flat light, no shadows or glow), because the build machine has no GPU. In the browser the game has real lighting.</sub>
 
-### 手把
-支援標準手把（LB 格擋、LT 戰技等），完整對照在遊戲內 Esc 選單。
+## What it is
+The night the Tideheart Bell tolled its last, the whole sea froze into glass. You are the last Wickbearer carrying a lamp.
 
-### 手機
-建議橫拿。左半邊拖曳是移動搖桿，右半邊拖曳轉視角，右側按鈕攻擊、翻滾、格擋等。直拿會提示轉向，也可以選擇直向繼續。
+- **Three areas:** Frozen Tide Shore, Sunken Bell Cloister, Tideheart Stair. Light lanterns to rest, level up and travel between them.
+- **Four bosses:** one required, two optional, one final. Which ones you face, and what you choose at the end, decide which of **five endings** you see. The title screen lists the endings you've found and gives clues for the rest.
+- **Story scenes** between areas and around bosses; every one can be skipped.
+- **Build:** five stats (cap 99, soft caps 40/60/80), four weapons each with its own weapon art, two spells.
+- **Echoes:** after any ending, harder rematches of every boss, with records for best time and lowest level.
+- **Exploring:** illusory walls with faint clues, hidden rooms, a one-way shortcut, carvings and remains that tell the sea's story.
+- **Five enemy kinds,** from shambling glass husks to tidecrawler packs, bell monks that wake the area, and shield bearers you have to break.
+- **Help when you want it:** short lessons in the first ten minutes (can be turned off), an optional assist mode, automatic graphics quality for phones.
+- **Chinese and English:** follows your browser; switch with the button at the top right of the title screen.
 
-## 自己建置
+## Controls
+Default keys. **Esc → Controls → Rebind keys** changes keyboard, mouse and gamepad buttons; the controls page and lessons show whatever you set.
+
+| Action | Keyboard + mouse | Gamepad (Xbox layout) |
+|---|---|---|
+| Move | W A S D, hold Shift to sprint | Left stick, hold B to sprint |
+| Camera | Mouse (click to capture) or arrow keys | Right stick |
+| Light attack | Left click / J | RB |
+| Heavy attack (hold to charge) | Right click / K | RT |
+| Roll (standing still = backstep) | Space | B |
+| Guard, parry | Hold F or mouse side button; tap it right before a hit to parry | LB |
+| Lock on, switch target | Q / middle click, Tab | R3 / L3 |
+| Drink lamp oil | R | X |
+| Weapon art | C | LT |
+| Spell: cast, switch | G, Z | Y, D-pad right |
+| Interact (rest, talk, pick up, open, read) | E | A |
+| Pause and controls | Esc / P (` shows FPS) | Start |
+
+**Phone:** hold it sideways. Drag on the left half to move, on the right half to look; buttons on the right attack, roll, guard and so on. Held upright, the game asks you to turn it, and you can carry on upright if you prefer.
+
+## Saves
+- Your progress saves automatically, **in this browser only**. Another browser or phone starts fresh, and clearing site data erases it.
+- **Backup code:** on the title screen (or Pause → Settings), copy your backup code and keep it somewhere safe. Paste it back on any browser to restore your run, endings, echo records, settings, key bindings and death record. A damaged code is refused and your current save is left alone.
+- **Death record:** where you fell, in which area and to what. One line on the death screen, the full record from the title screen or Pause → Settings. It stays in your browser; nothing is sent anywhere.
+
+## Original work
+Everything here is original: the name, world, characters, bosses, map, items, interface, text and sound. Only the genre's common mechanics are borrowed (stamina, roll invincibility, poise, lock-on, rest points, recovering what you dropped when you died).
+Every model is built in code and every sound is synthesised live with WebAudio; there are no third-party models, textures, sounds or fonts. three.js r170 (MIT) loads from jsDelivr at runtime.
+
+## 中文說明
+《玻璃潮》是一款原創魂系動作遊戲，用瀏覽器打開就能玩：https://s9606105.github.io/glasstide/
+
+- 三個區域、四隻 Boss（一隻必打、兩隻可選、一隻最終）、五個結局，劇情過場都能跳過。
+- 預設按鍵見上表；Esc →「操作」→「自訂按鍵」可以改鍵盤、滑鼠和手把的按鍵。手機請橫拿。
+- 存檔只存在你這個瀏覽器裡。換手機、清瀏覽器資料前，先在標題畫面複製「存檔備份碼」，之後貼回來就能還原。
+- 死亡紀錄會記下你倒在哪個區域、哪裡、被誰打倒，標題畫面和暫停選單都能看，不會上傳。
+- 名稱、世界觀、角色、地圖、道具、介面、文字和音效都是原創的，只借用魂系類型常見的玩法。
+
+## Build
 ```
-node build.mjs          # 把 src/game.js 和 src/shell.html 合成 dist/index.html
-cp dist/index.html index.html   # 網站根目錄的 index.html 就是遊戲本體
+node build.mjs                  # src/game.js + src/shell.html + src/en.json → dist/index.html
+cp dist/index.html index.html   # the site root's index.html is the game
 ```
-只需要 Node.js 18 以上，沒有其他建置依賴。
+Node.js 18 or newer, no other build dependencies.
 
-## 測試
-測試在 Node 裡無畫面執行遊戲核心（`src/game.js` 不碰 DOM）。測試檔目前從 `/tmp/soulsdeps` 載入依賴：
+## Tests
+The game core (`src/game.js`) runs headless in Node; page tests run the built page in jsdom. Test dependencies load from `/tmp/soulsdeps`:
 ```
 npm install --prefix /tmp/soulsdeps three jsdom pngjs
-node test/smoke.mjs      # 基本移動與戰鬥
-node test/story.mjs      # 劇情、Boss 解鎖、全部結局、存讀檔
-node test/v7.mjs         # 養成、武器、燈術、Boss 招式
-node test/v8.mjs         # 強化殘影
-node test/v11.mjs        # 幻壁、隱藏房、捷徑、場景敘事
-node test/v12.mjs        # 潮爬子、鐘僧、潮盾兵的行為
-node test/v13.mjs        # 幻壁的線索：裂縫微光、飄風、風聲
-node test/v14.mjs        # 自動畫質：分區合併、霧距、陰影、粒子
-node test/v15.mjs        # 前十分鐘：新手提示、溫和的第一隻殼傀
-node test/v16.mjs        # 輔助模式：傷害減半、彈反放寬、殘影不計紀錄
-node test/v17.mjs        # 英文版：字典完整、英文遊玩不出現中文、切換語言
-node test/v18.mjs        # 英文精簡：各種文字框在直式、橫式手機與筆電不爆框
-node test/v19.mjs        # 存檔備份碼：匯出、壞碼不動存檔、兩次確認才還原
-node test/v20.mjs        # 自訂按鍵：衝突、保留鍵、手把、說明與提示跟著變
-node test/v21.mjs        # 死亡紀錄：真實死亡、統計、標題與暫停入口、備份碼帶走
-node test/dom.mjs        # 用 jsdom 跑整個網頁
-node test/touch.mjs 740 360   # 手機觸控版面
-node test/bot.mjs 1 vasku     # 簡易對戰機器人
+node test/smoke.mjs      # movement and combat basics
+node test/story.mjs      # story, boss unlocks, every ending, save/load
+node test/guard.mjs      # guard, parry, guard break
+node test/v7.mjs         # stats, weapons, spells, boss movesets
+node test/v8.mjs         # echoes
+node test/v11.mjs        # illusory walls, hidden rooms, shortcut, environmental story
+node test/v12.mjs        # tidecrawler, bell monk, shield bearer behaviour
+node test/v13.mjs        # illusory wall clues
+node test/v14.mjs        # automatic graphics quality
+node test/v15.mjs        # first ten minutes: lessons, gentle first husk
+node test/v16.mjs        # assist mode
+node test/v17.mjs        # English: dictionary complete, no Chinese in an English run, switching
+node test/v18.mjs        # compact English: text boxes fit portrait/landscape phones and laptops
+node test/v19.mjs        # backup code: export, bad codes leave the save alone, two-tap restore
+node test/v20.mjs        # key rebinding: conflicts, reserved keys, gamepad, help and lessons follow
+node test/v21.mjs        # death record: real deaths, tallies, title and pause, backup round trip
+node test/dom.mjs        # the whole page in jsdom
+node test/touch.mjs 740 360   # phone touch layout
+node test/bot.mjs 1 vasku     # simple fight bot
+node test/readme_shots.mjs docs   # redraw the README pictures
 ```
 
-## 檔案
-- `index.html`：可直接開的遊戲（由 `dist/index.html` 複製）
-- `src/game.js`：遊戲核心（世界、角色、戰鬥、AI、劇情、存檔）
-- `src/shell.html`：畫面、介面、輸入、音效
-- `test/`：測試與對戰機器人
-- `NOTES.md`：各版本的開發紀錄
+## Files
+- `index.html`: the playable game (copied from `dist/index.html`)
+- `src/game.js`: game core (world, characters, combat, AI, story, saves)
+- `src/shell.html`: screens, interface, input, sound
+- `src/en.json`: English text
+- `i18n.mjs`, `build.mjs`: build steps
+- `test/`: tests and fight bots
+- `docs/`: README pictures
+- `NOTES.md`: development notes per version

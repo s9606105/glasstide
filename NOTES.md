@@ -171,3 +171,7 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - Death screen adds one line: who and where, and from the second time at a spot, how many times there.
 - Title link "死亡紀錄：倒下 N 次" (hidden until the first death) and Pause → Settings → 死亡紀錄 open the panel: totals, areas, top 5 causes, top 3 places, last death; clearing takes two taps. Backup preview mentions the count.
 - test/v21.mjs: 33 checks (real husk and boss kills headless, far-place rounding, labels, page tallies and lines, panel from title and pause, reload, backup round trip, two-tap clear, bad stored value, English).
+
+## README with pictures
+- README rewritten English-first with a short Chinese section: what the game is, play link, controls table (keyboard/mouse and gamepad, rebinding), phone, per-browser saves + backup code, death record, original-work note, build, tests, files.
+- Pictures in docs/ come from test/readme_shots.mjs: real game states (shore at the first lantern, Vasku and Odrin mid-fight) drawn by the software rasterizer at 2x and downsampled, because there is no GPU browser here. Captioned as such. The final boss is left out to keep the ending area unspoiled.
