@@ -175,3 +175,13 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 ## README with pictures
 - README rewritten English-first with a short Chinese section: what the game is, play link, controls table (keyboard/mouse and gamepad, rebinding), phone, per-browser saves + backup code, death record, original-work note, build, tests, files.
 - Pictures in docs/ come from test/readme_shots.mjs: real game states (shore at the first lantern, Vasku and Odrin mid-fight) drawn by the software rasterizer at 2x and downsampled, because there is no GPU browser here. Captioned as such. The final boss is left out to keep the ending area unspoiled.
+
+## v22 — moving a save between devices (requested Dec 17: QR is nice but a PC can't scan)
+- No server. Three ways, all on the backup panel (title link "換裝置／備份存檔", Pause → Settings):
+  - **QR (PC → phone):** link `https://s9606105.github.io/glasstide/#g=GT2-<fnv>-<z|j><base64url>`; `z` = deflate-raw (CompressionStream), `j` = plain JSON fallback. Key maps left at defaults are dropped. The death record goes in only while the link stays ≤ 1200 chars (QR ≤ version 25); otherwise the note says it was left out. QR encoder is our own (byte mode, EC M up to v25 else L, all 8 masks scored); version 23 is skipped because jsQR (and scanners built on it) has a wrong alignment table there.
+  - **Share link (phone → PC):** navigator.share → clipboard → selected text box. Always carries the death record. Link always points at the Pages site (the artifact URL can't be shared).
+  - **File:** full GLASSTIDE-1 backup code in `glasstide-YYYYMMDD.glasstide`. The file picker has no `accept` (iPhone greys out unknown extensions).
+- Opening `#g=…` (on load or hashchange) clears it with history.replaceState, opens the panel and shows what's inside; nothing is written until "確定還原". Pasting the whole link or the short code into the import box works too.
+- Every way goes through checkBackup (same rules as v19). Imports keep this device's graphics quality.
+- test/v22.mjs: QR decoded with jsQR from the page's own SVG, link import, hash cleared, big record dropped from QR but kept in link, share cancel / no share / no clipboard, file round trip, bad file / tampered link / made-up code refused with the save untouched, custom keys travel, English. 49 checks.
+- Not checked on a real phone: camera scan off a monitor, iOS share sheet, file picker. iPhone "Add to Home Screen" apps keep their own storage, so a scanned link restores into Safari; there, use the file or paste the link.

@@ -99,7 +99,7 @@ B2.$('statBtn').click(); ok(B2.$('statP').style.display === 'flex' && /7/.test(B
 // backup code carries it
 B2.$('statP').querySelector('.close').click(); B2.$('bakBtn').click(); const code = B2.$('bakOut').value;
 const C = boot({ 'glasstide.settings': JSON.stringify({ lang: 'zh' }) });
-C.$('bakBtn').click(); C.$('bakIn').value = code; C.$('bakIn').dispatchEvent(new C.w.Event('input')); C.$('bakLoad').click();
+C.$('bakBtn').click(); C.$('bakIn').value = code; C.$('bakIn').dispatchEvent(new C.w.Event('input')); C.$('bakLoad').click(); await flush();
 ok(/死亡紀錄 7 次/.test(C.$('bakMsg').textContent), 'backup preview mentions the record: ' + C.$('bakMsg').textContent);
 C.$('bakLoad').click(); ok(JSON.parse(C.w.localStorage.getItem('glasstide.stats')).n === 7 && C.loc.reloads === 1, 'restore brings the record over');
 // clear needs two taps

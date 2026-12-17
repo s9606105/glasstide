@@ -47,7 +47,11 @@ Default keys. **Esc → Controls → Rebind keys** changes keyboard, mouse and g
 
 ## Saves
 - Your progress saves automatically, **in this browser only**. Another browser or phone starts fresh, and clearing site data erases it.
-- **Backup code:** on the title screen (or Pause → Settings), copy your backup code and keep it somewhere safe. Paste it back on any browser to restore your run, endings, echo records, settings, key bindings and death record. A damaged code is refused and your current save is left alone.
+- **Moving to another device** (title screen → *Move / Back up*, or Pause → Settings), no account and no server:
+  - **PC → phone:** *Show QR*, then scan it with the phone camera. The game opens on the phone and asks before it replaces anything.
+  - **Phone → PC:** *Share link*, send it to yourself (messages, mail, AirDrop), open it on the PC. The save rides after the `#` in the link, which browsers never send to a server; the page clears it from the address bar once read.
+  - **Any device:** *Save file* gives a `.glasstide` file; move it over and use *Load file*.
+- **Backup code:** on the same panel, copy your backup code and keep it somewhere safe. Paste it back on any browser to restore your run, endings, echo records, settings, key bindings and death record. A damaged code is refused and your current save is left alone.
 - **Death record:** where you fell, in which area and to what. One line on the death screen, the full record from the title screen or Pause → Settings. It stays in your browser; nothing is sent anywhere.
 
 ## Original work
@@ -59,7 +63,7 @@ Every model is built in code and every sound is synthesised live with WebAudio; 
 
 - 三個區域、四隻 Boss（一隻必打、兩隻可選、一隻最終）、五個結局，劇情過場都能跳過。
 - 預設按鍵見上表；Esc →「操作」→「自訂按鍵」可以改鍵盤、滑鼠和手把的按鍵。手機請橫拿。
-- 存檔只存在你這個瀏覽器裡。換手機、清瀏覽器資料前，先在標題畫面複製「存檔備份碼」，之後貼回來就能還原。
+- 存檔只存在你這個瀏覽器裡。標題畫面的「換裝置／備份存檔」可以帶走：電腦 → 手機按「顯示 QR 碼」用手機相機掃；手機 → 電腦按「分享存檔連結」傳給自己，在電腦打開；或下載 .glasstide 存檔檔案到另一台讀取。每次都會先列出內容，按「確定還原」才會取代。
 - 死亡紀錄會記下你倒在哪個區域、哪裡、被誰打倒，標題畫面和暫停選單都能看，不會上傳。
 - 名稱、世界觀、角色、地圖、道具、介面、文字和音效都是原創的，只借用魂系類型常見的玩法。
 
@@ -73,7 +77,7 @@ Node.js 18 or newer, no other build dependencies.
 ## Tests
 The game core (`src/game.js`) runs headless in Node; page tests run the built page in jsdom. Test dependencies load from `/tmp/soulsdeps`:
 ```
-npm install --prefix /tmp/soulsdeps three jsdom pngjs
+npm install --prefix /tmp/soulsdeps three jsdom pngjs jsqr
 node test/smoke.mjs      # movement and combat basics
 node test/story.mjs      # story, boss unlocks, every ending, save/load
 node test/guard.mjs      # guard, parry, guard break
@@ -90,6 +94,7 @@ node test/v18.mjs        # compact English: text boxes fit portrait/landscape ph
 node test/v19.mjs        # backup code: export, bad codes leave the save alone, two-tap restore
 node test/v20.mjs        # key rebinding: conflicts, reserved keys, gamepad, help and lessons follow
 node test/v21.mjs        # death record: real deaths, tallies, title and pause, backup round trip
+node test/v22.mjs        # moving saves: QR (decoded with jsqr), share link in the #, .glasstide file, bad data refused
 node test/dom.mjs        # the whole page in jsdom
 node test/touch.mjs 740 360   # phone touch layout
 node test/bot.mjs 1 vasku     # simple fight bot

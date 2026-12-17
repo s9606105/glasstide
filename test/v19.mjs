@@ -66,16 +66,16 @@ bad.push(['old save format', mk({ app: 'glasstide', v: 1, data: { 'glasstide.sav
 bad.push(['another app', mk({ app: 'other', v: 1, data: {} })]);
 for (const [name, c] of bad) {
   B.$('bakIn').value = c; B.$('bakIn').dispatchEvent(new B.w.Event('input'));
-  B.$('bakLoad').click(); B.$('bakLoad').click();
+  B.$('bakLoad').click(); await flush(); B.$('bakLoad').click(); await flush();
   ok(/err/.test(B.$('bakMsg').className) && /目前的存檔沒有變動/.test(B.$('bakMsg').textContent) && JSON.stringify(B.dump()) === JSON.stringify(oldB) && B.loc.reloads === 0, `bad code (${name}) → "${B.$('bakMsg').textContent.slice(0, 28)}…", save untouched`);
 }
 // good code, pasted with line breaks as a phone might: first tap only describes, second replaces
 B.$('bakIn').value = '  ' + codeA.match(/.{1,60}/g).join('\n') + '\n'; B.$('bakIn').dispatchEvent(new B.w.Event('input'));
-B.$('bakLoad').click();
-ok(/打倒 1 隻 Boss/.test(B.$('bakMsg').textContent) && /結局 2 個/.test(B.$('bakMsg').textContent) && /再按一次/.test(B.$('bakMsg').textContent) && JSON.stringify(B.dump()) === JSON.stringify(oldB), 'first tap describes the backup and asks again: ' + B.$('bakMsg').textContent);
+B.$('bakLoad').click(); await flush();
+ok(/打倒 1 隻 Boss/.test(B.$('bakMsg').textContent) && /結局 2 個/.test(B.$('bakMsg').textContent) && /確定還原/.test(B.$('bakMsg').textContent) && JSON.stringify(B.dump()) === JSON.stringify(oldB), 'first tap describes the backup and asks again: ' + B.$('bakMsg').textContent);
 B.$('bakIn').dispatchEvent(new B.w.Event('input'));
 ok(!/取代/.test(B.$('bakLoad').textContent), 'editing the code cancels the pending confirmation');
-B.$('bakLoad').click(); B.$('bakLoad').click();
+B.$('bakLoad').click(); await flush(); B.$('bakLoad').click();
 const after = B.dump(); const wantA = A.dump(); delete wantA['other.app'];
 ok(B.loc.reloads === 1 && JSON.stringify(Object.keys(after).sort()) === JSON.stringify(Object.keys(wantA).sort()) && Object.keys(wantA).every(k => after[k] === wantA[k]), 'second tap replaces this browser\'s save, endings, trials and settings, then reloads');
 
@@ -85,10 +85,10 @@ ok(C.$('cont').style.display === '' && /打倒 1 隻 Boss/.test(C.$('saveinfo').
 const E = boot({ 'glasstide.settings': JSON.stringify({ lang: 'en' }) }, { clipboard: false });
 E.$('bakBtn').click();
 const vis = el => { const c = el.cloneNode(true); c.querySelectorAll('textarea').forEach(x => x.remove()); return c.textContent; };
-ok(!HAN.test(vis(E.$('bakP'))) && /Backup Code/.test(E.$('bakP').textContent) && E.$('bakIn').placeholder === 'Paste a backup code here', 'backup panel in English: ' + vis(E.$('bakP')).replace(/\s+/g, ' ').slice(0, 90));
+ok(!HAN.test(vis(E.$('bakP'))) && /Move \/ Back up/.test(E.$('bakP').textContent) && E.$('bakIn').placeholder === 'Paste a backup code or save link', 'backup panel in English: ' + vis(E.$('bakP')).replace(/\s+/g, ' ').slice(0, 90));
 E.$('bakCopy').click(); await flush(); ok(/Couldn't copy/.test(E.$('bakOutMsg').textContent), 'no clipboard: tells the player to copy by hand');
-E.$('bakIn').value = 'nope'; E.$('bakLoad').click(); ok(/Not a GLASSTIDE code/.test(E.$('bakMsg').textContent) && !HAN.test(E.$('bakMsg').textContent), 'English error: ' + E.$('bakMsg').textContent);
-E.$('bakIn').value = codeA; E.$('bakIn').dispatchEvent(new E.w.Event('input')); E.$('bakLoad').click(); ok(/bosses down/.test(E.$('bakMsg').textContent) && /Tap again/.test(E.$('bakMsg').textContent) && !HAN.test(E.$('bakMsg').textContent), 'English summary: ' + E.$('bakMsg').textContent);
+E.$('bakIn').value = 'nope'; E.$('bakLoad').click(); await flush(); ok(/Not a Glasstide save code/.test(E.$('bakMsg').textContent) && !HAN.test(E.$('bakMsg').textContent), 'English error: ' + E.$('bakMsg').textContent);
+E.$('bakIn').value = codeA; E.$('bakIn').dispatchEvent(new E.w.Event('input')); E.$('bakLoad').click(); await flush(); ok(/bosses down/.test(E.$('bakMsg').textContent) && /Yes, replace my save/.test(E.$('bakMsg').textContent) && !HAN.test(E.$('bakMsg').textContent), 'English summary: ' + E.$('bakMsg').textContent);
 { const en = JSON.parse(fs.readFileSync(new URL('src/en.json', root), 'utf8')); const at = Object.entries(en.html).filter(([k, v]) => k.startsWith('@') && v.startsWith('@')); ok(!at.length && E.w.document.querySelector('[title^="@"],[aria-label^="@"],[placeholder^="@"]') === null, 'translated tooltips and labels carry no stray "@"'); }
 ok(![A, B, C, E].some(x => x.errors.length), 'no errors ' + [A, B, C, E].flatMap(x => x.errors).join('\n').slice(0, 300));
 console.log(fails ? fails + ' FAIL' : 'ALL PASS'); process.exit(fails ? 1 : 0);
