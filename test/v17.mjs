@@ -62,7 +62,7 @@ for (const id of ['keep', 'break', 'mirror', 'song']) {
   let k = 0; while (h.cine && k++ < 80) { grab(h.cine.shots); h.cineNext(); for (let i = 0; i < 3; i++) h.update(1 / 60, {}); }
 }
 for (const p of [0, 1]) { const h = createGame(THREE, { headless: true, ui, I18, I18T, lang: 'en', rand: () => p }); h.W.noSave = true; try { h.surrender(); } catch {} let k = 0; while (h.cine && k++ < 80) { grab(h.cine.shots); h.cineNext(); for (let i = 0; i < 3; i++) h.update(1 / 60, {}); } }
-ok(seen.some(s => /off-key song every day at noon/.test(s)) && seen.some(s => /one more voice in the sound of the tide/.test(s)), 'ending cutscenes come out in English');
+ok(seen.some(s => /off-key song every noon/.test(s)) && seen.some(s => /tide carried one more voice/.test(s)), 'ending cutscenes come out in English');
 const bad = [...new Set(seen.filter(s => typeof s === 'string' && HAN.test(s)))];
 ok(seen.length > 300 && !bad.length, `English run: ${seen.length} strings, none Chinese` + (bad.length ? ' — e.g. ' + bad.slice(0, 4).join(' | ') : ''));
 ok(seen.includes('GLASSTIDE') && seen.some(s => /Tideheart Bell/.test(s)) && g.bosses.some(b => b.name === 'Vasku, the Tolling Shell'), 'names and story come out in English');

@@ -143,3 +143,9 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - English CSS: no wide letter-spacing on big titles, area title may wrap, the 'GLASSTIDE' sub-line hides (h1 already says it).
 - test/v17.mjs (33 checks): every wrapped string and static text has English; an English game run (13 scenes, boss intros, Kora's talks, 4 ending cutscenes, surrender both ways, gear, pickups, lore) emits no Chinese; the page in English (title, gallery, controls, opening, 6 lessons, HUD, lantern prompt, 4 pause tabs, ending screen); switching to 中文 saves setting + run and reloads. dom.mjs / touch.mjs pin Chinese (jsdom reports en-US).
 - Not checked: how English wraps on a real phone (button labels Lock / Oil / Use / Art / Spell / Swap are short on purpose).
+
+## v18 — compact English (requested Dec 17: English took too much room on an iPhone held upright)
+- ~300 English lines rewritten shorter by on-screen role: prompts ≤28 letters ("Light lantern", "Push gate"), toasts ≤72 letters / 2 lines, lessons ≤110, lore ≤125, controls-page tips ≤115, title intro ≤100; settings labels ("Mouse sens.", "Pad camera"); pause tab "Stats" (was "Attributes").
+- English-only CSS (`html[lang=en]`): smaller type and tighter line height for barks, cutscene text and titles, lessons, toasts, prompts, tips; narrower tab padding; touch-button labels 10% smaller; landscape-phone sizes. Chinese layout unchanged.
+- Portrait phones still get the "turn your phone sideways" card in gameplay (Ting plays portrait); menus and title fit portrait.
+- test/v18.mjs: no browser here, so widths are estimated (per-letter widths × font size vs box width) at 390×844, 844×390 and 1366×640 for every prompt, toast, bark, cutscene line/title, lore text, lesson, touch button, tab, title button, settings label.
