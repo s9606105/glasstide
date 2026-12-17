@@ -155,3 +155,12 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - Import strips whitespace/line breaks, checks prefix, version (newer → "reload"), checksum, JSON, app id, allowed keys and save format. Any problem → error, storage untouched. A good code first shows what's in it (date, bosses, lanterns, endings) and needs a second tap; editing the box cancels that. Restore replaces all `glasstide.*` keys, leaves other sites' keys alone, then reloads.
 - Fixed: translated tooltips had a stray "@" in English.
 - test/v19.mjs: 27 checks in jsdom across separate "browsers" (export while playing, 10 kinds of bad code, two-tap restore, restored run on title, English panel, no clipboard).
+
+## v20 — key rebinding
+- Pause → Controls (and the title's Controls page) has a "Rebind keys" button. Panel lists every action with two keyboard/mouse boxes and one gamepad box. Tap a box, press a key / mouse button (left, middle, right, side) / pad button. Esc cancels, Delete clears.
+- An input belongs to one action only: binding it elsewhere moves it and says from where; if that left the other action with no key, the panel warns. Reserved: Esc, P, `, arrows, Enter (pause, camera, story) and pad Start.
+- Saved in settings (`kb`, `padb`), so the backup code carries them. Bad saved values are dropped and defaults fill in. "Reset all" restores defaults.
+- Controls pages and the first-10-minute lessons are built from the bindings, so they always show the real key. Lessons switch back to keyboard names after a keyboard press (they stayed on pad names before).
+- Default change: lock-on is Q / middle click (L removed, two inputs per action).
+- Touch players don't see the button (no keys to bind).
+- test/v20.mjs: 42 checks (capture, conflicts, reserved keys, mouse and fake-gamepad binding, reload, gameplay input after rebinding, lessons, cleanup of broken settings, reset, pause flow, English).

@@ -29,7 +29,7 @@ const KEEP = new Set(['中文', ' ‧ ']); // native name of the language option
     for (const a of ['title', 'aria-label', 'placeholder']) { const v = e.getAttribute(a); if (v && HAN.test(v)) need.push('@' + v); } } };
   walk(d.body);
   const hm = need.filter(k => en.html[k] == null);
-  ok(need.length > 90 && !hm.length, `all ${need.length} static page texts translated` + (hm.length ? ' — missing: ' + hm.slice(0, 3).join(' | ') : ''));
+  ok(need.length > 80 && !hm.length, `all ${need.length} static page texts translated` + (hm.length ? ' — missing: ' + hm.slice(0, 3).join(' | ') : ''));
 }
 
 // 2. English game run under Node: load the build-transformed module

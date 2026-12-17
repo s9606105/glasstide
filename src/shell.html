@@ -122,7 +122,7 @@ body:not(.playing) #hud,body:not(.playing) #escHint{display:none}
 .panel h2{font:900 clamp(24px,3.4vw,34px) "Noto Serif TC",serif;letter-spacing:.14em;margin:0 0 4px;text-align:center}
 .panel .sub{color:var(--mute);font-size:14px;text-align:center;margin:0 0 16px}
 .panel .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
-#bakP .card{max-width:620px}#bakP h3{font:600 16px "Noto Serif TC",serif;color:var(--gold);margin:16px 0 6px;letter-spacing:.08em}#bakP textarea{width:100%;box-sizing:border-box;min-height:4.6em;resize:vertical;background:rgba(0,0,0,.35);color:#e6efec;border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}#bakP .acts{margin-top:10px}#bakP .bmsg{min-height:1.3em;margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.5}#bakP .bmsg.err{color:#ff9f8a}#bakP .bmsg.good{color:#9fe3cf}#title .tlink,.set .tlink{background:none;border:0;padding:2px 0;min-height:0;color:#9fd3c9;font:13px "Noto Sans TC",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
+#keysP .card{max-width:640px}.keys{display:grid;grid-template-columns:minmax(6em,1.3fr) repeat(3,minmax(0,1fr));gap:6px 8px;align-items:center}.keys .kh{font-size:12px;color:var(--mute)}.keys .kn{font-size:14px}.keys .kx{font-size:12px;color:var(--mute);text-align:center}.keys .kb{padding:6px 4px;min-height:34px;font:600 13px "Noto Sans TC",sans-serif;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#e6efec;border-radius:4px}.keys .kb.none{color:#ff9f8a;border-style:dashed}.keys .kb:focus-visible{outline:2px solid var(--gold)}#keysP .bmsg{min-height:1.3em;margin:6px 0 0;font-size:13px;color:var(--mute)}#keysP .bmsg.err{color:#ff9f8a}#keysP .bmsg.good{color:#9fe3cf}.ckb .rebind{margin:-4px 0 8px}body.touch .ckb .rebind{display:none}#bakP .card{max-width:620px}#bakP h3{font:600 16px "Noto Serif TC",serif;color:var(--gold);margin:16px 0 6px;letter-spacing:.08em}#bakP textarea{width:100%;box-sizing:border-box;min-height:4.6em;resize:vertical;background:rgba(0,0,0,.35);color:#e6efec;border:1px solid rgba(255,255,255,.18);border-radius:4px;padding:8px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}#bakP .acts{margin-top:10px}#bakP .bmsg{min-height:1.3em;margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.5}#bakP .bmsg.err{color:#ff9f8a}#bakP .bmsg.good{color:#9fe3cf}#title .tlink,.set .tlink{background:none;border:0;padding:2px 0;min-height:0;color:#9fd3c9;font:13px "Noto Sans TC",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;justify-self:start}
 .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}
 .ctl h3{font:700 15px "Noto Serif TC",serif;color:var(--sea);letter-spacing:.1em;margin:0 0 6px;border-bottom:1px solid rgba(111,224,208,.25);padding-bottom:4px}
 .ctl dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:5px 10px;margin:0;font-size:14px}
@@ -233,38 +233,8 @@ html,body{overscroll-behavior:none}
 <div id="bark"><div class="who"></div><div class="txt"></div></div>
 <div id="escHint"><kbd>Esc</kbd>暫停／按鍵說明</div>
 <template id="ctlTpl"><div class="ctl">
-  <div><h3>鍵盤＋滑鼠</h3><dl>
-    <dt>移動</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>，按住 <kbd>Shift</kbd> 衝刺</dd>
-    <dt>視角</dt><dd>滑鼠（點畫面鎖定游標），或 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></dd>
-    <dt>輕攻擊</dt><dd>滑鼠左鍵／<kbd>J</kbd>，連按三段</dd>
-    <dt>重擊</dt><dd>滑鼠右鍵／<kbd>K</kbd>，長按蓄力</dd>
-    <dt>翻滾</dt><dd><kbd>Space</kbd>，原地按＝後跳</dd>
-    <dt>格擋</dt><dd>長按 <kbd>F</kbd>／滑鼠側鍵</dd>
-    <dt>彈反</dt><dd>被打中前一瞬間按 <kbd>F</kbd></dd>
-    <dt>鎖定</dt><dd><kbd>Q</kbd>／滑鼠中鍵／<kbd>L</kbd>，<kbd>Tab</kbd> 換目標</dd>
-    <dt>補血</dt><dd><kbd>R</kbd> 喝燈油</dd>
-    <dt>戰技</dt><dd><kbd>C</kbd>，每把武器不同，用掉燈光</dd>
-    <dt>燈術</dt><dd><kbd>G</kbd> 施放，<kbd>Z</kbd> 切換</dd>
-    <dt>互動</dt><dd><kbd>E</kbd> 休息、點燈、交談、拾取、開門、讀刻字</dd>
-    <dt>劇情</dt><dd><kbd>E</kbd>／<kbd>Space</kbd>／點畫面＝下一句，<kbd>Esc</kbd>＝跳過</dd>
-    <dt>暫停</dt><dd><kbd>Esc</kbd>／<kbd>P</kbd>　顯示 FPS：<kbd>`</kbd></dd>
-  </dl></div>
-  <div><h3>手把（Xbox 配置）</h3><dl>
-    <dt>移動</dt><dd>左搖桿，按住 B 衝刺</dd>
-    <dt>視角</dt><dd>右搖桿</dd>
-    <dt>輕攻擊</dt><dd>RB</dd>
-    <dt>重擊</dt><dd>RT，長按蓄力</dd>
-    <dt>翻滾</dt><dd>B</dd>
-    <dt>格擋</dt><dd>長按 LB</dd>
-    <dt>戰技</dt><dd>LT</dd>
-    <dt>燈術</dt><dd>Y 施放，十字鍵右 切換</dd>
-    <dt>彈反</dt><dd>被打中前一瞬間按 LB</dd>
-    <dt>鎖定</dt><dd>按下右搖桿（R3）</dd>
-    <dt>補血</dt><dd>X</dd>
-    <dt>互動</dt><dd>A</dd>
-    <dt>劇情</dt><dd>A＝下一句，Start＝跳過</dd>
-    <dt>暫停</dt><dd>Start</dd>
-  </dl></div>
+  <div class="ckb"></div>
+  <div class="cpad"></div>
   <div><h3>手機觸控（橫拿）</h3><dl>
     <dt>移動</dt><dd>按住畫面左半邊拖動，推到底＝衝刺</dd>
     <dt>視角</dt><dd>在畫面右半邊空白處拖動</dd>
@@ -301,6 +271,7 @@ html,body{overscroll-behavior:none}
 <div id="help" class="panel"><div class="card"><h2>操作說明</h2><p class="sub">遊戲中隨時按 Esc 也能看到這一頁</p><div class="hk"></div><div class="acts"><button class="close">知道了</button></div></div></div>
 <div id="charP" class="panel"><div class="card"><h2>角色</h2><p class="sub">存檔裡的燈芯人。加點和換裝要在遊戲裡的潮燈旁進行</p><div id="charBody"></div><div class="acts"><button class="close">返回</button></div></div></div>
 <div id="trialP" class="panel"><div class="card"><h2>高等挑戰：強化殘影</h2><p class="sub" id="trialSub"></p><div class="ends" id="trials"></div><div class="acts"><button class="close">返回</button></div></div></div>
+<div id="keysP" class="panel"><div class="card"><h2>自訂按鍵</h2><p class="sub">點一格，再按想用的鍵或滑鼠鍵。手把那一欄，按手把上的鍵。Esc 取消，Delete 清除。</p><div id="keysBody" class="keys"></div><p id="keysWarn" class="bmsg err"></p><p id="keysMsg" class="bmsg"></p><div class="acts"><button id="keysReset" class="ghost">全部恢復預設</button><button class="close">完成</button></div></div></div>
 <div id="bakP" class="panel"><div class="card"><h2>存檔備份碼</h2><p class="sub">存檔只放在這個瀏覽器裡。把備份碼存到別處，換手機或清掉瀏覽器資料後貼回來就能還原。</p>
   <h3>匯出</h3><textarea id="bakOut" readonly rows="3" aria-label="你的備份碼"></textarea><div class="acts"><button id="bakCopy">複製備份碼</button></div><p id="bakOutMsg" class="bmsg"></p>
   <h3>匯入</h3><textarea id="bakIn" rows="3" placeholder="把備份碼貼在這裡" aria-label="要還原的備份碼"></textarea><p id="bakMsg" class="bmsg"></p>
@@ -442,13 +413,13 @@ const toastEl = $('toast'); let toastT = 0, travelOpen = false; const SAVE_KEY =
 const ui = {
   toast(t) { toastEl.textContent = t; toastEl.style.opacity = 1; toastT = 2.6; },
   tip(id) { // v15 lessons: worded for the input the player is using right now
-    const k = (kb, pad, tch) => '<kbd>' + (touchMode ? tch : padOn ? pad : kb) + '</kbd>';
+    const k = (a, tch) => '<kbd>' + (touchMode ? tch : padOn ? PN((PADB[a] || [])[0]) : KN(BIND[a][0])) + '</kbd>';
     const T = {
-      lock: () => `<b>鎖定</b>：按 ${k('Q', 'R3', '鎖定')}，視角會一直對著它，左右移動就是繞著它走。`,
-      dodge: () => `<b>翻滾</b>：看它舉手，在揮下來前按 ${k('Space', 'B', '翻滾')}，翻滾的瞬間不會被打中。`,
-      guard: () => `<b>格擋</b>：按住 ${k('F', 'LB', '格擋')} 舉劍，正面的攻擊只會扣一點血和耐力。`,
-      parry: () => `<b>彈反</b>：不要一直按住，在它打中你的前一瞬才按 ${k('F', 'LB', '格擋')}。成功後它會踉蹌，再按 ${k('左鍵', 'RB', '攻擊')} 處決。`,
-      heal: () => `<b>補血</b>：拉開距離後按 ${k('R', 'X', '燈油')} 喝燈油。喝的時候會停下來，別在它面前喝。`,
+      lock: () => `<b>鎖定</b>：按 ${k('lock', '鎖定')}，視角會一直對著它，左右移動就是繞著它走。`,
+      dodge: () => `<b>翻滾</b>：看它舉手，在揮下來前按 ${k('roll', '翻滾')}，翻滾的瞬間不會被打中。`,
+      guard: () => `<b>格擋</b>：按住 ${k('guard', '格擋')} 舉劍，正面的攻擊只會扣一點血和耐力。`,
+      parry: () => `<b>彈反</b>：不要一直按住，在它打中你的前一瞬才按 ${k('guard', '格擋')}。成功後它會踉蹌，再按 ${k('light', '攻擊')} 處決。`,
+      heal: () => `<b>補血</b>：拉開距離後按 ${k('heal', '燈油')} 喝燈油。喝的時候會停下來，別在它面前喝。`,
       stam: () => `<b>耐力</b>（青色的條）用光就不能翻滾、攻擊或格擋。退後一步，等它回來。`,
     };
     if (!T[id]) return; const el = $('coach'); el.innerHTML = T[id](); el.style.opacity = 1; clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 6500);
@@ -536,26 +507,27 @@ function drawHUD(dt) {
 // ---------------- input: keyboard/mouse, gamepad, touch → one snapshot per frame
 const keys = new Set(); let events = []; let lookX = 0, lookY = 0; let running = false, paused = false, padOn = false, touchMode = false;
 const push = e => { if (running && !paused) events.push(e); };
-const KEYMAP = { Space: 'roll', KeyJ: 'light', KeyR: 'heal', KeyE: 'use', KeyQ: 'lock', KeyL: 'lock', Tab: 'lockNext', KeyC: 'art', KeyG: 'cast', KeyZ: 'spellNext' };
+const mouseHeld = new Set();
 addEventListener('keydown', e => {
   if (running && game.cine) { if (e.code === 'Escape') { game.cineSkip(); return; } if (e.code === 'Enter' && !e.repeat) { push('use'); return; } }
-  if (!running && e.code === 'Escape') { for (const id of ['help', 'gallery', 'charP']) $(id).style.display = 'none'; return; }
+  if (e.code === 'Escape' && ['keysP', 'bakP'].some(id => $(id).style.display === 'flex')) { for (const id of ['keysP', 'bakP']) $(id).style.display = 'none'; return; }
+  if (!running && e.code === 'Escape') { for (const id of ['help', 'gallery', 'charP', 'trialP']) $(id).style.display = 'none'; return; }
   if (e.code === 'Escape' || e.code === 'KeyP') { if (running && $('choice').style.display !== 'flex') setPause(!paused); return; }
   if (keys.has(e.code)) return; keys.add(e.code);
-  if (e.code === 'KeyK') push('heavyDown'); else if (KEYMAP[e.code]) push(KEYMAP[e.code]);
-  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  const a = KBA[e.code]; if (a) padOn = false; /* lessons name the input used last */ if (a === 'heavy') push('heavyDown'); else if (PRESS.has(a)) push(a);
+  if ((a && !e.ctrlKey && !e.metaKey) || ['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 });
-addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyK') push('heavyUp'); });
-addEventListener('blur', () => { keys.clear(); push('heavyUp'); mouseGuard = false; });
+addEventListener('keyup', e => { keys.delete(e.code); if (KBA[e.code] === 'heavy') push('heavyUp'); });
+addEventListener('blur', () => { keys.clear(); push('heavyUp'); mouseHeld.clear(); });
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-let mouseGuard = false, touchGuard = false;
+let touchGuard = false;
 canvas.addEventListener('mousedown', e => {
-  if (e.button === 3 || e.button === 4) { mouseGuard = true; e.preventDefault(); }
+  const c = 'Mouse' + (e.button === 4 ? 3 : e.button); mouseHeld.add(c); if (e.button >= 1) e.preventDefault();
   if (!running || paused || touchMode) return;
   if (document.pointerLockElement !== canvas) { try { const r = canvas.requestPointerLock(); r && r.catch && r.catch(() => {}); } catch {} }
-  if (e.button === 0) push('light'); else if (e.button === 2) push('heavyDown'); else if (e.button === 1) { push('lock'); e.preventDefault(); }
+  const a = KBA[c]; if (a === 'heavy') push('heavyDown'); else if (PRESS.has(a)) push(a);
 });
-addEventListener('mouseup', e => { if (e.button === 2) push('heavyUp'); if (e.button === 3 || e.button === 4) { mouseGuard = false; e.preventDefault(); } });
+addEventListener('mouseup', e => { const c = 'Mouse' + (e.button === 4 ? 3 : e.button); mouseHeld.delete(c); if (KBA[c] === 'heavy') push('heavyUp'); if (e.button >= 3) e.preventDefault(); });
 addEventListener('mousemove', e => { if (running && !paused && !touchMode) { lookX += (e.movementX || 0) * S.sens; lookY += (e.movementY || 0) * S.sens; } });
 // gamepad
 const padPrev = []; let rollHold = 0, rollHeld = false;
@@ -566,11 +538,13 @@ function readPad(dt, inp) {
   const down = i => b(i) && !padPrev[i];
   const any = gp.buttons.some(x => x.pressed) || gp.axes.some(a => Math.abs(a) > 0.3); if (any) padOn = true;
   inp.mx += dz(gp.axes[0]); inp.my += -dz(gp.axes[1]); lookX += dz(gp.axes[2]) * 900 * dt * S.pad; lookY += dz(gp.axes[3]) * 600 * dt * S.pad;
-  if (down(5)) push('light'); if (down(7)) push('heavyDown'); if (!b(7) && padPrev[7]) push('heavyUp');
-  if (down(11) || down(10)) push('lock'); if (down(2)) push('heal'); if (down(0)) push('use'); if (down(6)) push('art'); if (down(3)) push('cast'); if (down(15)) push('spellNext'); if (down(9)) { if (game.cine) game.cineSkip(); else setPause(!paused); }
-  if (b(1)) { rollHold += dt; if (rollHold > 0.25) rollHeld = true; } else { if (padPrev[1] && !rollHeld) push('roll'); rollHold = 0; rollHeld = false; }
+  const pa = a => PADB[a] || [], dA = a => pa(a).some(down), bA = a => pa(a).some(b), was = a => pa(a).some(i => padPrev[i]);
+  if (dA('light')) push('light'); if (dA('heavy')) push('heavyDown'); if (!bA('heavy') && was('heavy')) push('heavyUp');
+  for (const a of ['lock', 'heal', 'use', 'art', 'cast', 'spellNext']) if (dA(a)) push(a);
+  if (down(9)) { if (game.cine) game.cineSkip(); else setPause(!paused); }
+  if (bA('roll')) { rollHold += dt; if (rollHold > 0.25) rollHeld = true; } else { if (was('roll') && !rollHeld) push('roll'); rollHold = 0; rollHeld = false; }
   if (rollHeld) inp.sprint = true;
-  if (b(4)) inp.guard = true;
+  if (bA('guard')) inp.guard = true;
   gp.buttons.forEach((x, i) => (padPrev[i] = b(i)));
 }
 // touch: left half = floating stick, right half = drag to look, buttons on the right
@@ -618,10 +592,11 @@ addEventListener('touchmove', e => {
 addEventListener('touchend', e => { for (const t of e.changedTouches) { if (t.identifier === tstate.id) { tstate.id = null; tstate.x = tstate.y = 0; stick.style.display = 'none'; stick.firstChild.style.transform = ''; } if (t.identifier === tstate.look) tstate.look = null; } });
 
 function snapshot(dt) {
-  const inp = { mx: 0, my: 0, sprint: keys.has('ShiftLeft') || keys.has('ShiftRight'), events: null, lookX: 0, lookY: 0 };
-  if (keys.has('KeyW')) inp.my += 1; if (keys.has('KeyS')) inp.my -= 1; if (keys.has('KeyD')) inp.mx += 1; if (keys.has('KeyA')) inp.mx -= 1;
+  const held = a => BIND[a].some(c => keys.has(c) || mouseHeld.has(c));
+  const inp = { mx: 0, my: 0, sprint: held('sprint'), events: null, lookX: 0, lookY: 0 };
+  if (held('fwd')) inp.my += 1; if (held('back')) inp.my -= 1; if (held('right')) inp.mx += 1; if (held('left')) inp.mx -= 1;
   if (keys.has('ArrowLeft')) lookX -= 700 * dt; if (keys.has('ArrowRight')) lookX += 700 * dt; if (keys.has('ArrowUp')) lookY -= 400 * dt; if (keys.has('ArrowDown')) lookY += 400 * dt;
-  inp.guard = keys.has('KeyF') || mouseGuard || touchGuard;
+  inp.guard = held('guard') || touchGuard;
   inp.mx += tstate.x; inp.my -= tstate.y; if (Math.hypot(tstate.x, tstate.y) > 0.95) inp.sprint = true;
   readPad(dt, inp);
   inp.events = events; events = []; inp.lookX = lookX; inp.lookY = S.inv ? -lookY : lookY; lookX = lookY = 0;
@@ -630,7 +605,7 @@ function snapshot(dt) {
 function setPause(on) {
   paused = on; $('pause').style.display = on ? 'flex' : 'none'; AU.fx.pad(on ? 'warm' : null);
   $('surr').hidden = !(on && game && game.canSurrender);
-  if (on) { keys.clear(); mouseGuard = false; showTab(game.canLevel && game.player.state === 'rest' ? 'pa' : 'pk'); document.exitPointerLock && document.exitPointerLock(); $('resume').focus(); }
+  if (on) { keys.clear(); mouseHeld.clear(); showTab(game.canLevel && game.player.state === 'rest' ? 'pa' : 'pk'); document.exitPointerLock && document.exitPointerLock(); $('resume').focus(); }
 }
 const TABS = ['pk', 'pa', 'pe', 'ps'];
 function showTab(id) {
@@ -687,6 +662,119 @@ function renderEquip() {
 }
 for (const b of document.querySelectorAll('#pause .tabs button')) b.addEventListener('click', () => showTab(b.dataset.tab));
 $('pk').append($('ctlTpl').content.cloneNode(true)); $('help').querySelector('.hk').append($('ctlTpl').content.cloneNode(true));
+// v20 rebindable controls. Keyboard/mouse: up to two inputs per action ('KeyF', 'Mouse3'…); pad: button indexes.
+// Saved in settings (so the backup code carries them). No input is ever bound to two actions.
+const KB_DEF = { fwd: ['KeyW'], left: ['KeyA'], back: ['KeyS'], right: ['KeyD'], sprint: ['ShiftLeft', 'ShiftRight'], light: ['Mouse0', 'KeyJ'], heavy: ['Mouse2', 'KeyK'], roll: ['Space'], guard: ['KeyF', 'Mouse3'], lock: ['KeyQ', 'Mouse1'], lockNext: ['Tab'], heal: ['KeyR'], use: ['KeyE'], art: ['KeyC'], cast: ['KeyG'], spellNext: ['KeyZ'] };
+const PAD_DEF = { light: [5], heavy: [7], roll: [1], guard: [4], lock: [11, 10], heal: [2], use: [0], art: [6], cast: [3], spellNext: [15] };
+const ACT_NAME = { fwd: '前進', left: '左移', back: '後退', right: '右移', sprint: '衝刺', light: '輕攻擊', heavy: '重擊', roll: '翻滾', guard: '格擋／彈反', lock: '鎖定', lockNext: '換鎖定目標', heal: '喝燈油', use: '互動', art: '戰技', cast: '燈術', spellNext: '換燈術' };
+const PRESS = new Set(['light', 'roll', 'lock', 'lockNext', 'heal', 'use', 'art', 'cast', 'spellNext']);
+const KB_RESERVED = new Set(['Escape', 'KeyP', 'Backquote', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'MetaLeft', 'MetaRight', 'ContextMenu', 'F5', 'F11', 'F12']);
+const PAD_RESERVED = new Set([9]);
+const okCode = c => typeof c === 'string' && /^[A-Za-z0-9]{2,24}$/.test(c) && !KB_RESERVED.has(c) && (!/^Mouse/.test(c) || /^Mouse[0-3]$/.test(c));
+function cleanBinds(src, def, okv, max) { // merge saved with defaults; drop bad values and duplicates (first one wins)
+  const out = {}, used = new Set();
+  for (const a of Object.keys(def)) {
+    const s = src && Array.isArray(src[a]) ? src[a] : def[a];
+    out[a] = s.filter(v => okv(v) && !used.has(v) && used.add(v)).slice(0, max);
+  }
+  return out;
+}
+let BIND = cleanBinds(S.kb, KB_DEF, okCode, 2);
+let PADB = cleanBinds(S.padb, PAD_DEF, v => Number.isInteger(v) && v >= 0 && v < 20 && !PAD_RESERVED.has(v), 2);
+let KBA = {}; const reindex = () => { KBA = {}; for (const [a, cs] of Object.entries(BIND)) for (const c of cs) KBA[c] = a; };
+reindex();
+const saveBinds = () => { S.kb = BIND; S.padb = PADB; saveSettings(); reindex(); renderControls(); };
+const KN = c => c == null ? '—' : c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5) : c.startsWith('Numpad') ? 'Num' + c.slice(6)
+  : ({ Mouse0: I18('左鍵'), Mouse1: I18('中鍵'), Mouse2: I18('右鍵'), Mouse3: I18('側鍵'), ShiftLeft: 'Shift', ShiftRight: 'RShift', ControlLeft: 'Ctrl', ControlRight: 'RCtrl', AltLeft: 'Alt', AltRight: 'RAlt', CapsLock: 'Caps', Backspace: 'Bksp',
+      Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', IntlBackslash: '\\' })[c] || c;
+const PN = i => i == null ? '—' : (['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'L3', 'R3', '↑', '↓', '←', '→'][i] || '#' + i);
+const kbd = t => { const k = document.createElement('kbd'); k.textContent = t; return k.outerHTML; };
+const K = a => BIND[a].length ? BIND[a].map(c => kbd(KN(c))).join('／') : kbd('—'), K1 = a => kbd(KN(BIND[a][0]));
+const P = a => (PADB[a] || []).length ? PADB[a].map(PN).join('／') : '—';
+function renderControls() {
+  const dl = rows => '<dl>' + rows.map(([t, d]) => '<dt>' + t.replace(/^ctl:/, '') + '</dt><dd>' + d + '</dd>').join('') + '</dl>';
+  const kb = [
+    ['ctl:移動', `${K1('fwd')}${K1('left')}${K1('back')}${K1('right')}，按住 ${K1('sprint')} 衝刺`],
+    ['ctl:視角', '滑鼠（點畫面鎖定游標），或 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>'],
+    ['ctl:輕攻擊', `${K('light')}，連按三段`],
+    ['ctl:重擊', `${K('heavy')}，長按蓄力`],
+    ['ctl:翻滾', `${K('roll')}，原地按＝後跳`],
+    ['ctl:格擋', `長按 ${K('guard')}`],
+    ['ctl:彈反', `被打中前一瞬間按 ${K1('guard')}`],
+    ['ctl:鎖定', `${K('lock')}，${K('lockNext')} 換目標`],
+    ['ctl:補血', `${K('heal')} 喝燈油`],
+    ['ctl:戰技', `${K('art')}，每把武器不同，用掉燈光`],
+    ['ctl:燈術', `${K('cast')} 施放，${K('spellNext')} 切換`],
+    ['ctl:互動', `${K('use')} 休息、點燈、交談、拾取、開門、讀刻字`],
+    ['ctl:劇情', `${K1('use')}／<kbd>Enter</kbd>／點畫面＝下一句，<kbd>Esc</kbd>＝跳過`],
+    ['ctl:暫停', '<kbd>Esc</kbd>／<kbd>P</kbd>　顯示 FPS：<kbd>`</kbd>'],
+  ];
+  const pad = [
+    ['ctl:移動', `左搖桿，按住 ${P('roll')} 衝刺`], ['ctl:視角', '右搖桿'], ['ctl:輕攻擊', P('light')], ['ctl:重擊', `${P('heavy')}，長按蓄力`], ['ctl:翻滾', P('roll')],
+    ['ctl:格擋', `長按 ${P('guard')}`], ['ctl:彈反', `被打中前一瞬間按 ${P('guard')}`], ['ctl:鎖定', P('lock')], ['ctl:補血', P('heal')], ['ctl:戰技', P('art')],
+    ['ctl:燈術', `${P('cast')} 施放，${P('spellNext')} 切換`], ['ctl:互動', P('use')], ['ctl:劇情', `${P('use')}＝下一句，Start＝跳過`], ['ctl:暫停', 'Start'],
+  ];
+  const hKb = '<h3>' + '鍵盤＋滑鼠' + '</h3><button class="tlink rebind">' + '自訂按鍵' + '</button>', hPad = '<h3>' + '手把（Xbox 配置）' + '</h3>';
+  for (const box of document.querySelectorAll('.ckb')) { box.innerHTML = hKb + dl(kb); box.querySelector('.rebind').addEventListener('click', openKeys); }
+  for (const box of document.querySelectorAll('.cpad')) box.innerHTML = hPad + dl(pad);
+}
+// the rebinding panel
+let cap = null; // { a, slot, pad, base }
+function renderKeys() {
+  const body = $('keysBody'); body.innerHTML = '';
+  for (const h of ['動作', '按鍵 1', '按鍵 2', '手把']) body.append(el('div', 'kh', I18(h)));
+  for (const a of Object.keys(KB_DEF)) {
+    body.append(el('div', 'kn', I18(ACT_NAME[a])));
+    for (const slot of [0, 1]) {
+      const b = el('button', 'kb' + (BIND[a][slot] ? '' : ' none'), cap && !cap.pad && cap.a === a && cap.slot === slot ? I18('按下按鍵…') : BIND[a][slot] ? KN(BIND[a][slot]) : '—');
+      b.dataset.a = a; b.dataset.slot = slot; b.addEventListener('click', () => startCap(a, slot, false)); body.append(b);
+    }
+    if (PADB[a]) { const b = el('button', 'kb pad' + (PADB[a].length ? '' : ' none'), cap && cap.pad && cap.a === a ? I18('按手把上的鍵…') : P(a)); b.dataset.a = a; b.dataset.pad = '1'; b.addEventListener('click', () => startCap(a, 0, true)); body.append(b); }
+    else body.append(el('div', 'kx', a === 'sprint' ? I18('按住翻滾') : I18('左搖桿')));
+  }
+  const empty = Object.keys(BIND).filter(a => !BIND[a].length).map(a => I18(ACT_NAME[a]));
+  $('keysWarn').textContent = empty.length ? `還沒有按鍵：${empty.join(I18('、'))}` : '';
+}
+function startCap(a, slot, pad) {
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p && p.connected) : null;
+  cap = { a, slot, pad, base: gp ? gp.buttons.map(x => x.pressed) : [] };
+  $('keysMsg').className = 'bmsg'; $('keysMsg').textContent = pad ? (gp ? I18('按手把上想用的鍵。Esc 取消。') : I18('沒有偵測到手把。接上後按任一鍵，再點一次這格。')) : I18('按想用的鍵或滑鼠鍵。Esc 取消，Delete 清除這格。');
+  if (pad && !gp) cap = null;
+  renderKeys();
+}
+function assign(a, slot, code, pad) {
+  const map = pad ? PADB : BIND, name = pad ? PN : KN; let note = '';
+  for (const [b, list] of Object.entries(map)) { const i = list.indexOf(code); if (i < 0 || (b === a && (pad || i === slot))) continue;
+    list.splice(i, 1); if (b !== a) note = list.length ? `${name(code)} 原本用在「${I18(ACT_NAME[b])}」，已改到這裡。` : `${name(code)} 原本用在「${I18(ACT_NAME[b])}」，已改到這裡；「${I18(ACT_NAME[b])}」現在沒有按鍵了。`; }
+  if (pad) PADB[a] = [code]; else { const l = BIND[a]; if (slot < l.length) l[slot] = code; else l.push(code); BIND[a] = [...new Set(l)].slice(0, 2); }
+  cap = null; saveBinds(); renderKeys();
+  $('keysMsg').className = 'bmsg' + (note ? ' err' : ' good'); $('keysMsg').textContent = note || `「${I18(ACT_NAME[a])}」設成 ${name(code)}。`;
+}
+function clearSlot(a, slot) { BIND[a].splice(slot, 1); cap = null; saveBinds(); renderKeys(); $('keysMsg').className = 'bmsg'; $('keysMsg').textContent = `已清除「${I18(ACT_NAME[a])}」的一個按鍵。`; }
+addEventListener('keydown', e => {
+  if (!cap || cap.pad || $('keysP').style.display !== 'flex') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.code === 'Escape') { cap = null; renderKeys(); $('keysMsg').textContent = I18('取消了。'); return; }
+  if (e.code === 'Delete' || e.code === 'Backspace') { clearSlot(cap.a, cap.slot); return; }
+  if (!okCode(e.code)) { $('keysMsg').className = 'bmsg err'; $('keysMsg').textContent = `${KN(e.code)} 保留給暫停、視角或劇情，換一個鍵。`; return; }
+  assign(cap.a, cap.slot, e.code, false);
+}, true);
+addEventListener('mousedown', e => {
+  if (!cap || cap.pad || $('keysP').style.display !== 'flex') return;
+  if (!e.target.closest || !e.target.closest('#keysBody')) { cap = null; renderKeys(); return; }
+  e.preventDefault(); e.stopImmediatePropagation(); assign(cap.a, cap.slot, 'Mouse' + (e.button === 4 ? 3 : e.button), false);
+}, true);
+$('keysP').addEventListener('contextmenu', e => e.preventDefault());
+function pollCapPad() {
+  const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(p => p && p.connected) : null; if (!gp) return;
+  const i = gp.buttons.findIndex((x, k) => x.pressed && !cap.base[k]); cap.base = gp.buttons.map(x => x.pressed); if (i < 0) return;
+  if (PAD_RESERVED.has(i)) { $('keysMsg').className = 'bmsg err'; $('keysMsg').textContent = I18('Start 保留給暫停，換一個鍵。'); return; }
+  assign(cap.a, 0, i, true);
+}
+function openKeys() { cap = null; renderKeys(); $('keysMsg').textContent = ''; $('keysP').style.display = 'flex'; $('keysP').querySelector('.close').focus(); }
+$('keysReset').addEventListener('click', () => { BIND = cleanBinds(null, KB_DEF, okCode, 2); PADB = cleanBinds(null, PAD_DEF, () => true, 2); cap = null; saveBinds(); renderKeys(); $('keysMsg').className = 'bmsg good'; $('keysMsg').textContent = I18('全部恢復成預設按鍵。'); });
+$('keysP').querySelector('.close').addEventListener('click', () => { cap = null; $('keysP').style.display = 'none'; });
+renderControls();
 { // settings controls
   const bind = (id, key, fmt, apply) => { const i = $(id), o = $('o' + id.slice(1)); i.value = S[key]; const show = () => (o.textContent = fmt(+i.value)); show(); i.addEventListener('input', () => { S[key] = +i.value; show(); apply && apply(); saveSettings(); }); };
   bind('sSens', 'sens', v => v.toFixed(2) + '×'); bind('sPad', 'pad', v => v.toFixed(2) + '×'); bind('sVol', 'vol', v => Math.round(v * 100) + '%', () => AU.setVolume(S.vol));
@@ -742,6 +830,7 @@ addEventListener('keydown', e => { if (e.code === 'Backquote' && !e.repeat) fpsE
 let prevNow = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (cap && cap.pad) pollCapPad();
   if (!running) { // title: slow drift over the shore
     titleT += dt * 0.05; game.cam.yaw = Math.PI + Math.sin(titleT) * 0.6; game.update(dt, { lookX: 0, lookY: 0, events: [] });
   } else if (paused) pollPausePad();
