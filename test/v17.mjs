@@ -26,7 +26,7 @@ const KEEP = new Set(['中文', ' ‧ ']); // native name of the language option
   const walk = r => { for (const e of r.querySelectorAll('*')) { if (e.tagName === 'TEMPLATE') { walk(e.content); continue; }
     if (e.closest && e.closest('head')) continue;
     if ([...e.childNodes].some(n => n.nodeType === 3 && HAN.test(n.nodeValue)) && !(e.tagName === 'OPTION' && e.value === 'zh')) need.push(e.innerHTML.trim());
-    for (const a of ['title', 'aria-label']) { const v = e.getAttribute(a); if (v && HAN.test(v)) need.push('@' + v); } } };
+    for (const a of ['title', 'aria-label', 'placeholder']) { const v = e.getAttribute(a); if (v && HAN.test(v)) need.push('@' + v); } } };
   walk(d.body);
   const hm = need.filter(k => en.html[k] == null);
   ok(need.length > 90 && !hm.length, `all ${need.length} static page texts translated` + (hm.length ? ' — missing: ' + hm.slice(0, 3).join(' | ') : ''));

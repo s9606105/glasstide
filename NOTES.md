@@ -149,3 +149,9 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 - English-only CSS (`html[lang=en]`): smaller type and tighter line height for barks, cutscene text and titles, lessons, toasts, prompts, tips; narrower tab padding; touch-button labels 10% smaller; landscape-phone sizes. Chinese layout unchanged.
 - Portrait phones still get the "turn your phone sideways" card in gameplay; menus and title fit portrait.
 - test/v18.mjs: no browser here, so widths are estimated (per-letter widths × font size vs box width) at 390×844, 844×390 and 1366×640 for every prompt, toast, bark, cutscene line/title, lore text, lesson, touch button, tab, title button, settings label.
+
+## v19 — save backup code
+- Title screen link and Pause → Settings → Backup open the Backup Code panel. Export packs every `glasstide.*` key (run, endings, echo records, settings, and later keys such as stats) as `GLASSTIDE-1-<fnv32>-<base64url JSON>`; the running game is saved first. Copy button uses the clipboard, with a select-and-copy fallback.
+- Import strips whitespace/line breaks, checks prefix, version (newer → "reload"), checksum, JSON, app id, allowed keys and save format. Any problem → error, storage untouched. A good code first shows what's in it (date, bosses, lanterns, endings) and needs a second tap; editing the box cancels that. Restore replaces all `glasstide.*` keys, leaves other sites' keys alone, then reloads.
+- Fixed: translated tooltips had a stray "@" in English.
+- test/v19.mjs: 27 checks in jsdom across separate "browsers" (export while playing, 10 kinds of bad code, two-tap restore, restored run on title, English panel, no clipboard).

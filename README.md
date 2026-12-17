@@ -66,6 +66,7 @@ node test/v15.mjs        # 前十分鐘：新手提示、溫和的第一隻殼�
 node test/v16.mjs        # 輔助模式：傷害減半、彈反放寬、殘影不計紀錄
 node test/v17.mjs        # 英文版：字典完整、英文遊玩不出現中文、切換語言
 node test/v18.mjs        # 英文精簡：各種文字框在直式、橫式手機與筆電不爆框
+node test/v19.mjs        # 存檔備份碼：匯出、壞碼不動存檔、兩次確認才還原
 node test/dom.mjs        # 用 jsdom 跑整個網頁
 node test/touch.mjs 740 360   # 手機觸控版面
 node test/bot.mjs 1 vasku     # 簡易對戰機器人
