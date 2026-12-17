@@ -147,5 +147,5 @@ Genre mechanics only (stamina, rolls with i-frames, poise, lock-on, rest points,
 ## v18 — compact English (requested Dec 17: English took too much room on an iPhone held upright)
 - ~300 English lines rewritten shorter by on-screen role: prompts ≤28 letters ("Light lantern", "Push gate"), toasts ≤72 letters / 2 lines, lessons ≤110, lore ≤125, controls-page tips ≤115, title intro ≤100; settings labels ("Mouse sens.", "Pad camera"); pause tab "Stats" (was "Attributes").
 - English-only CSS (`html[lang=en]`): smaller type and tighter line height for barks, cutscene text and titles, lessons, toasts, prompts, tips; narrower tab padding; touch-button labels 10% smaller; landscape-phone sizes. Chinese layout unchanged.
-- Portrait phones still get the "turn your phone sideways" card in gameplay (Ting plays portrait); menus and title fit portrait.
+- Portrait phones still get the "turn your phone sideways" card in gameplay; menus and title fit portrait.
 - test/v18.mjs: no browser here, so widths are estimated (per-letter widths × font size vs box width) at 390×844, 844×390 and 1366×640 for every prompt, toast, bark, cutscene line/title, lore text, lesson, touch button, tab, title button, settings label.
